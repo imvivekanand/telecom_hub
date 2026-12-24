@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Telecom Hub — Generate PowerPoint-ready IN Network Utilization slides and individual graphs from Excel reports." />
+  <title>IN Network Utilization Slide Generator | Telecom Hub</title>
+
+  <!-- Inline SVG Favicon (prevents 404 /favicon.ico on Netlify & static hosts) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ef4444'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 40a14 14 0 0120 0M15 33a24 24 0 0134 0M32 45a3 3 0 100 6 3 3 0 000-6z' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SheetJS (Excel Parser) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- Chart.js & DataLabels Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js" crossorigin="anonymous"></script>
+
+  <!-- html2canvas for crisp PowerPoint Slide Image Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Calibri', 'Segoe UI', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* Fixed 16:9 PowerPoint Slide Canvas (1600 x 900) scaled responsively by JS */
+    #slide-viewport {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #slide-canvas {
+      width: 1600px;
+      height: 900px;
+      background: #ffffff;
+      transform-origin: top left;
+      box-sizing: border-box;
+      font-family: 'Calibri', 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    /* Subtle pulse animation when slide data updates */
+    @keyframes slidePulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); }
+      70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+    .slide-updated-pulse {
+      animation: slidePulse 0.75s ease-out;
+    }
+
+    /* Toast entry animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-animate {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-red-100 selection:text-red-800">
+
+  <!-- ==================== SHARED GLOBAL NAVIGATION BAR (MOUNTED BY site-layout.js) ==================== -->
+  <header id="shared-navbar" data-current-page="IN_Network_Utilization_Slide_Generator.html" class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 flex items-center justify-between gap-4">
+        <!-- Brand Logo -->
+        <a href="index.html" class="flex items-center gap-3 group shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-indigo-600 text-white flex items-center justify-center shadow-sm ring-1 ring-white/15 group-hover:scale-105 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+            </svg>
+          </div>
+          <div>
+            <span class="block text-base font-extrabold tracking-tight text-white leading-none">Telecom Hub</span>
+            <span class="block text-[11px] text-slate-400 font-medium mt-0.5">Telecom Tools &amp; Learning</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links (Fallback when previewed standalone; synced automatically by site-layout.js) -->
+        <nav aria-label="Main Navigation" class="hidden md:flex items-center gap-1.5">
+          <a href="index.html" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+            Home
+          </a>
+
+          <div class="relative" id="fallbackToolsWrap">
+            <button id="fallbackToolsBtn" type="button" aria-haspopup="true" aria-expanded="false"
+              class="px-3.5 py-2 rounded-xl text-sm font-semibold transition inline-flex items-center gap-1.5 cursor-pointer bg-red-600 text-white shadow-sm">
+              <span>Telecom Tools</span>
+              <svg id="fallbackToolsChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+
+            <div id="fallbackToolsMenu" class="hidden absolute right-0 md:left-0 mt-2 w-72 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-2 z-50">
+              <a href="index.html#telecom-tools" class="block px-3 py-2 rounded-xl hover:bg-slate-800 transition border-b border-slate-800 mb-1">
+                <span class="block text-xs font-bold text-white">All Telecom Tools</span>
+                <span class="block text-[11px] text-slate-400">Browse all tools on Home Page</span>
+              </a>
+              <div class="space-y-1">
+                <a href="IN_Network_Utilization_Slide_Generator.html" aria-current="page" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition bg-red-600/20 border border-red-500/40 text-white">
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold truncate text-red-300">IN Network Utilization Slide Generator</span>
+                    <span class="block text-[11px] text-slate-400 truncate">IN Analytics</span>
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-red-500 shrink-0" title="Current Page"></span>
+                </a>
+                <a href="cab-activity-report.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition hover:bg-slate-800 text-slate-100">
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold truncate text-slate-100">CAB Activity Report Generator</span>
+                    <span class="block text-[11px] text-slate-400 truncate">Change Operations</span>
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <a href="index.html#telecom-learning" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+            Telecom Learning
+          </a>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="fallbackMobileBtn" type="button" aria-label="Toggle Navigation Menu" aria-expanded="false"
+          class="md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="fallbackMobileMenu" aria-label="Mobile Navigation" class="hidden md:hidden pb-4 pt-2 border-t border-slate-800 space-y-1">
+        <a href="index.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+          Home
+        </a>
+        <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Telecom Tools
+        </div>
+        <a href="index.html#telecom-tools" class="block px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          All Tools Directory
+        </a>
+        <a href="IN_Network_Utilization_Slide_Generator.html" aria-current="page" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm bg-red-600 text-white font-semibold">
+          IN Network Slide Generator
+        </a>
+        <a href="cab-activity-report.html" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          CAB Activity Report
+        </a>
+        <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Knowledge Base
+        </div>
+        <a href="index.html#telecom-learning" class="block px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          Telecom Learning
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== TOOL SUB-HEADER & QUICK ACTIONS ==================== -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-xs text-slate-500 mb-0.5">
+          <a href="index.html" class="hover:text-slate-800 font-medium transition">Home</a>
+          <span>/</span>
+          <a href="index.html#telecom-tools" class="hover:text-slate-800 font-medium transition">Telecom Tools</a>
+          <span>/</span>
+          <span class="text-red-600 font-semibold">IN Network Slide</span>
+        </div>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">IN Network Utilization Slide Generator</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Upload 5 Excel reports &rarr; Filter by Date &amp; Circle &rarr; Export PowerPoint Image</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-reset-all" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-red-50 text-slate-600 hover:text-red-700 border border-slate-200 hover:border-red-200 transition cursor-pointer">
+          Reset
+        </button>
+
+        <button id="btn-export-top" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Export Slide PNG
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== STEP 1: EXCEL UPLOAD SECTION ==================== -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-100 text-red-700 text-xs font-bold">1</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Upload 5 Excel Reports</h2>
+            <span id="upload-counter-badge" class="ml-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">0 / 5 Uploaded</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Upload individually below or drop all 5 Excel files at once for automatic routing.</p>
+        </div>
+
+        <!-- Bulk Dropzone Button -->
+        <label id="bulk-dropzone" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/60 hover:bg-blue-50 text-blue-700 text-xs sm:text-sm font-semibold cursor-pointer transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+          </svg>
+          <span>Bulk Upload / Drop All 5 Files</span>
+          <input id="bulk-file-input" type="file" multiple accept=".xlsx,.xls,.xlsm,.xlsb,.csv" class="hidden" />
+        </label>
+      </div>
+
+      <!-- 5 Upload Cards Grid -->
+      <div id="upload-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <!-- Populated dynamically by JS for clean DRY state management -->
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: FILTERS & SLIDE SETTINGS ==================== -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">2</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Filter Data &amp; Customize Slide</h2>
+        </div>
+
+        <button id="btn-toggle-customize" type="button" class="text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+          </svg>
+          <span>Slide Text, Logo &amp; Export Options</span>
+        </button>
+      </div>
+
+      <!-- Primary Filters Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <!-- Date Filter -->
+        <div>
+          <label for="filter-date" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            Date (From Excel Sheets)
+          </label>
+          <select id="filter-date" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+            <option value="">-- Upload Excel files to load dates --</option>
+          </select>
+        </div>
+
+        <!-- Circle Filter -->
+        <div>
+          <label for="filter-circle" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            Circle / PLMN Catered
+          </label>
+          <select id="filter-circle" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+            <option value="">-- Upload Excel files to load circles --</option>
+          </select>
+        </div>
+
+        <!-- Export Resolution & Format -->
+        <div>
+          <label for="export-quality" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            Image Quality (16:9 PPT)
+          </label>
+          <select id="export-quality" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+            <option value="2">Ultra HD (3200 &times; 1800 px)</option>
+            <option value="1.2" selected>Full HD (1920 &times; 1080 px)</option>
+            <option value="1">Standard HD (1600 &times; 900 px)</option>
+          </select>
+        </div>
+
+        <!-- Apply / Refresh Button -->
+        <div class="flex gap-2">
+          <button id="btn-apply-filters" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            Update Slide
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Slide Customization Panel -->
+      <div id="customize-panel" class="hidden pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="input-slide-title" class="block text-xs font-semibold text-slate-600 mb-1">Slide Title Prefix</label>
+          <input id="input-slide-title" type="text" value="IN Network | Utilizations" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="flex-1 min-w-[180px]">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Top-Right Brand Logo (Optional Replace)</label>
+            <input id="input-custom-logo" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer" />
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 pb-2 cursor-pointer">
+            <input id="toggle-ccn-labels" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            Show CCN Bar Labels
+          </label>
+        </div>
+
+        <div>
+          <label for="input-bullet-1" class="block text-xs font-semibold text-slate-600 mb-1">Footer Note 1</label>
+          <input id="input-bullet-1" type="text" value="SDP, CCN and AIR utilization below threshold." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="input-bullet-2" class="block text-xs font-semibold text-slate-600">Footer Note 2 (Live Calculated OCC Avg % — supports {OCC_AVG})</label>
+            <button id="btn-autosync-note2" type="button" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">Auto-Sync %</button>
+          </div>
+          <input id="input-bullet-2" type="text" value="OCC Traffic -Current OCC BHCA Utilization is approx. --% , In case of 1 OCC failure CCAF having sufficient capacity to cater traffic." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+
+      <!-- Filter Diagnostics Strip -->
+      <div id="filter-status-bar" class="flex flex-wrap items-center gap-2 text-xs text-slate-600 bg-slate-50 rounded-xl px-3.5 py-2 border border-slate-200/80">
+        <span class="font-semibold text-slate-700">Active View:</span>
+        <span id="status-pill-date" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-medium">Date: None</span>
+        <span id="status-pill-circle" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-medium">Circle: None</span>
+        <span id="status-pill-occ-avg" class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-semibold">OCC Avg: --%</span>
+        <span class="hidden sm:inline text-slate-300">|</span>
+        <span id="status-counts" class="text-slate-500">Upload Excel sheets to generate the PowerPoint slide.</span>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: POWERPOINT SLIDE PREVIEW & EXPORT ==================== -->
+    <section class="bg-slate-900 rounded-2xl shadow-xl border border-slate-800 overflow-hidden">
+      <!-- Studio Preview Header -->
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-800/80 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">3</span>
+          <h2 class="text-sm sm:text-base font-bold text-white">PowerPoint Slide Preview (16:9)</h2>
+          <span id="slide-ready-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-300">Waiting for Data</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-export-png" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Download PNG (PPT)
+          </button>
+
+          <button id="btn-export-jpg" type="button" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold border border-slate-600 transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+            </svg>
+            Download JPG
+          </button>
+        </div>
+      </div>
+
+      <!-- Scaled Slide Stage -->
+      <div class="p-3 sm:p-6 bg-slate-900 flex justify-center">
+        <div id="slide-outer-frame" class="w-full max-w-[1200px] rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 bg-white">
+          <div id="slide-viewport">
+            <!-- ==================== ACTUAL 1600x900 POWERPOINT SLIDE ==================== -->
+            <div id="slide-canvas" class="flex flex-col justify-between bg-white relative select-none">
+
+              <!-- SLIDE HEADER -->
+              <div class="px-11 pt-6 pb-2 flex items-center justify-between">
+                <h1 id="ppt-title" class="text-[46px] font-normal tracking-tight leading-none" style="color: #E0140A;">
+                  IN Network | Utilizations (DD-MMM-YYYY)
+                </h1>
+
+                <!-- Brand Logo (Custom SVG matching "RESET OUR GAME" with Hourglass, replaceable by user) -->
+                <div id="ppt-logo-container" class="flex items-center justify-end h-[78px]">
+                  <svg id="default-ppt-logo" width="214" height="76" viewBox="0 0 270 96" class="h-[76px] w-auto" xmlns="http://www.w3.org/2000/svg">
+                    <!-- RESET text -->
+                    <text x="8" y="42" fill="#D91E18" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="38" letter-spacing="-1">RESET</text>
+                    <!-- Vertical OUR text -->
+                    <text x="19" y="82" fill="#2B2B2B" font-family="Arial, Inter, sans-serif" font-weight="800" font-size="13" transform="rotate(-90 19 82)" letter-spacing="0.5">OUR</text>
+                    <!-- GAME text -->
+                    <text x="24" y="83" fill="#2B2B2B" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="39" letter-spacing="-1.5">GAME</text>
+                    <!-- Tilted Hourglass Icon -->
+                    <g transform="translate(204, 48) rotate(16)">
+                      <ellipse cx="-2" cy="36" rx="22" ry="3.5" fill="#475569" opacity="0.45" transform="rotate(-16)" />
+                      <rect x="-22" y="-36" width="44" height="6" rx="3" fill="#4B5563" stroke="#1F2937" stroke-width="1.5" />
+                      <rect x="-22" y="30" width="44" height="6" rx="3" fill="#4B5563" stroke="#1F2937" stroke-width="1.5" />
+                      <path d="M-17,-30 C-17,-8 -4,-4 -3,0 C-4,4 -17,8 -17,30 L17,30 C17,8 4,4 3,0 C4,-4 17,-8 17,-30 Z" fill="#F8FAFC" stroke="#334155" stroke-width="2" />
+                      <path d="M-12,-21 C-11,-10 -3,-5 0,-2 C3,-5 11,-10 12,-21 Z" fill="#CBD5E1" />
+                      <line x1="0" y1="-2" x2="0" y2="25" stroke="#D91E18" stroke-width="1.8" stroke-dasharray="2 1" />
+                      <path d="M-14,28 C-10,16 -4,12 0,12 C4,12 10,16 14,28 Z" fill="#D91E18" />
+                      <path d="M-12,-26 C-12,-14 -7,-9 -5,-5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+                    </g>
+                    <path d="M168,83 Q215,87 248,82" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+                  </svg>
+                  <img id="custom-ppt-logo" class="hidden h-[74px] w-auto object-contain" alt="Custom Logo" />
+                </div>
+              </div>
+
+              <!-- RED HORIZONTAL DIVIDER BAR -->
+              <div class="px-4">
+                <div class="w-full h-[7px] rounded-full" style="background-color: #D41C24;"></div>
+              </div>
+
+              <!-- 2x2 CHART GRID -->
+              <div class="flex-1 px-9 pt-4 pb-2 grid grid-cols-2 grid-rows-2 gap-x-9 gap-y-5 min-h-0">
+
+                <!-- CHART 1 (Top-Left): SDP Utilization -->
+                <div id="chart-box-sdp" class="group flex flex-col bg-white p-2 min-h-0 relative">
+                  <button type="button" data-download-chart="sdp" data-html2canvas-ignore="true" title="Download SDP Utilization Graph" class="opacity-0 group-hover:opacity-100 focus:opacity-100 absolute top-2 right-2 z-20 p-2 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white shadow-md transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                  </button>
+                  <div class="text-center text-[22px] font-bold text-[#595959] mb-1 leading-tight">SDP Utilization</div>
+                  <div class="flex-1 relative min-h-0">
+                    <canvas id="chart-sdp"></canvas>
+                    <div id="empty-sdp" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-sm bg-slate-50/70 rounded-lg border border-dashed border-slate-300">
+                      <span class="font-semibold text-slate-500">No SDP Data for Selected Filter</span>
+                      <span class="text-xs mt-0.5">Upload Sheet 1 (BHCA_PAN_INDIA_SDP_REPORT)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CHART 2 (Top-Right): CCN Utilization and CPU usage -->
+                <div id="chart-box-ccn" class="group flex flex-col p-3 min-h-0 relative" style="background-color: #DCE3F2; border: 1px solid #C5D0E6;">
+                  <button type="button" data-download-chart="ccn" data-html2canvas-ignore="true" title="Download CCN Utilization & CPU Graph" class="opacity-0 group-hover:opacity-100 focus:opacity-100 absolute top-2 right-2 z-20 p-2 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white shadow-md transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                  </button>
+                  <div class="text-center text-[22px] font-normal text-[#595959] mb-1 leading-tight">CCN Utilization and CPU usage</div>
+                  <div class="flex-1 relative min-h-0">
+                    <canvas id="chart-ccn"></canvas>
+                    <div id="empty-ccn" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-500 text-sm bg-white/60 rounded-lg border border-dashed border-slate-300">
+                      <span class="font-semibold text-slate-600">No CCN Data for Selected Filter</span>
+                      <span class="text-xs mt-0.5">Upload Sheets 2 &amp; 3 (CCN Report &amp; CCN CPU Dashboard)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CHART 3 (Bottom-Left): OCC Avg. Utilization -->
+                <div id="chart-box-occ" class="group flex flex-col p-3 min-h-0 relative" style="background-color: #DCE3F2; border: 1px solid #C5D0E6;">
+                  <button type="button" data-download-chart="occ" data-html2canvas-ignore="true" title="Download OCC Avg. Utilization Graph" class="opacity-0 group-hover:opacity-100 focus:opacity-100 absolute top-2 right-2 z-20 p-2 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white shadow-md transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                  </button>
+                  <div class="text-center text-[22px] font-bold text-[#595959] mb-1 leading-tight">OCC Avg. Utilization</div>
+                  <div class="flex-1 relative min-h-0">
+                    <canvas id="chart-occ"></canvas>
+                    <div id="empty-occ" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-500 text-sm bg-white/60 rounded-lg border border-dashed border-slate-300">
+                      <span class="font-semibold text-slate-600">No OCC Data for Selected Filter</span>
+                      <span class="text-xs mt-0.5">Upload Sheet 4 (BHCA_PAN_INDIA_OCC_REPORT)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CHART 4 (Bottom-Right): BHCA Utilization % (Threshold < 70%) -->
+                <div id="chart-box-air" class="group flex flex-col p-3 min-h-0 relative" style="background-color: #DCE3F2; border: 1px solid #C5D0E6;">
+                  <button type="button" data-download-chart="air" data-html2canvas-ignore="true" title="Download AIR BHCA Utilization Graph" class="opacity-0 group-hover:opacity-100 focus:opacity-100 absolute top-2 right-2 z-20 p-2 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white shadow-md transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                  </button>
+                  <div class="text-center text-[22px] font-bold text-[#595959] mb-1 leading-tight">BHCA Utilization % (Threshold &lt; 70%)</div>
+                  <div class="flex-1 relative min-h-0">
+                    <canvas id="chart-air"></canvas>
+                    <div id="empty-air" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-500 text-sm bg-white/60 rounded-lg border border-dashed border-slate-300">
+                      <span class="font-semibold text-slate-600">No AIR Data for Selected Filter</span>
+                      <span class="text-xs mt-0.5">Upload Sheet 5 (BHCA_PAN_INDIA_AIR_REPORT)</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- SLIDE FOOTER BULLETS -->
+              <div class="px-10 pt-1 pb-4 space-y-1 text-[19px] font-bold text-[#111111] leading-snug" style="font-family: 'Georgia', 'Times New Roman', serif;">
+                <div class="flex items-start gap-2.5">
+                  <span class="text-[18px] leading-tight mt-0.5">&#10148;</span>
+                  <span id="ppt-bullet-1">SDP, CCN and AIR utilization below threshold.</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="text-[18px] leading-tight mt-0.5">&#10148;</span>
+                  <span id="ppt-bullet-2">OCC Traffic -Current OCC BHCA Utilization is approx. --% , In case of 1 OCC failure CCAF having sufficient capacity to cater traffic.</span>
+                </div>
+              </div>
+
+            </div>
+            <!-- ==================== END 1600x900 POWERPOINT SLIDE ==================== -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Individual Graph Download Toolbar -->
+      <div class="px-4 sm:px-6 py-4 bg-slate-800/70 border-t border-slate-700/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-white leading-tight">Download Individual Graphs</h3>
+            <p class="text-[11px] text-slate-400">Export any single chart at high resolution or download all 4 separately.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="individual-export-format" aria-label="Individual Graph Image Format" class="rounded-xl bg-slate-900 border border-slate-600 text-slate-200 text-xs font-semibold px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <option value="png" selected>PNG</option>
+            <option value="jpeg">JPG</option>
+          </select>
+
+          <button id="btn-dl-chart-sdp" type="button" data-download-chart="sdp" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-blue-600 text-slate-100 text-xs font-semibold border border-slate-600 hover:border-blue-500 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            <span>SDP Graph</span>
+          </button>
+
+          <button id="btn-dl-chart-ccn" type="button" data-download-chart="ccn" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-indigo-600 text-slate-100 text-xs font-semibold border border-slate-600 hover:border-indigo-500 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            <span>CCN Graph</span>
+          </button>
+
+          <button id="btn-dl-chart-occ" type="button" data-download-chart="occ" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-amber-600 text-slate-100 text-xs font-semibold border border-slate-600 hover:border-amber-500 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            <span>OCC Graph</span>
+          </button>
+
+          <button id="btn-dl-chart-air" type="button" data-download-chart="air" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-sky-600 text-slate-100 text-xs font-semibold border border-slate-600 hover:border-sky-500 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            <span>AIR Graph</span>
+          </button>
+
+          <button id="btn-dl-all-charts" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13.5l3 3m0 0l3-3m-3 3v-6m1.06-4.19l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg>
+            <span>Download All 4</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SHARED GLOBAL FOOTER (MOUNTED BY site-layout.js) ==================== -->
+  <footer id="shared-footer" class="mt-auto bg-white border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-900">Telecom Hub</span>
+        <span class="text-slate-300">&bull;</span>
+        <span>Telecom Tools &amp; Learning Portal</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1.5">
+        <a href="index.html" class="hover:text-slate-900 font-medium transition">Home</a>
+        <a href="index.html#telecom-tools" class="hover:text-slate-900 font-medium transition">Telecom Tools</a>
+        <a href="index.html#telecom-learning" class="hover:text-slate-900 font-medium transition">Telecom Learning</a>
+        <span class="hidden sm:inline text-slate-300">|</span>
+        <span class="font-semibold text-slate-700">&copy; 2026 &middot; Designed and developed by <span class="text-red-600 font-bold">Vivek Anand</span>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== COLUMN MAPPING MODAL ==================== -->
+  <div id="mapping-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="mapping-modal-title" class="text-base font-bold text-slate-900">Verify Column Mapping</h3>
+          <p id="mapping-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Adjust worksheet tab or columns if your Excel headers differ.</p>
+        </div>
+        <button id="btn-close-mapping" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="mapping-modal-body" class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+        <button id="btn-cancel-mapping" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">Cancel</button>
+        <button id="btn-save-mapping" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer">Save &amp; Re-Process</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- Shared Navigation Bar & Footer across all webpages -->
+  <script src="site-layout.js"></script>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // Register Chart.js DataLabels plugin globally
+      if (window.Chart && window.ChartDataLabels) {
+        Chart.register(ChartDataLabels);
+      }
+
+      /* =========================================================================
+       * 1. REPORT DEFINITIONS & COLUMN MATCHING RULES
+       * ========================================================================= */
+      const REPORT_CONFIGS = [
+        {
+          id: 'sdp',
+          number: 1,
+          shortTitle: 'SDP Utilization',
+          reportCode: 'BHCA_PAN_INDIA_SDP_REPORT',
+          badgeColor: 'blue',
+          filenameHints: ['sdp'],
+          fields: [
+            { key: 'date', label: 'Date', required: true, aliases: ['date', 'report date', 'report_date', 'day'] },
+            { key: 'circle', label: 'Circle', required: true, aliases: ['circle', 'circle_name', 'plmn catered', 'plmn_catered', 'circle name'] },
+            { key: 'node', label: 'SDP Node Name', required: true, aliases: ['sdp', 'node name', 'node_name', 'sdp_name', 'sdp name', 'scp node no.', 'scp node no', 'ne name', 'ne_name', 'node', 'element', 'system', 'hostname', 'sdp_id'] },
+            { key: 'bhca', label: 'NEW_WEIGHTED_BHCA_UTILIZATION', required: true, aliases: ['new_weighted_bhca_utilization', 'new weighted bhca utilization', 'weighted_bhca_utilization', 'bhca_utilization', 'bhca utilization', 'bhca_utilization(%)', 'utilization'] },
+            { key: 'cpu', label: 'Cumulative CPU', required: true, aliases: ['cumulative cpu', 'cumulative_cpu', 'cpu (%)', 'cpu(%)', 'cpu_utilization', 'cpu'] },
+            { key: 'db', label: 'DB_UTILIZATION (%)', required: true, aliases: ['db_utilization (%)', 'db_utilization(%)', 'db_utilization', 'db utilization (%)', 'db utilization', 'db_uti. (%)', 'db_uti', 'db'] },
+          ],
+        },
+        {
+          id: 'ccn_bhca',
+          number: 2,
+          shortTitle: 'CCN Utilization',
+          reportCode: 'BHCA_PAN_INDIA_CCN_REPORT',
+          badgeColor: 'indigo',
+          filenameHints: ['ccn_report', 'bhca_pan_india_ccn'],
+          fields: [
+            { key: 'date', label: 'Date', required: true, aliases: ['date', 'report date', 'day'] },
+            { key: 'circle', label: 'PLMN Catered (Circle)', required: true, aliases: ['plmn catered', 'plmn_catered', 'circle', 'circle_name', 'plmn'] },
+            { key: 'node', label: 'SCP Node No.', required: true, aliases: ['scp node no.', 'scp node no', 'scp_node_no', 'node name', 'node_name', 'ccn node', 'node', 'ne name'] },
+            { key: 'utilization', label: 'Utilization', required: true, aliases: ['utilization', 'utilization (%)', 'utilization(%)', 'bhca utilization', 'util', 'ccn utilization'] },
+            { key: 'location', label: 'Location / Site (Optional)', required: false, aliases: ['location', 'site', 'city', 'hub', 'zone'] },
+          ],
+        },
+        {
+          id: 'ccn_cpu',
+          number: 3,
+          shortTitle: 'CCN Peak CPU',
+          reportCode: 'CCN_Utilization_Dashboard_cap (CBA_node)',
+          badgeColor: 'orange',
+          filenameHints: ['dashboard', 'ccn_utilization', 'cap', 'cpu'],
+          preferredSheets: ['cba_node', 'cba node', 'cbanode'],
+          fields: [
+            { key: 'date', label: 'Date', required: true, aliases: ['date', 'report date', 'report_date', 'day', 'timestamp', 'date_time', 'datetime'] },
+            { key: 'node', label: 'Node Name', required: true, aliases: ['node name', 'node_name', 'nodename', 'cba_node', 'cba node', 'scp node no.', 'scp node no', 'ccn node', 'ccn_node', 'node', 'ne name', 'ne_name', 'system', 'hostname'] },
+            { key: 'cpu', label: 'CPU_MaxLoad', required: true, aliases: ['cpu_maxload', 'cpu maxload', 'cpu_max_load', 'cpu max load', 'cpu_maxload(%)', 'cpu_maxload (%)', 'maxload', 'max_load', 'max load', 'peak cpu', 'peak_cpu', 'max cpu', 'max_cpu', 'cpu_load', 'cpu load', 'cpu (%)', 'cpu(%)', 'cpu'] },
+          ],
+        },
+        {
+          id: 'occ',
+          number: 4,
+          shortTitle: 'OCC Avg. Utilization',
+          reportCode: 'BHCA_PAN_INDIA_OCC_REPORT',
+          badgeColor: 'amber',
+          filenameHints: ['occ'],
+          fields: [
+            { key: 'date', label: 'Date', required: true, aliases: ['date', 'report date', 'day'] },
+            { key: 'circle', label: 'PLMN Catered (Circle)', required: true, aliases: ['plmn catered', 'plmn_catered', 'circle', 'circle_name', 'plmn'] },
+            { key: 'node', label: 'SCP Node No.', required: true, aliases: ['scp node no.', 'scp node no', 'scp_node_no', 'node name', 'node_name', 'occ node', 'node'] },
+            { key: 'utilization', label: 'Utilization', required: true, aliases: ['utilization', 'utilization (%)', 'utilization(%)', 'occ utilization', 'bhca utilization', 'util'] },
+          ],
+        },
+        {
+          id: 'air',
+          number: 5,
+          shortTitle: 'AIR BHCA Util %',
+          reportCode: 'BHCA_PAN_INDIA_AIR_REPORT',
+          badgeColor: 'sky',
+          filenameHints: ['air'],
+          fields: [
+            { key: 'date', label: 'Date', required: true, aliases: ['date', 'report date', 'day'] },
+            { key: 'circle', label: 'Circle_Name', required: true, aliases: ['circle_name', 'circle name', 'circle', 'plmn catered', 'plmn_catered'] },
+            { key: 'node', label: 'Node_Name', required: true, aliases: ['node_name', 'node name', 'scp node no.', 'air node', 'node', 'ne name'] },
+            { key: 'utilization', label: 'Utilization', required: true, aliases: ['utilization', 'utilization (%)', 'utilization(%)', 'bhca utilization', 'util'] },
+            { key: 'location', label: 'Location / Site (Optional)', required: false, aliases: ['location', 'site', 'city', 'hub', 'location_name', 'site_name'] },
+          ],
+        },
+      ];
+
+      // Excel PowerPoint Series Color Palette (for multi-node CCN chart)
+      const CCN_PALETTE = [
+        '#4472C4', // PowerPoint Blue
+        '#ED7D31', // PowerPoint Orange
+        '#70AD47', // Green
+        '#FFC000', // Gold
+        '#5B9BD5', // Sky Blue
+        '#A5A5A5', // Grey
+        '#9E480E', // Rust
+        '#636363', // Charcoal
+      ];
+
+      // Metadata for crisp standalone individual graph exports
+      const CHART_EXPORT_META = {
+        sdp: {
+          canvasId: 'chart-sdp',
+          boxId: 'chart-box-sdp',
+          title: 'SDP Utilization',
+          titleWeight: '700',
+          bgColor: '#FFFFFF',
+          borderColor: '#E2E8F0',
+          filePrefix: 'SDP_Utilization',
+        },
+        ccn: {
+          canvasId: 'chart-ccn',
+          boxId: 'chart-box-ccn',
+          title: 'CCN Utilization and CPU usage',
+          titleWeight: '400',
+          bgColor: '#DCE3F2',
+          borderColor: '#C5D0E6',
+          filePrefix: 'CCN_Utilization_CPU',
+        },
+        occ: {
+          canvasId: 'chart-occ',
+          boxId: 'chart-box-occ',
+          title: 'OCC Avg. Utilization',
+          titleWeight: '700',
+          bgColor: '#DCE3F2',
+          borderColor: '#C5D0E6',
+          filePrefix: 'OCC_Avg_Utilization',
+        },
+        air: {
+          canvasId: 'chart-air',
+          boxId: 'chart-box-air',
+          title: 'BHCA Utilization % (Threshold < 70%)',
+          titleWeight: '700',
+          bgColor: '#DCE3F2',
+          borderColor: '#C5D0E6',
+          filePrefix: 'AIR_BHCA_Utilization',
+        },
+      };
+
+      /* =========================================================================
+       * 2. APPLICATION STATE
+       * ========================================================================= */
+      const state = {
+        files: {
+          sdp: null,
+          ccn_bhca: null,
+          ccn_cpu: null,
+          occ: null,
+          air: null,
+        },
+        selectedDate: '',
+        selectedCircle: '',
+        autoSyncNote2: true,
+        showCcnLabels: false,
+        lastComputed: {
+          sdp: [],
+          ccn: [],
+          occ: [],
+          air: [],
+          occAvg: null,
+        },
+        charts: {
+          sdp: null,
+          ccn: null,
+          occ: null,
+          air: null,
+        },
+        activeMappingReportId: null,
+      };
+
+      /* =========================================================================
+       * 3. UTILITY FUNCTIONS (Dates, Numbers, Matching, Toasts)
+       * ========================================================================= */
+      const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const MONTH_MAP = {
+        jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+        apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+        aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+        oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+      };
+
+      /** Normalizes any header string for resilient column detection */
+      function cleanHeaderKey(str) {
+        return String(str ?? '')
+          .replace(/[\r\n\t]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      /** Strips punctuation & whitespace for fuzzy comparison */
+      function compactKey(str) {
+        return cleanHeaderKey(str).replace(/[^a-z0-9]/g, '');
+      }
+
+      /** Converts Excel serial numbers, JS Dates, or various date strings into YYYY-MM-DD */
+      function normalizeDate(val) {
+        if (val === null || val === undefined || val === '') return null;
+        if (typeof val === 'number' && val > 25000 && val < 90000) {
+          const intSerial = Math.floor(val);
+          if (window.XLSX && XLSX.SSF && XLSX.SSF.parse_date_code) {
+            const parsed = XLSX.SSF.parse_date_code(intSerial);
+            if (parsed && parsed.y >= 1990 && parsed.y <= 2100) {
+              return `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`;
+            }
+          }
+          const utcMs = (intSerial - 25569) * 86400 * 1000;
+          const dt = new Date(utcMs);
+          if (!isNaN(dt.getTime())) {
+            return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+          }
+        }
+
+        const raw = String(val).trim();
+        if (!raw) return null;
+
+        if (/^\d{5}(\.\d+)?$/.test(raw)) {
+          const numSerial = Number(raw);
+          if (numSerial > 25000 && numSerial < 90000) {
+            return normalizeDate(numSerial);
+          }
+        }
+
+        if (/^\d{8}$/.test(raw)) {
+          const y = Number(raw.slice(0, 4));
+          const m = Number(raw.slice(4, 6));
+          const d = Number(raw.slice(6, 8));
+          if (y >= 1990 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          }
+        }
+
+        const datePart = raw.split(/[T ]/)[0].trim();
+
+        let m = datePart.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+        if (m) {
+          const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+          if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+            return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          }
+        }
+
+        m = raw.match(/^(\d{1,2})[-\s/.]([A-Za-z]{3,9})[-\s/.](\d{2,4})/);
+        if (m) {
+          const d = Number(m[1]);
+          const mo = MONTH_MAP[m[2].toLowerCase()];
+          let y = Number(m[3]);
+          if (y < 100) y += 2000;
+          if (mo && d >= 1 && d <= 31) {
+            return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          }
+        }
+
+        m = raw.match(/^([A-Za-z]{3,9})[-\s/.](\d{1,2}),?[-\s/.](\d{2,4})/);
+        if (m) {
+          const mo = MONTH_MAP[m[1].toLowerCase()];
+          const d = Number(m[2]);
+          let y = Number(m[3]);
+          if (y < 100) y += 2000;
+          if (mo && d >= 1 && d <= 31) {
+            return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          }
+        }
+
+        m = datePart.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
+        if (m) {
+          let a = Number(m[1]);
+          let b = Number(m[2]);
+          let y = Number(m[3]);
+          if (y < 100) y += 2000;
+          let d, mo;
+          if (a > 12) {
+            d = a; mo = b;
+          } else if (b > 12) {
+            mo = a; d = b;
+          } else {
+            d = a; mo = b;
+          }
+          if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+            return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          }
+        }
+
+        const fallback = new Date(raw);
+        if (!isNaN(fallback.getTime())) {
+          const y = fallback.getFullYear();
+          if (y >= 1990 && y <= 2100) {
+            return `${y}-${String(fallback.getMonth() + 1).padStart(2, '0')}-${String(fallback.getDate()).padStart(2, '0')}`;
+          }
+        }
+
+        return null;
+      }
+
+      /** Formats YYYY-MM-DD into DD-MMM-YYYY (e.g., 20-DEC-2026) */
+      function formatDisplayDate(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || 'DD-MMM-YYYY';
+        const [y, m, d] = isoDate.split('-');
+        const mon = MONTH_NAMES[Number(m) - 1] || m;
+        return `${d}-${mon}-${y}`;
+      }
+
+      /** Extracts a clean numeric percentage value from an Excel cell object or primitive */
+      function parseMetricValue(cellObjOrVal) {
+        if (cellObjOrVal === null || cellObjOrVal === undefined || cellObjOrVal === '') return null;
+
+        if (typeof cellObjOrVal === 'object' && 'v' in cellObjOrVal) {
+          const formatted = cellObjOrVal.w ? String(cellObjOrVal.w).trim() : '';
+          const rawVal = cellObjOrVal.v;
+          const fmtStr = cellObjOrVal.z ? String(cellObjOrVal.z) : '';
+
+          if (formatted.includes('%') || fmtStr.includes('%')) {
+            if (typeof rawVal === 'number' && !isNaN(rawVal)) {
+              return Number((rawVal * 100).toFixed(2));
+            }
+            const num = parseFloat(formatted.replace(/[^0-9.\-]/g, ''));
+            return isNaN(num) ? null : Number(num.toFixed(2));
+          }
+
+          if (typeof rawVal === 'number' && !isNaN(rawVal)) {
+            return Number(rawVal.toFixed(2));
+          }
+          const strVal = String(rawVal ?? '').trim();
+          if (!strVal || strVal === '-' || /^na|n\/a|null$/i.test(strVal)) return null;
+          const num = parseFloat(strVal.replace(/[^0-9.\-]/g, ''));
+          return isNaN(num) ? null : Number(num.toFixed(2));
+        }
+
+        if (typeof cellObjOrVal === 'number') {
+          return isNaN(cellObjOrVal) ? null : Number(cellObjOrVal.toFixed(2));
+        }
+        const s = String(cellObjOrVal).trim();
+        if (!s || s === '-' || /^na|n\/a|null$/i.test(s)) return null;
+        const n = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+        return isNaN(n) ? null : Number(n.toFixed(2));
+      }
+
+      /** Extracts string value from SheetJS cell object or primitive */
+      function parseStringValue(cellObjOrVal) {
+        if (cellObjOrVal === null || cellObjOrVal === undefined) return '';
+        if (typeof cellObjOrVal === 'object' && 'v' in cellObjOrVal) {
+          const val = cellObjOrVal.w !== undefined && cellObjOrVal.t === 's' ? cellObjOrVal.w : cellObjOrVal.v;
+          return String(val ?? '').replace(/\s+/g, ' ').trim();
+        }
+        return String(cellObjOrVal).replace(/\s+/g, ' ').trim();
+      }
+
+      /** Splits circle strings (handles single circles like "MP" or multi-PLMN like "AP,TS") */
+      function extractCircleTokens(circleStr) {
+        if (!circleStr) return [];
+        const clean = String(circleStr).trim().toUpperCase();
+        if (!clean || clean === '-' || clean === 'NA' || clean === 'N/A') return [];
+        const parts = clean.split(/[,;/|&]+/).map(s => s.trim()).filter(Boolean);
+        return Array.from(new Set([clean, ...parts]));
+      }
+
+      /** Checks whether a row's circle field matches the selected Circle filter */
+      function circleMatches(rowCircle, selectedCircle) {
+        if (!selectedCircle || selectedCircle === '__ALL__') return true;
+        if (!rowCircle) return false;
+        const target = selectedCircle.trim().toUpperCase();
+        const tokens = extractCircleTokens(rowCircle);
+        return tokens.includes(target);
+      }
+
+      /** Formats numbers nicely like PowerPoint */
+      function formatChartNum(val) {
+        if (val === null || val === undefined || isNaN(val)) return '';
+        const rounded = Math.round(val * 100) / 100;
+        return String(rounded);
+      }
+
+      /** Shows a clean non-blocking toast notification */
+      function showToast(title, message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const styles = {
+          success: {
+            bg: 'bg-emerald-50 border-emerald-200',
+            iconBg: 'bg-emerald-100 text-emerald-700',
+            titleColor: 'text-emerald-900',
+            msgColor: 'text-emerald-700',
+            svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />',
+          },
+          info: {
+            bg: 'bg-blue-50 border-blue-200',
+            iconBg: 'bg-blue-100 text-blue-700',
+            titleColor: 'text-blue-900',
+            msgColor: 'text-blue-700',
+            svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />',
+          },
+          warning: {
+            bg: 'bg-amber-50 border-amber-200',
+            iconBg: 'bg-amber-100 text-amber-700',
+            titleColor: 'text-amber-900',
+            msgColor: 'text-amber-700',
+            svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />',
+          },
+          error: {
+            bg: 'bg-red-50 border-red-200',
+            iconBg: 'bg-red-100 text-red-700',
+            titleColor: 'text-red-900',
+            msgColor: 'text-red-700',
+            svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />',
+          },
+        }[type] || {};
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto toast-animate rounded-xl border shadow-lg p-3.5 flex items-start gap-3 ${styles.bg}`;
+        toast.innerHTML = `
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${styles.iconBg}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">${styles.svg}</svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-bold ${styles.titleColor}">${title}</div>
+            <div class="text-xs mt-0.5 leading-snug ${styles.msgColor}">${message}</div>
+          </div>
+          <button type="button" class="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer" aria-label="Dismiss">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        `;
+
+        const dismiss = () => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = 'all 0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        };
+        toast.querySelector('button').addEventListener('click', dismiss);
+
+        container.appendChild(toast);
+        setTimeout(dismiss, 4500);
+      }
+
+      /* =========================================================================
+       * 4. EXCEL PARSING & SMART HEADER / COLUMN DETECTION
+       * ========================================================================= */
+      function isPreferredSheet(sheetName, config) {
+        if (!config.preferredSheets || !config.preferredSheets.length) return false;
+        const clean = cleanHeaderKey(sheetName);
+        const compact = compactKey(sheetName);
+        return config.preferredSheets.some((pref) => {
+          const pClean = cleanHeaderKey(pref);
+          const pCompact = compactKey(pref);
+          return clean === pClean || compact === pCompact || compact.includes(pCompact);
+        });
+      }
+
+      function readHeaderSampleRows(ws, maxRowsToScan = 30) {
+        if (!ws || !ws['!ref']) return { range: null, rows: [] };
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        const scanEndRow = Math.min(range.e.r, range.s.r + maxRowsToScan - 1);
+        const scanEndCol = Math.min(range.e.c, range.s.c + 100);
+        const rows = [];
+
+        for (let r = range.s.r; r <= scanEndRow; r++) {
+          const cells = [];
+          let nonEmptyCount = 0;
+          for (let c = range.s.c; c <= scanEndCol; c++) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            const cell = ws[addr];
+            if (cell && cell.v !== undefined && cell.v !== null && String(cell.v).trim() !== '') {
+              nonEmptyCount++;
+              cells.push({ colIdx: c, cell });
+            } else {
+              cells.push({ colIdx: c, cell: null });
+            }
+          }
+          if (nonEmptyCount > 0) {
+            rows.push({ rowIdx: r, cells, nonEmptyCount });
+          }
+        }
+        return { range, rows };
+      }
+
+      function matchHeadersToConfig(rowCells, config) {
+        const headers = rowCells.map(({ colIdx, cell }) => {
+          const raw = parseStringValue(cell);
+          return {
+            colIdx,
+            raw,
+            clean: cleanHeaderKey(raw),
+            compact: compactKey(raw),
+          };
+        });
+
+        const mapping = {};
+        const usedCols = new Set();
+        let score = 0;
+        let matchedCount = 0;
+
+        for (const field of config.fields) {
+          let bestColIdx = -1;
+          let bestScore = 0;
+
+          for (const h of headers) {
+            if (!h.clean || usedCols.has(h.colIdx)) continue;
+
+            for (let aIdx = 0; aIdx < field.aliases.length; aIdx++) {
+              const aliasClean = cleanHeaderKey(field.aliases[aIdx]);
+              const aliasCompact = compactKey(field.aliases[aIdx]);
+              const priorityBonus = Math.max(0, 12 - aIdx) * 0.25;
+
+              if (h.clean === aliasClean || h.compact === aliasCompact) {
+                const s = 100 + priorityBonus;
+                if (s > bestScore) { bestScore = s; bestColIdx = h.colIdx; }
+              } else if (h.clean.includes(aliasClean) || (aliasCompact.length >= 4 && h.compact.includes(aliasCompact))) {
+                const s = 65 + priorityBonus;
+                if (s > bestScore) { bestScore = s; bestColIdx = h.colIdx; }
+              } else if (aliasClean.includes(h.clean) && h.clean.length >= 4) {
+                const s = 45 + priorityBonus;
+                if (s > bestScore) { bestScore = s; bestColIdx = h.colIdx; }
+              }
+            }
+          }
+
+          if (bestColIdx !== -1) {
+            mapping[field.key] = bestColIdx;
+            usedCols.add(bestColIdx);
+            score += bestScore;
+            matchedCount++;
+          } else {
+            mapping[field.key] = -1;
+          }
+        }
+
+        if (config.id === 'sdp' && mapping.node === -1) {
+          const candidate = headers.find(h => h.clean && !usedCols.has(h.colIdx) && /sdp|node|ne|site|host|element|name/i.test(h.clean));
+          if (candidate) {
+            mapping.node = candidate.colIdx;
+            score += 30;
+            matchedCount++;
+          }
+        }
+
+        const headerColumns = headers
+          .filter(h => h.raw || usedCols.has(h.colIdx))
+          .map(h => ({
+            colIdx: h.colIdx,
+            name: h.raw || `Column ${XLSX.utils.encode_col(h.colIdx)}`,
+          }));
+
+        return { mapping, score, matchedCount, headerColumns };
+      }
+
+      function autoDetectWorkbookStructure(workbook, config, forcedSheetName = null) {
+        const sheetNames = forcedSheetName ? [forcedSheetName] : workbook.SheetNames;
+        let bestResult = null;
+
+        for (const sheetName of sheetNames) {
+          const ws = workbook.Sheets[sheetName];
+          const { range, rows } = readHeaderSampleRows(ws, 30);
+          if (!range || rows.length === 0) continue;
+
+          const preferredBonus = (!forcedSheetName && isPreferredSheet(sheetName, config)) ? 1000 : 0;
+
+          for (const rowObj of rows) {
+            const matched = matchHeadersToConfig(rowObj.cells, config);
+            const hasDataRowsBonus = range.e.r > rowObj.rowIdx ? 20 : 0;
+            const totalScore = matched.score + hasDataRowsBonus + (matched.matchedCount > 0 ? preferredBonus : 0);
+
+            if (!bestResult || totalScore > bestResult.score) {
+              bestResult = {
+                sheetName,
+                headerRowIdx: rowObj.rowIdx,
+                mapping: matched.mapping,
+                headerColumns: matched.headerColumns,
+                score: totalScore,
+              };
+            }
+          }
+        }
+
+        if (!bestResult) {
+          const fallbackName = forcedSheetName || workbook.SheetNames[0];
+          const ws = workbook.Sheets[fallbackName];
+          const { rows } = readHeaderSampleRows(ws, 5);
+          const firstRow = rows[0] || { rowIdx: 0, cells: [] };
+          const headerColumns = firstRow.cells
+            .filter(item => item.cell)
+            .map(item => ({
+              colIdx: item.colIdx,
+              name: parseStringValue(item.cell) || `Column ${XLSX.utils.encode_col(item.colIdx)}`,
+            }));
+          const mapping = {};
+          config.fields.forEach(f => { mapping[f.key] = -1; });
+          return { sheetName: fallbackName, headerRowIdx: firstRow.rowIdx, mapping, headerColumns, score: 0 };
+        }
+
+        return bestResult;
+      }
+
+      function extractRecords(ws, headerRowIdx, mapping, config) {
+        const records = [];
+        const datesSet = new Set();
+        const circlesSet = new Set();
+
+        if (!ws || !ws['!ref']) {
+          return { records, dates: [], circles: [] };
+        }
+
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        const maxRow = Math.min(range.e.r, 500000);
+
+        const getCell = (r, fieldKey) => {
+          const colIdx = mapping[fieldKey];
+          if (colIdx === undefined || colIdx < 0) return null;
+          return ws[XLSX.utils.encode_cell({ r, c: colIdx })] || null;
+        };
+
+        for (let r = headerRowIdx + 1; r <= maxRow; r++) {
+          const rawDateCell = getCell(r, 'date');
+          const rawDateVal = rawDateCell && typeof rawDateCell === 'object' && 'v' in rawDateCell
+            ? (rawDateCell.t === 'n' ? rawDateCell.v : (rawDateCell.w || rawDateCell.v))
+            : rawDateCell;
+          const date = normalizeDate(rawDateVal);
+
+          const node = parseStringValue(getCell(r, 'node'));
+          if (!date && !node) continue;
+
+          const rec = { date, node };
+
+          if (config.id === 'sdp') {
+            rec.circle = parseStringValue(getCell(r, 'circle'));
+            rec.bhca = parseMetricValue(getCell(r, 'bhca'));
+            rec.cpu = parseMetricValue(getCell(r, 'cpu'));
+            rec.db = parseMetricValue(getCell(r, 'db'));
+            if (!node && rec.bhca === null && rec.cpu === null && rec.db === null) continue;
+          } else if (config.id === 'ccn_bhca') {
+            rec.circle = parseStringValue(getCell(r, 'circle'));
+            rec.utilization = parseMetricValue(getCell(r, 'utilization'));
+            rec.location = parseStringValue(getCell(r, 'location'));
+            if (!node && rec.utilization === null) continue;
+          } else if (config.id === 'ccn_cpu') {
+            rec.cpu = parseMetricValue(getCell(r, 'cpu'));
+            if (!node && rec.cpu === null) continue;
+          } else if (config.id === 'occ') {
+            rec.circle = parseStringValue(getCell(r, 'circle'));
+            rec.utilization = parseMetricValue(getCell(r, 'utilization'));
+            if (!node && rec.utilization === null) continue;
+          } else if (config.id === 'air') {
+            rec.circle = parseStringValue(getCell(r, 'circle'));
+            rec.utilization = parseMetricValue(getCell(r, 'utilization'));
+            rec.location = parseStringValue(getCell(r, 'location'));
+            if (!node && rec.utilization === null) continue;
+          }
+
+          if (date) datesSet.add(date);
+          if (rec.circle) {
+            extractCircleTokens(rec.circle).forEach(t => circlesSet.add(t));
+          }
+          records.push(rec);
+        }
+
+        return {
+          records,
+          dates: Array.from(datesSet).sort(),
+          circles: Array.from(circlesSet).sort(),
+        };
+      }
+
+      /* =========================================================================
+       * 5. UPLOAD CARDS RENDERING & PROGRESS BAR WORKFLOW
+       * ========================================================================= */
+      function renderUploadCards() {
+        const grid = document.getElementById('upload-cards-grid');
+        grid.innerHTML = '';
+
+        let uploadedCount = 0;
+
+        REPORT_CONFIGS.forEach((cfg) => {
+          const fileState = state.files[cfg.id];
+          const isUploaded = Boolean(fileState && fileState.status === 'done');
+          if (isUploaded) uploadedCount++;
+
+          const card = document.createElement('div');
+          card.id = `card-${cfg.id}`;
+          card.className = `relative rounded-2xl border p-3.5 transition flex flex-col justify-between gap-2.5 ${
+            isUploaded
+              ? 'bg-emerald-50/40 border-emerald-300 shadow-sm'
+              : 'bg-slate-50/60 border-slate-200 hover:border-blue-300 hover:bg-white'
+          }`;
+
+          const missingCols = isUploaded
+            ? cfg.fields.filter(f => f.required && (fileState.mapping[f.key] === undefined || fileState.mapping[f.key] < 0))
+            : [];
+
+          card.innerHTML = `
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-md text-[11px] font-bold shrink-0 ${
+                    isUploaded ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'
+                  }">${cfg.number}</span>
+                  <h3 class="text-xs font-bold text-slate-900 truncate" title="${cfg.shortTitle}">${cfg.shortTitle}</h3>
+                </div>
+                ${isUploaded ? `
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-action="map" data-id="${cfg.id}" title="Verify / Adjust Columns" class="p-1 rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-100/80 transition cursor-pointer">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    </button>
+                    <button type="button" data-action="remove" data-id="${cfg.id}" title="Remove file" class="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-100/70 transition cursor-pointer">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+              <p class="text-[10px] font-mono text-slate-500 truncate" title="${cfg.reportCode}">${cfg.reportCode}</p>
+            </div>
+
+            <!-- Upload Progress Bar Area -->
+            <div id="progress-wrap-${cfg.id}" class="hidden space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-semibold text-blue-700">
+                <span id="progress-label-${cfg.id}">Uploading...</span>
+                <span id="progress-pct-${cfg.id}">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-blue-100 overflow-hidden">
+                <div id="progress-bar-${cfg.id}" class="h-full rounded-full bg-blue-600 transition-all duration-150" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Status / File Upload Control -->
+            ${isUploaded ? `
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-1.5 text-[11px] font-semibold ${missingCols.length ? 'text-amber-700' : 'text-emerald-700'}">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    ${missingCols.length
+                      ? '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>'
+                      : '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'}
+                  </svg>
+                  <span class="truncate">${missingCols.length ? 'Check Columns' : 'Upload Confirmed'}</span>
+                </div>
+                <div class="text-[10px] text-slate-600 bg-white/90 rounded-lg px-2 py-1.5 border border-slate-200/80 space-y-0.5">
+                  <div class="font-medium text-slate-800 truncate" title="${fileState.fileName}">${fileState.fileName}</div>
+                  <div class="text-blue-700 font-semibold truncate" title="Active Worksheet: ${fileState.sheetName}">Sheet: ${fileState.sheetName}</div>
+                  <div class="text-slate-500">${fileState.records.length.toLocaleString()} rows &bull; ${fileState.dates.length} date(s)</div>
+                </div>
+                <label class="block text-center text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer pt-0.5">
+                  Replace Excel
+                  <input type="file" accept=".xlsx,.xls,.xlsm,.xlsb,.csv" data-report-id="${cfg.id}" class="hidden single-file-input" />
+                </label>
+              </div>
+            ` : `
+              <label class="flex flex-col items-center justify-center gap-1 py-4 px-2 rounded-xl border border-dashed border-slate-300 bg-white hover:border-blue-400 hover:bg-blue-50/40 transition cursor-pointer text-center">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                <span class="text-[11px] font-semibold text-slate-700">Choose Excel File</span>
+                <span class="text-[10px] text-slate-400">.xlsx, .xls, .xlsm, .csv</span>
+                <input type="file" accept=".xlsx,.xls,.xlsm,.xlsb,.csv" data-report-id="${cfg.id}" class="hidden single-file-input" />
+              </label>
+            `}
+          `;
+
+          card.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            card.classList.add('ring-2', 'ring-blue-500', 'bg-blue-50/40');
+          });
+          card.addEventListener('dragleave', () => {
+            card.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50/40');
+          });
+          card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            card.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50/40');
+            const droppedFile = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (droppedFile) handleSingleFileUpload(cfg.id, droppedFile);
+          });
+
+          grid.appendChild(card);
+        });
+
+        const badge = document.getElementById('upload-counter-badge');
+        badge.textContent = `${uploadedCount} / 5 Uploaded`;
+        badge.className = uploadedCount === 5
+          ? 'ml-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800'
+          : 'ml-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+
+        grid.querySelectorAll('.single-file-input').forEach(input => {
+          input.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) handleSingleFileUpload(input.dataset.reportId, file);
+            e.target.value = '';
+          });
+        });
+
+        grid.querySelectorAll('button[data-action="remove"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            state.files[id] = null;
+            renderUploadCards();
+            rebuildFilterOptions(false);
+            updateDashboard(true, 'Removed report and refreshed slide.');
+          });
+        });
+
+        grid.querySelectorAll('button[data-action="map"]').forEach(btn => {
+          btn.addEventListener('click', () => openMappingModal(btn.dataset.id));
+        });
+      }
+
+      function setCardProgress(reportId, pct, label) {
+        const wrap = document.getElementById(`progress-wrap-${reportId}`);
+        const bar = document.getElementById(`progress-bar-${reportId}`);
+        const pctEl = document.getElementById(`progress-pct-${reportId}`);
+        const labelEl = document.getElementById(`progress-label-${reportId}`);
+        if (!wrap || !bar) return;
+
+        wrap.classList.remove('hidden');
+        bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+        if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
+        if (labelEl && label) labelEl.textContent = label;
+      }
+
+      function handleSingleFileUpload(reportId, file) {
+        const config = REPORT_CONFIGS.find(c => c.id === reportId);
+        if (!config || !file) return;
+
+        setCardProgress(reportId, 12, 'Reading file...');
+
+        const reader = new FileReader();
+
+        reader.onprogress = (evt) => {
+          if (evt.lengthComputable) {
+            const readPct = 12 + (evt.loaded / evt.total) * 48;
+            setCardProgress(reportId, readPct, 'Uploading...');
+          }
+        };
+
+        reader.onerror = () => {
+          showToast('Upload Failed', `Could not read "${file.name}". Please check the file and try again.`, 'error');
+          renderUploadCards();
+        };
+
+        reader.onload = (evt) => {
+          setCardProgress(reportId, 72, 'Parsing sheets...');
+
+          setTimeout(() => {
+            try {
+              if (!window.XLSX) {
+                throw new Error('Excel parser library (SheetJS) failed to load. Please check your internet connection and refresh.');
+              }
+              const data = new Uint8Array(evt.target.result);
+              const workbook = XLSX.read(data, { type: 'array', cellDates: false, cellNF: true, cellText: true });
+
+              setCardProgress(reportId, 88, 'Mapping columns...');
+
+              const detected = autoDetectWorkbookStructure(workbook, config);
+              const ws = workbook.Sheets[detected.sheetName];
+              const extracted = extractRecords(ws, detected.headerRowIdx, detected.mapping, config);
+
+              setCardProgress(reportId, 100, 'Confirmed!');
+
+              state.files[reportId] = {
+                status: 'done',
+                fileName: file.name,
+                workbook,
+                sheetName: detected.sheetName,
+                headerRowIdx: detected.headerRowIdx,
+                headerColumns: detected.headerColumns,
+                mapping: detected.mapping,
+                records: extracted.records,
+                dates: extracted.dates,
+                circles: extracted.circles,
+              };
+
+              setTimeout(() => {
+                renderUploadCards();
+                rebuildFilterOptions(true);
+                const missing = config.fields.filter(f => f.required && detected.mapping[f.key] < 0);
+                if (missing.length > 0) {
+                  showToast(
+                    `Uploaded with Column Warning (${config.shortTitle})`,
+                    `"${file.name}" [Sheet: ${detected.sheetName}] parsed (${extracted.records.length} rows), but couldn't auto-match: ${missing.map(m => m.label).join(', ')}. Click the gear icon to map manually.`,
+                    'warning'
+                  );
+                } else {
+                  showToast(
+                    `Upload Confirmed — ${config.shortTitle}`,
+                    `"${file.name}" [Sheet: ${detected.sheetName}] loaded successfully (${extracted.records.length.toLocaleString()} rows across ${extracted.dates.length} date(s)).`,
+                    'success'
+                  );
+                }
+                updateDashboard(true, `Data updated with ${config.shortTitle} report (${detected.sheetName}).`);
+              }, 260);
+            } catch (err) {
+              console.error('Excel Parse Error:', err);
+              showToast('Excel Parse Error', `Failed to parse "${file.name}": ${err.message}`, 'error');
+              renderUploadCards();
+            }
+          }, 90);
+        };
+
+        reader.readAsArrayBuffer(file);
+      }
+
+      function handleBulkUpload(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        let matchedCount = 0;
+        const unmatched = [];
+
+        files.forEach((file) => {
+          const lower = file.name.toLowerCase();
+          let targetId = null;
+
+          if (lower.includes('sdp')) {
+            targetId = 'sdp';
+          } else if (lower.includes('occ')) {
+            targetId = 'occ';
+          } else if (lower.includes('air')) {
+            targetId = 'air';
+          } else if (lower.includes('dashboard') || lower.includes('cap') || (lower.includes('ccn') && lower.includes('utilization'))) {
+            targetId = 'ccn_cpu';
+          } else if (lower.includes('ccn')) {
+            targetId = 'ccn_bhca';
+          }
+
+          if (targetId) {
+            matchedCount++;
+            handleSingleFileUpload(targetId, file);
+          } else {
+            unmatched.push(file.name);
+          }
+        });
+
+        if (unmatched.length > 0) {
+          showToast(
+            'Some Files Need Manual Slot',
+            `Could not auto-detect report type for: ${unmatched.join(', ')}. Please upload them directly into their numbered card.`,
+            'warning'
+          );
+        } else if (matchedCount > 0) {
+          showToast('Bulk Upload Started', `Auto-routed ${matchedCount} Excel file(s) into their report slots.`, 'info');
+        }
+      }
+
+      /* =========================================================================
+       * 6. COLUMN MAPPING MODAL
+       * ========================================================================= */
+      function openMappingModal(reportId) {
+        const fileState = state.files[reportId];
+        const config = REPORT_CONFIGS.find(c => c.id === reportId);
+        if (!fileState || !config) return;
+
+        state.activeMappingReportId = reportId;
+        document.getElementById('mapping-modal-title').textContent = `Column Mapping — ${config.shortTitle}`;
+        document.getElementById('mapping-modal-subtitle').textContent = `File: ${fileState.fileName}`;
+
+        const renderBody = (selectedSheetName, currentMapping, currentHeaderColumns) => {
+          const body = document.getElementById('mapping-modal-body');
+          const sheetOptions = fileState.workbook
+            ? fileState.workbook.SheetNames.map(name => `<option value="${name}" ${name === selectedSheetName ? 'selected' : ''}>${name}</option>`).join('')
+            : `<option value="${selectedSheetName}" selected>${selectedSheetName}</option>`;
+
+          const fieldRows = config.fields.map(field => {
+            const curIdx = currentMapping[field.key];
+            const colOpts = [
+              `<option value="-1" ${curIdx < 0 ? 'selected' : ''}>-- Not Mapped --</option>`,
+              ...currentHeaderColumns.map((col) => `<option value="${col.colIdx}" ${col.colIdx === curIdx ? 'selected' : ''}>${col.name} (Col ${XLSX.utils.encode_col(col.colIdx)})</option>`),
+            ].join('');
+
+            return `
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  ${field.label} ${field.required ? '<span class="text-red-500">*</span>' : '<span class="text-slate-400 font-normal">(optional)</span>'}
+                </label>
+                <select data-field-key="${field.key}" class="mapping-field-select w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  ${colOpts}
+                </select>
+              </div>
+            `;
+          }).join('');
+
+          body.innerHTML = `
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Worksheet Tab</label>
+              <select id="mapping-sheet-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                ${sheetOptions}
+              </select>
+            </div>
+            <div class="border-t border-slate-200 pt-3 space-y-3">
+              ${fieldRows}
+            </div>
+          `;
+
+          const sheetSelect = document.getElementById('mapping-sheet-select');
+          if (sheetSelect && fileState.workbook) {
+            sheetSelect.addEventListener('change', () => {
+              const newSheet = sheetSelect.value;
+              const redetected = autoDetectWorkbookStructure(fileState.workbook, config, newSheet);
+              renderBody(newSheet, redetected.mapping, redetected.headerColumns);
+            });
+          }
+        };
+
+        renderBody(fileState.sheetName, fileState.mapping, fileState.headerColumns);
+        document.getElementById('mapping-modal').classList.remove('hidden');
+      }
+
+      function saveMappingModal() {
+        const reportId = state.activeMappingReportId;
+        const fileState = state.files[reportId];
+        const config = REPORT_CONFIGS.find(c => c.id === reportId);
+        if (!fileState || !config) return;
+
+        const sheetSelect = document.getElementById('mapping-sheet-select');
+        const newSheetName = sheetSelect ? sheetSelect.value : fileState.sheetName;
+
+        let headerRowIdx = fileState.headerRowIdx;
+        let headerColumns = fileState.headerColumns;
+
+        if (fileState.workbook && newSheetName !== fileState.sheetName) {
+          const redetected = autoDetectWorkbookStructure(fileState.workbook, config, newSheetName);
+          headerRowIdx = redetected.headerRowIdx;
+          headerColumns = redetected.headerColumns;
+        }
+
+        const newMapping = {};
+        document.querySelectorAll('.mapping-field-select').forEach(sel => {
+          newMapping[sel.dataset.fieldKey] = Number(sel.value);
+        });
+
+        const ws = fileState.workbook ? fileState.workbook.Sheets[newSheetName] : null;
+        const extracted = extractRecords(ws, headerRowIdx, newMapping, config);
+        fileState.sheetName = newSheetName;
+        fileState.headerRowIdx = headerRowIdx;
+        fileState.headerColumns = headerColumns;
+        fileState.mapping = newMapping;
+        fileState.records = extracted.records;
+        fileState.dates = extracted.dates;
+        fileState.circles = extracted.circles;
+
+        document.getElementById('mapping-modal').classList.add('hidden');
+        renderUploadCards();
+        rebuildFilterOptions(false);
+        updateDashboard(true, `Updated column mapping for ${config.shortTitle} (Sheet: ${newSheetName}).`);
+      }
+
+      /* =========================================================================
+       * 7. DATE & CIRCLE FILTER POPULATION
+       * ========================================================================= */
+      function rebuildFilterOptions(preferCommon = false) {
+        const dateCounts = new Map();
+        const circleCounts = new Map();
+
+        Object.values(state.files).forEach((fs) => {
+          if (!fs || fs.status !== 'done') return;
+          fs.dates.forEach(d => dateCounts.set(d, (dateCounts.get(d) || 0) + 1));
+          fs.circles.forEach(c => circleCounts.set(c, (circleCounts.get(c) || 0) + 1));
+        });
+
+        const sortedDates = Array.from(dateCounts.keys()).sort((a, b) => b.localeCompare(a));
+        const sortedCircles = Array.from(circleCounts.keys()).sort();
+
+        const dateSelect = document.getElementById('filter-date');
+        const circleSelect = document.getElementById('filter-circle');
+
+        if (sortedDates.length === 0) {
+          dateSelect.innerHTML = '<option value="">-- Upload Excel files to load dates --</option>';
+          state.selectedDate = '';
+        } else {
+          dateSelect.innerHTML = sortedDates.map(d => {
+            const cnt = dateCounts.get(d);
+            return `<option value="${d}">${formatDisplayDate(d)} (${cnt} sheet${cnt > 1 ? 's' : ''})</option>`;
+          }).join('');
+
+          if (!state.selectedDate || !dateCounts.has(state.selectedDate) || preferCommon) {
+            const bestDate = [...sortedDates].sort((a, b) => (dateCounts.get(b) - dateCounts.get(a)) || b.localeCompare(a))[0];
+            state.selectedDate = bestDate;
+          }
+          dateSelect.value = state.selectedDate;
+        }
+
+        if (sortedCircles.length === 0) {
+          circleSelect.innerHTML = '<option value="">-- Upload Excel files to load circles --</option>';
+          state.selectedCircle = '';
+        } else {
+          const allOpt = '<option value="__ALL__">All Circles (Combined)</option>';
+          const circleOpts = sortedCircles.map(c => {
+            const cnt = circleCounts.get(c);
+            return `<option value="${c}">${c} (${cnt} sheet${cnt > 1 ? 's' : ''})</option>`;
+          }).join('');
+          circleSelect.innerHTML = allOpt + circleOpts;
+
+          if (!state.selectedCircle || (state.selectedCircle !== '__ALL__' && !circleCounts.has(state.selectedCircle))) {
+            const bestCircle = [...sortedCircles].sort((a, b) => (circleCounts.get(b) - circleCounts.get(a)) || a.localeCompare(b))[0];
+            state.selectedCircle = bestCircle || '__ALL__';
+          }
+          circleSelect.value = state.selectedCircle;
+        }
+      }
+
+      /* =========================================================================
+       * 8. DATA AGGREGATION ENGINE
+       * ========================================================================= */
+      function computeSdpData(selectedDate, selectedCircle) {
+        const fs = state.files.sdp;
+        if (!fs || !fs.records.length) return [];
+
+        const grouped = new Map();
+        fs.records.forEach((r) => {
+          if (selectedDate && r.date !== selectedDate) return;
+          if (!circleMatches(r.circle, selectedCircle)) return;
+          if (!r.node) return;
+
+          const key = r.node;
+          const prev = grouped.get(key) || { node: key, bhca: null, cpu: null, db: null };
+          if (r.bhca !== null) prev.bhca = prev.bhca === null ? r.bhca : Math.max(prev.bhca, r.bhca);
+          if (r.cpu !== null) prev.cpu = prev.cpu === null ? r.cpu : Math.max(prev.cpu, r.cpu);
+          if (r.db !== null) prev.db = prev.db === null ? r.db : Math.max(prev.db, r.db);
+          grouped.set(key, prev);
+        });
+
+        return Array.from(grouped.values()).sort((a, b) => a.node.localeCompare(b.node, undefined, { numeric: true }));
+      }
+
+      function computeCcnData(selectedDate, selectedCircle) {
+        const fsUtil = state.files.ccn_bhca;
+        const fsCpu = state.files.ccn_cpu;
+
+        const stripNumericLeadingZeros = (str) => str.replace(/([a-z])0+(\d)/g, '$1$2');
+
+        const cpuEntries = [];
+        const cpuByCompact = new Map();
+        const cpuByNormalized = new Map();
+
+        if (fsCpu && fsCpu.records.length) {
+          fsCpu.records.forEach((r) => {
+            if (selectedDate && r.date !== selectedDate) return;
+            if (!r.node || r.cpu === null) return;
+
+            const compact = compactKey(r.node);
+            if (!compact) return;
+
+            const prev = cpuByCompact.get(compact);
+            if (!prev || r.cpu > prev.cpu) {
+              const entry = {
+                rawNode: r.node,
+                compact,
+                norm: stripNumericLeadingZeros(compact),
+                firstToken: compactKey(String(r.node).split(/[\s(/\\.-]+/)[0]),
+                cpu: r.cpu,
+              };
+              cpuByCompact.set(compact, entry);
+            }
+          });
+
+          for (const entry of cpuByCompact.values()) {
+            cpuEntries.push(entry);
+            const prevNorm = cpuByNormalized.get(entry.norm);
+            if (!prevNorm || entry.cpu > prevNorm.cpu) {
+              cpuByNormalized.set(entry.norm, entry);
+            }
+          }
+        }
+
+        const lookupPeakCpu = (nodeName) => {
+          if (!cpuEntries.length || !nodeName) return null;
+
+          const targetCompact = compactKey(nodeName);
+          const targetNorm = stripNumericLeadingZeros(targetCompact);
+          const firstToken = compactKey(String(nodeName).split(/[\s(/\\]+/)[0]);
+          const firstTokenNorm = stripNumericLeadingZeros(firstToken);
+
+          if (cpuByCompact.has(targetCompact)) return cpuByCompact.get(targetCompact).cpu;
+          if (cpuByNormalized.has(targetNorm)) return cpuByNormalized.get(targetNorm).cpu;
+          if (firstToken && cpuByCompact.has(firstToken)) return cpuByCompact.get(firstToken).cpu;
+          if (firstTokenNorm && cpuByNormalized.has(firstTokenNorm)) return cpuByNormalized.get(firstTokenNorm).cpu;
+
+          const candidateKeys = Array.from(new Set([
+            targetCompact,
+            targetNorm,
+            firstToken,
+            firstTokenNorm,
+            ...String(nodeName).split(/[\s,/()-]+/).map(t => compactKey(t)).filter(t => t.length >= 4),
+          ].filter(Boolean)));
+
+          let bestCpu = null;
+          for (const entry of cpuEntries) {
+            for (const cand of candidateKeys) {
+              if (cand.length < 4) continue;
+              if (
+                entry.compact.includes(cand) ||
+                cand.includes(entry.compact) ||
+                entry.norm.includes(cand) ||
+                cand.includes(entry.norm) ||
+                (entry.firstToken && entry.firstToken.length >= 4 && (cand.includes(entry.firstToken) || entry.firstToken.includes(cand)))
+              ) {
+                bestCpu = bestCpu === null ? entry.cpu : Math.max(bestCpu, entry.cpu);
+                break;
+              }
+            }
+          }
+          return bestCpu;
+        };
+
+        const nodeMap = new Map();
+        if (fsUtil && fsUtil.records.length) {
+          fsUtil.records.forEach((r) => {
+            if (selectedDate && r.date !== selectedDate) return;
+            if (!circleMatches(r.circle, selectedCircle)) return;
+            if (!r.node) return;
+
+            const displayLabel = r.location && !r.node.toLowerCase().includes(r.location.toLowerCase())
+              ? `${r.node} ${r.location}`
+              : r.node;
+
+            const key = compactKey(r.node);
+            const prev = nodeMap.get(key) || { rawNode: r.node, label: displayLabel, utilization: null, peakCpu: null };
+            if (r.utilization !== null) {
+              prev.utilization = prev.utilization === null ? r.utilization : Math.max(prev.utilization, r.utilization);
+            }
+            nodeMap.set(key, prev);
+          });
+        }
+
+        const result = Array.from(nodeMap.values()).map(item => ({
+          ...item,
+          peakCpu: lookupPeakCpu(item.rawNode),
+        }));
+
+        if (result.length === 0 && cpuEntries.length > 0) {
+          const circlePrefix = selectedCircle && selectedCircle !== '__ALL__' ? selectedCircle.toLowerCase() : '';
+          for (const entry of cpuEntries) {
+            if (!circlePrefix || entry.rawNode.toLowerCase().includes(circlePrefix)) {
+              result.push({
+                rawNode: entry.rawNode,
+                label: entry.rawNode,
+                utilization: 0,
+                peakCpu: entry.cpu,
+              });
+            }
+          }
+        }
+
+        return result.sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+      }
+
+      function normalizeOccBaseNode(nodeName) {
+        const cleaned = String(nodeName || '').trim();
+        if (!cleaned) return '';
+        if (/[\s_-]*\([ab]\)$/i.test(cleaned)) {
+          return cleaned.replace(/[\s_-]*\([ab]\)$/i, '').trim();
+        }
+        if (/(\d|[\s_-])[ab]$/i.test(cleaned)) {
+          return cleaned.replace(/[\s_-]*[ab]$/i, '').trim();
+        }
+        return cleaned;
+      }
+
+      function computeOccData(selectedDate, selectedCircle) {
+        const fs = state.files.occ;
+        if (!fs || !fs.records.length) return [];
+
+        const subNodeMax = new Map();
+        fs.records.forEach((r) => {
+          if (selectedDate && r.date !== selectedDate) return;
+          if (!circleMatches(r.circle, selectedCircle)) return;
+          if (!r.node || r.utilization === null) return;
+
+          const subKey = r.node.trim().toLowerCase();
+          const prev = subNodeMax.get(subKey);
+          if (!prev || r.utilization > prev.utilization) {
+            subNodeMax.set(subKey, {
+              rawNode: r.node.trim(),
+              utilization: r.utilization,
+            });
+          }
+        });
+
+        const baseNodeGroups = new Map();
+        subNodeMax.forEach(({ rawNode, utilization }) => {
+          const baseName = normalizeOccBaseNode(rawNode) || rawNode;
+          const baseKey = baseName.toLowerCase();
+          const group = baseNodeGroups.get(baseKey) || { node: baseName, values: [] };
+          group.values.push(utilization);
+          baseNodeGroups.set(baseKey, group);
+        });
+
+        return Array.from(baseNodeGroups.values())
+          .map(({ node, values }) => {
+            const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
+            return {
+              node,
+              utilization: Number(avg.toFixed(2)),
+            };
+          })
+          .sort((a, b) => a.node.localeCompare(b.node, undefined, { numeric: true }));
+      }
+
+      function computeAirData(selectedDate, selectedCircle) {
+        const fs = state.files.air;
+        if (!fs || !fs.records.length) return [];
+
+        const grouped = new Map();
+        fs.records.forEach((r) => {
+          if (selectedDate && r.date !== selectedDate) return;
+          if (!circleMatches(r.circle, selectedCircle)) return;
+          if (!r.node || r.utilization === null) return;
+
+          const prev = grouped.get(r.node);
+          if (!prev || r.utilization > prev.utilization) {
+            grouped.set(r.node, {
+              node: r.node,
+              location: r.location || (prev ? prev.location : ''),
+              utilization: r.utilization,
+            });
+          }
+        });
+
+        return Array.from(grouped.values())
+          .sort((a, b) => a.node.localeCompare(b.node, undefined, { numeric: true }));
+      }
+
+      /* =========================================================================
+       * 9. CHART.JS RENDERING
+       * ========================================================================= */
+      function destroyChart(key) {
+        if (state.charts[key]) {
+          state.charts[key].destroy();
+          state.charts[key] = null;
+        }
+      }
+
+      function renderSdpChart(data) {
+        destroyChart('sdp');
+        const emptyEl = document.getElementById('empty-sdp');
+        const canvas = document.getElementById('chart-sdp');
+
+        if (!data.length) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        const labels = data.map(d => d.node);
+        const maxVal = Math.max(100, ...data.flatMap(d => [d.bhca || 0, d.cpu || 0, d.db || 0]));
+        const yMax = Math.ceil(maxVal / 20) * 20;
+
+        state.charts.sdp = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'BHCA_UTILIZATION(%)',
+                data: data.map(d => d.bhca ?? 0),
+                backgroundColor: '#4472C4',
+                borderRadius: 0,
+                barPercentage: 0.92,
+                categoryPercentage: 0.78,
+              },
+              {
+                label: 'CPU (%)',
+                data: data.map(d => d.cpu ?? 0),
+                backgroundColor: '#ED7D31',
+                borderRadius: 0,
+                barPercentage: 0.92,
+                categoryPercentage: 0.78,
+              },
+              {
+                label: 'DB_UTI. (%)',
+                data: data.map(d => d.db ?? 0),
+                backgroundColor: '#A5A5A5',
+                borderRadius: 0,
+                barPercentage: 0.92,
+                categoryPercentage: 0.78,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            devicePixelRatio: 2,
+            animation: { duration: 250 },
+            layout: { padding: { top: 20, right: 6, left: 0, bottom: 0 } },
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  boxWidth: 10,
+                  boxHeight: 10,
+                  padding: 14,
+                  color: '#595959',
+                  font: { family: 'Calibri, Inter, sans-serif', size: 12 },
+                },
+              },
+              tooltip: { enabled: true },
+              datalabels: {
+                anchor: 'end',
+                align: 'top',
+                offset: 1,
+                color: '#404040',
+                font: {
+                  family: 'Calibri, Inter, sans-serif',
+                  size: data.length > 14 ? 9.5 : 11,
+                  weight: '500',
+                },
+                formatter: (v) => (v > 0 ? formatChartNum(v) : ''),
+                clamp: true,
+              },
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                border: { color: '#D9D9D9' },
+                ticks: {
+                  color: '#595959',
+                  maxRotation: 45,
+                  minRotation: 45,
+                  autoSkip: false,
+                  font: { family: 'Calibri, Inter, sans-serif', size: data.length > 16 ? 10 : 11 },
+                },
+              },
+              y: {
+                min: 0,
+                max: yMax,
+                border: { display: false },
+                grid: { color: '#E5E7EB' },
+                ticks: {
+                  stepSize: 20,
+                  color: '#595959',
+                  font: { family: 'Calibri, Inter, sans-serif', size: 12 },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function renderCcnChart(data) {
+        destroyChart('ccn');
+        const emptyEl = document.getElementById('empty-ccn');
+        const canvas = document.getElementById('chart-ccn');
+
+        if (!data.length) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        const maxVal = Math.max(80, ...data.flatMap(d => [d.utilization || 0, d.peakCpu || 0]));
+        const yMax = Math.ceil(maxVal / 10) * 10;
+
+        const datasets = data.map((nodeItem, idx) => ({
+          label: nodeItem.label,
+          data: [nodeItem.utilization ?? 0, nodeItem.peakCpu ?? 0],
+          backgroundColor: CCN_PALETTE[idx % CCN_PALETTE.length],
+          borderRadius: 0,
+          barPercentage: 0.72,
+          categoryPercentage: 0.56,
+        }));
+
+        state.charts.ccn = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['Utilization', 'Peak CPU'],
+            datasets,
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            devicePixelRatio: 2,
+            animation: { duration: 250 },
+            layout: { padding: { top: 14, right: 16, left: 6, bottom: 4 } },
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  boxWidth: 10,
+                  boxHeight: 10,
+                  padding: 16,
+                  color: '#595959',
+                  font: { family: 'Calibri, Inter, sans-serif', size: 13 },
+                },
+              },
+              datalabels: {
+                display: state.showCcnLabels,
+                anchor: 'end',
+                align: 'top',
+                offset: 2,
+                color: '#404040',
+                font: { family: 'Calibri, Inter, sans-serif', size: 12, weight: '600' },
+                formatter: (v) => (v !== null && v !== undefined ? formatChartNum(v) : ''),
+              },
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                border: { color: '#C5D0E6' },
+                ticks: {
+                  color: '#595959',
+                  font: { family: 'Calibri, Inter, sans-serif', size: 13 },
+                },
+              },
+              y: {
+                min: 0,
+                max: yMax,
+                border: { display: false },
+                grid: { display: false },
+                ticks: {
+                  stepSize: 10,
+                  color: '#595959',
+                  font: { family: 'Calibri, Inter, sans-serif', size: 12 },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function renderOccChart(data) {
+        destroyChart('occ');
+        const emptyEl = document.getElementById('empty-occ');
+        const canvas = document.getElementById('chart-occ');
+
+        if (!data.length) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        const maxVal = Math.max(120, ...data.map(d => d.utilization || 0));
+        const yMax = Math.max(150, Math.ceil((maxVal + 15) / 20) * 20);
+
+        state.charts.occ = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: data.map(d => d.node),
+            datasets: [
+              {
+                label: 'OCC Utilization (%)',
+                data: data.map(d => d.utilization),
+                backgroundColor: '#FFC000',
+                borderRadius: 0,
+                barPercentage: 0.44,
+                categoryPercentage: 0.78,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            devicePixelRatio: 2,
+            animation: { duration: 250 },
+            layout: { padding: { top: 18, right: 14, left: 6, bottom: 4 } },
+            plugins: {
+              legend: { display: false },
+              datalabels: {
+                anchor: 'end',
+                align: 'top',
+                offset: 3,
+                color: '#404040',
+                font: { family: 'Calibri, Inter, sans-serif', size: 13, weight: '500' },
+                formatter: (v) => formatChartNum(v),
+              },
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                border: { color: '#C5D0E6' },
+                ticks: {
+                  color: '#595959',
+                  maxRotation: data.length > 9 ? 35 : 0,
+                  minRotation: 0,
+                  autoSkip: false,
+                  font: { family: 'Calibri, Inter, sans-serif', size: 12 },
+                },
+              },
+              y: {
+                min: 0,
+                max: yMax,
+                border: { display: false },
+                grid: { display: false },
+                ticks: {
+                  stepSize: 20,
+                  color: '#595959',
+                  font: { family: 'Calibri, Inter, sans-serif', size: 12 },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function renderAirChart(data) {
+        destroyChart('air');
+        const emptyEl = document.getElementById('empty-air');
+        const canvas = document.getElementById('chart-air');
+
+        if (!data.length) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        const maxVal = Math.max(60, ...data.map(d => d.utilization || 0));
+        const yMax = Math.ceil((maxVal + 5) / 10) * 10;
+
+        const labels = data.map(d => (d.location ? [d.location, d.node] : d.node));
+
+        state.charts.air = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'BHCA Utilization %',
+                data: data.map(d => d.utilization),
+                backgroundColor: '#4472C4',
+                borderRadius: 0,
+                barPercentage: 0.42,
+                categoryPercentage: 0.72,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            devicePixelRatio: 2,
+            animation: { duration: 250 },
+            layout: { padding: { top: 18, right: 16, left: 6, bottom: 4 } },
+            plugins: {
+              legend: { display: false },
+              datalabels: {
+                anchor: 'end',
+                align: 'top',
+                offset: 3,
+                color: '#404040',
+                font: { family: 'Calibri, Inter, sans-serif', size: 13, weight: '500' },
+                formatter: (v) => formatChartNum(v),
+              },
+            },
+            scales: {
+              x: {
+                grid: {
+                  display: true,
+                  drawOnChartArea: false,
+                  drawTicks: true,
+                  tickLength: 10,
+                  color: '#C5D0E6',
+                },
+                border: { color: '#C5D0E6' },
+                ticks: {
+                  color: '#595959',
+                  padding: 4,
+                  maxRotation: data.length > 8 ? 35 : 0,
+                  minRotation: 0,
+                  autoSkip: false,
+                  font: { family: 'Calibri, Inter, sans-serif', size: 12 },
+                },
+              },
+              y: {
+                min: 0,
+                max: yMax,
+                border: { display: false },
+                grid: { display: false },
+                ticks: {
+                  stepSize: 10,
+                  color: '#595959',
+                  font: { family: 'Calibri, Inter, sans-serif', size: 12 },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      /* =========================================================================
+       * 10. DASHBOARD UPDATE ORCHESTRATOR
+       * ========================================================================= */
+      function updateDashboard(showNotification = false, customMsg = '') {
+        const selectedDate = state.selectedDate;
+        const selectedCircle = state.selectedCircle;
+
+        const sdpData = computeSdpData(selectedDate, selectedCircle);
+        const ccnData = computeCcnData(selectedDate, selectedCircle);
+        const occData = computeOccData(selectedDate, selectedCircle);
+        const airData = computeAirData(selectedDate, selectedCircle);
+
+        const occAvgRaw = occData.length > 0
+          ? occData.reduce((acc, d) => acc + d.utilization, 0) / occData.length
+          : null;
+        const occAvgRounded = occAvgRaw !== null ? Number(occAvgRaw.toFixed(1)) : null;
+        const occAvgDisplay = occAvgRounded !== null ? formatChartNum(occAvgRounded) : null;
+
+        state.lastComputed = {
+          sdp: sdpData,
+          ccn: ccnData,
+          occ: occData,
+          air: airData,
+          occAvg: occAvgRounded,
+        };
+
+        const titlePrefix = document.getElementById('input-slide-title').value.trim() || 'IN Network | Utilizations';
+        const formattedDate = selectedDate ? formatDisplayDate(selectedDate) : 'DD-MMM-YYYY';
+        document.getElementById('ppt-title').textContent = `${titlePrefix} (${formattedDate})`;
+
+        const bullet1 = document.getElementById('input-bullet-1').value;
+        document.getElementById('ppt-bullet-1').textContent = bullet1;
+
+        const bullet2Input = document.getElementById('input-bullet-2');
+        if (state.autoSyncNote2) {
+          const pctStr = occAvgDisplay !== null ? `${occAvgDisplay}%` : '--%';
+          const autoText = `OCC Traffic -Current OCC BHCA Utilization is approx. ${pctStr} , In case of 1 OCC failure CCAF having sufficient capacity to cater traffic.`;
+          bullet2Input.value = autoText;
+          document.getElementById('ppt-bullet-2').textContent = autoText;
+        } else {
+          const customRaw = bullet2Input.value;
+          const pctStr = occAvgDisplay !== null ? `${occAvgDisplay}%` : '--%';
+          document.getElementById('ppt-bullet-2').textContent = customRaw.replace(/\{OCC_AVG\}/gi, pctStr);
+        }
+
+        renderSdpChart(sdpData);
+        renderCcnChart(ccnData);
+        renderOccChart(occData);
+        renderAirChart(airData);
+
+        const chartAvailability = {
+          sdp: sdpData.length > 0,
+          ccn: ccnData.length > 0,
+          occ: occData.length > 0,
+          air: airData.length > 0,
+        };
+        Object.entries(chartAvailability).forEach(([key, hasData]) => {
+          const btn = document.getElementById(`btn-dl-chart-${key}`);
+          if (btn) btn.disabled = !hasData;
+        });
+        const dlAllBtn = document.getElementById('btn-dl-all-charts');
+        if (dlAllBtn) {
+          dlAllBtn.disabled = !Object.values(chartAvailability).some(Boolean);
+        }
+
+        const circleLabel = selectedCircle === '__ALL__' ? 'All Circles' : (selectedCircle || 'None');
+        document.getElementById('status-pill-date').textContent = `Date: ${selectedDate ? formattedDate : 'None'}`;
+        document.getElementById('status-pill-circle').textContent = `Circle: ${circleLabel}`;
+        document.getElementById('status-pill-occ-avg').textContent = occAvgDisplay !== null
+          ? `OCC Avg: ${occAvgDisplay}% (${occData.length} nodes)`
+          : 'OCC Avg: --%';
+        document.getElementById('status-counts').textContent =
+          `Nodes plotted — SDP: ${sdpData.length} | CCN: ${ccnData.length} | OCC: ${occData.length} | AIR: ${airData.length}`;
+
+        const hasAnyData = sdpData.length || ccnData.length || occData.length || airData.length;
+        const readyBadge = document.getElementById('slide-ready-badge');
+        if (hasAnyData) {
+          readyBadge.textContent = `Ready • ${formattedDate} (${circleLabel})`;
+          readyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        } else {
+          readyBadge.textContent = 'Waiting for Data';
+          readyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-300';
+        }
+
+        const outerFrame = document.getElementById('slide-outer-frame');
+        outerFrame.classList.remove('slide-updated-pulse');
+        void outerFrame.offsetWidth;
+        outerFrame.classList.add('slide-updated-pulse');
+
+        if (showNotification) {
+          const occNote = occAvgDisplay !== null ? `, OCC Avg: ${occAvgDisplay}%` : '';
+          const msg = customMsg || `Slide updated for ${circleLabel} on ${formattedDate} (SDP: ${sdpData.length}, CCN: ${ccnData.length}, OCC: ${occData.length}, AIR: ${airData.length}${occNote}).`;
+          showToast('Data Updated', msg, 'info');
+        }
+      }
+
+      /* =========================================================================
+       * 11. RESPONSIVE 16:9 SLIDE SCALING
+       * ========================================================================= */
+      function scaleSlideToContainer() {
+        const viewport = document.getElementById('slide-viewport');
+        const canvas = document.getElementById('slide-canvas');
+        if (!viewport || !canvas) return;
+
+        const availWidth = viewport.clientWidth;
+        if (!availWidth) return;
+
+        const scale = availWidth / 1600;
+        canvas.style.transform = `scale(${scale})`;
+        viewport.style.height = `${Math.round(900 * scale)}px`;
+      }
+
+      /* =========================================================================
+       * 12. HIGH-RESOLUTION POWERPOINT SLIDE & CHART IMAGE EXPORTS
+       * ========================================================================= */
+      function downloadCanvasAsFile(canvas, fileName, mime = 'image/png', quality = 0.96) {
+        return new Promise((resolve, reject) => {
+          const triggerLink = (href, revokeAfter = false) => {
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = href;
+            link.rel = 'noopener';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            if (revokeAfter) {
+              setTimeout(() => URL.revokeObjectURL(href), 2500);
+            }
+            resolve();
+          };
+
+          if (typeof canvas.toBlob === 'function') {
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                try {
+                  triggerLink(canvas.toDataURL(mime, quality), false);
+                } catch (e) {
+                  reject(e);
+                }
+                return;
+              }
+              const blobUrl = URL.createObjectURL(blob);
+              triggerLink(blobUrl, true);
+            }, mime, quality);
+          } else {
+            try {
+              triggerLink(canvas.toDataURL(mime, quality), false);
+            } catch (e) {
+              reject(e);
+            }
+          }
+        });
+      }
+
+      async function exportSlideImage(format = 'png') {
+        const slideEl = document.getElementById('slide-canvas');
+        if (!slideEl || typeof html2canvas !== 'function') {
+          showToast('Export Unavailable', 'Image export library could not be loaded.', 'error');
+          return;
+        }
+
+        const scaleFactor = Number(document.getElementById('export-quality').value) || 1.2;
+        const ext = format === 'jpeg' ? 'jpg' : 'png';
+        const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+        const dateTag = state.selectedDate ? formatDisplayDate(state.selectedDate) : 'SLIDE';
+        const circleTag = state.selectedCircle && state.selectedCircle !== '__ALL__' ? state.selectedCircle : 'ALL';
+        const fileName = `IN_Network_Utilizations_${circleTag}_${dateTag}.${ext}`;
+
+        showToast('Generating Slide Image...', `Rendering ${Math.round(1600 * scaleFactor)}×${Math.round(900 * scaleFactor)}px ${ext.toUpperCase()} for PowerPoint.`, 'info');
+
+        const chartSnapshots = {};
+        ['chart-sdp', 'chart-ccn', 'chart-occ', 'chart-air'].forEach((id) => {
+          const liveCanvas = document.getElementById(id);
+          if (liveCanvas && liveCanvas.width > 0 && liveCanvas.height > 0) {
+            try {
+              chartSnapshots[id] = liveCanvas.toDataURL('image/png');
+            } catch (_) {
+              // Ignore if empty
+            }
+          }
+        });
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          const renderedCanvas = await html2canvas(slideEl, {
+            scale: scaleFactor,
+            width: 1600,
+            height: 900,
+            windowWidth: 1600,
+            windowHeight: 900,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            allowTaint: false,
+            foreignObjectRendering: false,
+            logging: false,
+            onclone: (clonedDoc) => {
+              const clonedSlide = clonedDoc.getElementById('slide-canvas');
+              const clonedViewport = clonedDoc.getElementById('slide-viewport');
+              if (clonedViewport) {
+                clonedViewport.style.width = '1600px';
+                clonedViewport.style.height = '900px';
+                clonedViewport.style.overflow = 'visible';
+              }
+              if (clonedSlide) {
+                clonedSlide.style.transform = 'none';
+                clonedSlide.style.width = '1600px';
+                clonedSlide.style.height = '900px';
+              }
+
+              Object.entries(chartSnapshots).forEach(([id, dataUrl]) => {
+                const clonedCanvas = clonedDoc.getElementById(id);
+                if (clonedCanvas && clonedCanvas.parentNode) {
+                  const img = clonedDoc.createElement('img');
+                  img.src = dataUrl;
+                  img.style.width = '100%';
+                  img.style.height = '100%';
+                  img.style.display = 'block';
+                  img.style.objectFit = 'contain';
+                  clonedCanvas.parentNode.replaceChild(img, clonedCanvas);
+                }
+              });
+            },
+          });
+
+          await downloadCanvasAsFile(renderedCanvas, fileName, mime, 0.96);
+
+          showToast('Slide Exported Successfully', `Saved "${fileName}" ready to insert into MS PowerPoint.`, 'success');
+        } catch (err) {
+          console.error('Export Error:', err);
+          showToast('Export Failed', `Unable to generate slide image: ${err.message}`, 'error');
+        }
+      }
+
+      function exportSingleChartImage(chartKey, format = null, silent = false) {
+        const meta = CHART_EXPORT_META[chartKey];
+        if (!meta) return false;
+
+        const hasData = (state.lastComputed[chartKey] || []).length > 0;
+        const chartInstance = state.charts[chartKey];
+        const sourceCanvas = document.getElementById(meta.canvasId);
+
+        if (!hasData || !chartInstance || !sourceCanvas) {
+          if (!silent) {
+            showToast('No Graph Data', `Cannot download "${meta.title}" because there is no data for the current Date & Circle filter.`, 'warning');
+          }
+          return false;
+        }
+
+        try {
+          const chosenFormat = format || (document.getElementById('individual-export-format')?.value) || 'png';
+          const ext = chosenFormat === 'jpeg' ? 'jpg' : 'png';
+          const mime = chosenFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
+          const qualityScale = Math.max(2, Number(document.getElementById('export-quality').value) || 2);
+
+          const boxEl = document.getElementById(meta.boxId);
+          const cssW = (boxEl && boxEl.offsetWidth) ? boxEl.offsetWidth : 746;
+          const cssH = (boxEl && boxEl.offsetHeight) ? boxEl.offsetHeight : 340;
+
+          const padX = 16;
+          const padTop = 14;
+          const padBottom = 14;
+          const titleAreaH = 38;
+
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = Math.round(cssW * qualityScale);
+          outCanvas.height = Math.round(cssH * qualityScale);
+
+          const ctx = outCanvas.getContext('2d');
+          ctx.scale(qualityScale, qualityScale);
+
+          ctx.fillStyle = meta.bgColor;
+          ctx.fillRect(0, 0, cssW, cssH);
+
+          ctx.strokeStyle = meta.borderColor;
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(0.6, 0.6, cssW - 1.2, cssH - 1.2);
+
+          ctx.fillStyle = '#595959';
+          ctx.font = `${meta.titleWeight} 22px Calibri, Inter, "Segoe UI", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(meta.title, cssW / 2, padTop + titleAreaH / 2 - 2);
+
+          const targetW = cssW - padX * 2;
+          const targetH = cssH - padTop - titleAreaH - padBottom;
+          const srcAspect = sourceCanvas.width / Math.max(1, sourceCanvas.height);
+          const dstAspect = targetW / Math.max(1, targetH);
+
+          let drawW = targetW;
+          let drawH = targetH;
+          if (srcAspect > dstAspect) {
+            drawH = targetW / srcAspect;
+          } else {
+            drawW = targetH * srcAspect;
+          }
+          const drawX = padX + (targetW - drawW) / 2;
+          const drawY = padTop + titleAreaH + (targetH - drawH) / 2;
+
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(sourceCanvas, drawX, drawY, drawW, drawH);
+
+          const dateTag = state.selectedDate ? formatDisplayDate(state.selectedDate) : 'CHART';
+          const circleTag = state.selectedCircle && state.selectedCircle !== '__ALL__' ? state.selectedCircle : 'ALL';
+          const fileName = `${meta.filePrefix}_${circleTag}_${dateTag}.${ext}`;
+
+          downloadCanvasAsFile(outCanvas, fileName, mime, 0.96).then(() => {
+            if (!silent) {
+              showToast('Graph Downloaded', `Saved "${fileName}" (${outCanvas.width}×${outCanvas.height}px).`, 'success');
+            }
+          }).catch((err) => {
+            console.error(`Error saving ${chartKey} chart:`, err);
+            if (!silent) {
+              showToast('Download Failed', `Could not save "${meta.title}": ${err.message}`, 'error');
+            }
+          });
+          return true;
+        } catch (err) {
+          console.error(`Error exporting ${chartKey} chart:`, err);
+          if (!silent) {
+            showToast('Download Failed', `Could not export "${meta.title}": ${err.message}`, 'error');
+          }
+          return false;
+        }
+      }
+
+      function exportAllIndividualCharts() {
+        const format = document.getElementById('individual-export-format')?.value || 'png';
+        const availableKeys = ['sdp', 'ccn', 'occ', 'air'].filter(k => (state.lastComputed[k] || []).length > 0);
+
+        if (availableKeys.length === 0) {
+          showToast('No Graphs Ready', 'Upload Excel sheets first to download individual graphs.', 'warning');
+          return;
+        }
+
+        availableKeys.forEach((key, index) => {
+          setTimeout(() => {
+            exportSingleChartImage(key, format, true);
+          }, index * 280);
+        });
+
+        showToast(
+          'Downloading Individual Graphs',
+          `Exporting ${availableKeys.length} high-resolution ${format.toUpperCase()} graph image(s)...`,
+          'success'
+        );
+      }
+
+      /* =========================================================================
+       * 13. FALLBACK NAVBAR INTERACTIONS (ONLY IF site-layout.js IS NOT LOADED)
+       * ========================================================================= */
+      function bindFallbackNavbar() {
+        if (window.TelecomSiteShell) return;
+
+        const toolsBtn = document.getElementById('fallbackToolsBtn');
+        const toolsMenu = document.getElementById('fallbackToolsMenu');
+        const toolsChevron = document.getElementById('fallbackToolsChevron');
+        const mobileBtn = document.getElementById('fallbackMobileBtn');
+        const mobileMenu = document.getElementById('fallbackMobileMenu');
+
+        if (toolsBtn && toolsMenu) {
+          toolsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = toolsMenu.classList.toggle('hidden');
+            toolsBtn.setAttribute('aria-expanded', String(!isHidden));
+            if (toolsChevron) toolsChevron.classList.toggle('rotate-180', !isHidden);
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!e.target.closest('#fallbackToolsWrap')) {
+              toolsMenu.classList.add('hidden');
+              toolsBtn.setAttribute('aria-expanded', 'false');
+              if (toolsChevron) toolsChevron.classList.remove('rotate-180');
+            }
+          });
+        }
+
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+          });
+        }
+      }
+
+      /* =========================================================================
+       * 14. EVENT LISTENERS & BOOTSTRAP
+       * ========================================================================= */
+      function initEventListeners() {
+        bindFallbackNavbar();
+
+        const bulkInput = document.getElementById('bulk-file-input');
+        const bulkZone = document.getElementById('bulk-dropzone');
+        bulkInput.addEventListener('change', (e) => {
+          handleBulkUpload(e.target.files);
+          e.target.value = '';
+        });
+        bulkZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          bulkZone.classList.add('bg-blue-100', 'border-blue-500');
+        });
+        bulkZone.addEventListener('dragleave', () => {
+          bulkZone.classList.remove('bg-blue-100', 'border-blue-500');
+        });
+        bulkZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          bulkZone.classList.remove('bg-blue-100', 'border-blue-500');
+          handleBulkUpload(e.dataTransfer.files);
+        });
+
+        document.getElementById('filter-date').addEventListener('change', (e) => {
+          state.selectedDate = e.target.value;
+          updateDashboard(true);
+        });
+        document.getElementById('filter-circle').addEventListener('change', (e) => {
+          state.selectedCircle = e.target.value;
+          updateDashboard(true);
+        });
+        document.getElementById('btn-apply-filters').addEventListener('click', () => {
+          state.selectedDate = document.getElementById('filter-date').value;
+          state.selectedCircle = document.getElementById('filter-circle').value;
+          updateDashboard(true);
+        });
+
+        document.getElementById('btn-toggle-customize').addEventListener('click', () => {
+          document.getElementById('customize-panel').classList.toggle('hidden');
+        });
+
+        document.getElementById('input-slide-title').addEventListener('input', () => updateDashboard(false));
+        document.getElementById('input-bullet-1').addEventListener('input', () => updateDashboard(false));
+        document.getElementById('input-bullet-2').addEventListener('input', () => {
+          state.autoSyncNote2 = false;
+          updateDashboard(false);
+        });
+        document.getElementById('btn-autosync-note2').addEventListener('click', () => {
+          state.autoSyncNote2 = true;
+          updateDashboard(true, 'Re-synced OCC average percentage in Footer Note 2.');
+        });
+        document.getElementById('toggle-ccn-labels').addEventListener('change', (e) => {
+          state.showCcnLabels = e.target.checked;
+          updateDashboard(true, `CCN data labels ${e.target.checked ? 'enabled' : 'hidden'}.`);
+        });
+
+        document.getElementById('input-custom-logo').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = document.getElementById('custom-ppt-logo');
+            const defaultLogo = document.getElementById('default-ppt-logo');
+            if (img && defaultLogo) {
+              img.src = ev.target.result;
+              img.classList.remove('hidden');
+              defaultLogo.classList.add('hidden');
+              showToast('Logo Updated', `Applied custom brand logo "${file.name}".`, 'success');
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btn-export-top').addEventListener('click', () => exportSlideImage('png'));
+        document.getElementById('btn-export-png').addEventListener('click', () => exportSlideImage('png'));
+        document.getElementById('btn-export-jpg').addEventListener('click', () => exportSlideImage('jpeg'));
+
+        document.querySelectorAll('[data-download-chart]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            exportSingleChartImage(btn.dataset.downloadChart);
+          });
+        });
+        document.getElementById('btn-dl-all-charts').addEventListener('click', exportAllIndividualCharts);
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+          Object.keys(state.files).forEach(k => { state.files[k] = null; });
+          state.selectedDate = '';
+          state.selectedCircle = '';
+          state.autoSyncNote2 = true;
+          renderUploadCards();
+          rebuildFilterOptions(false);
+          updateDashboard(true, 'Cleared all uploaded Excel files and reset slide.');
+        });
+
+        document.getElementById('btn-close-mapping').addEventListener('click', () => {
+          document.getElementById('mapping-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-cancel-mapping').addEventListener('click', () => {
+          document.getElementById('mapping-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-save-mapping').addEventListener('click', saveMappingModal);
+
+        const viewport = document.getElementById('slide-viewport');
+        if (window.ResizeObserver && viewport) {
+          new ResizeObserver(scaleSlideToContainer).observe(viewport);
+        }
+        window.addEventListener('resize', scaleSlideToContainer);
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const missingLibs = [];
+        if (!window.XLSX) missingLibs.push('SheetJS');
+        if (!window.Chart) missingLibs.push('Chart.js');
+        if (typeof html2canvas !== 'function') missingLibs.push('html2canvas');
+        if (missingLibs.length) {
+          showToast('Network Library Warning', `Could not load: ${missingLibs.join(', ')}. Please ensure internet access and reload.`, 'error');
+        }
+
+        renderUploadCards();
+        initEventListeners();
+        scaleSlideToContainer();
+        updateDashboard(false);
+      });
+    })();
+  </script>
+</body>
+</html>

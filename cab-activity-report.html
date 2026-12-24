@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Telecom Hub — Convert Excel CAB activity sheets into styled PNG table images and formatted text summaries with multi-select Domain, Circle, and Status filters.">
+    <title>CAB Activity Report Generator | Telecom Hub</title>
+
+    <!-- Inline SVG Favicon (matches Telecom Hub & prevents 404 console errors on static hosts) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ef4444'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 40a14 14 0 0120 0M15 33a24 24 0 0134 0M32 45a3 3 0 100 6 3 3 0 000-6z' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Primary SheetJS (XLSX) CDN for client-side Excel parsing (dynamic fallback also built into JS) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+                    },
+                    colors: {
+                        cabGold: '#FFC000',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Smooth custom scrollbars for canvas & table containers */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Toast enter/exit animations */
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(24px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(16px) scale(0.96);
+            }
+        }
+        .toast-enter {
+            animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .toast-exit {
+            animation: fadeOut 0.22s ease-in forwards;
+        }
+
+        /* Striped animation for active upload progress bar */
+        @keyframes progressStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 32px 0; }
+        }
+        .progress-animated {
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.22) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.22) 50%,
+                rgba(255, 255, 255, 0.22) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 32px 32px;
+            animation: progressStripes 0.8s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- ===================================================================== -->
+    <!-- SHARED GLOBAL NAVIGATION BAR (MOUNTED AUTOMATICALLY BY site-layout.js) -->
+    <!-- ===================================================================== -->
+    <header id="shared-navbar" data-current-page="cab-activity-report.html" class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-16 flex items-center justify-between gap-4">
+                <!-- Brand Logo -->
+                <a href="index.html" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-indigo-600 text-white flex items-center justify-center shadow-sm ring-1 ring-white/15 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-base font-extrabold tracking-tight text-white leading-none">Telecom Hub</span>
+                        <span class="block text-[11px] text-slate-400 font-medium mt-0.5">Telecom Tools &amp; Learning</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links (Fallback when previewed standalone; synced automatically by site-layout.js) -->
+                <nav aria-label="Main Navigation" class="hidden md:flex items-center gap-1.5">
+                    <a href="index.html" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+                        Home
+                    </a>
+
+                    <div class="relative" id="fallbackToolsWrap">
+                        <button id="fallbackToolsBtn" type="button" aria-haspopup="true" aria-expanded="false"
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition inline-flex items-center gap-1.5 cursor-pointer bg-red-600 text-white shadow-sm">
+                            <span>Telecom Tools</span>
+                            <svg id="fallbackToolsChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+
+                        <div id="fallbackToolsMenu" class="hidden absolute right-0 md:left-0 mt-2 w-72 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-2 z-50">
+                            <a href="index.html#telecom-tools" class="block px-3 py-2 rounded-xl hover:bg-slate-800 transition border-b border-slate-800 mb-1">
+                                <span class="block text-xs font-bold text-white">All Telecom Tools</span>
+                                <span class="block text-[11px] text-slate-400">Browse all tools on Home Page</span>
+                            </a>
+                            <div class="space-y-1">
+                                <a href="IN_Network_Utilization_Slide_Generator.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition hover:bg-slate-800 text-slate-100">
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-bold truncate text-slate-100">IN Network Utilization Slide Generator</span>
+                                        <span class="block text-[11px] text-slate-400 truncate">IN Analytics</span>
+                                    </span>
+                                </a>
+                                <a href="cab-activity-report.html" aria-current="page" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition bg-red-600/20 border border-red-500/40 text-white">
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-bold truncate text-red-300">CAB Activity Report Generator</span>
+                                        <span class="block text-[11px] text-slate-400 truncate">Change Operations</span>
+                                    </span>
+                                    <span class="w-2 h-2 rounded-full bg-red-500 shrink-0" title="Current Page"></span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="index.html#telecom-learning" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+                        Telecom Learning
+                    </a>
+                </nav>
+
+                <!-- Mobile Menu Toggle -->
+                <button id="fallbackMobileBtn" type="button" aria-label="Toggle Navigation Menu" aria-expanded="false"
+                    class="md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation Drawer -->
+            <nav id="fallbackMobileMenu" aria-label="Mobile Navigation" class="hidden md:hidden pb-4 pt-2 border-t border-slate-800 space-y-1">
+                <a href="index.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+                    Home
+                </a>
+                <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Telecom Tools
+                </div>
+                <a href="index.html#telecom-tools" class="block px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                    All Tools Directory
+                </a>
+                <a href="IN_Network_Utilization_Slide_Generator.html" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                    IN Network Slide Generator
+                </a>
+                <a href="cab-activity-report.html" aria-current="page" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm bg-red-600 text-white font-semibold">
+                    CAB Activity Report
+                </a>
+                <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Knowledge Base
+                </div>
+                <a href="index.html#telecom-learning" class="block px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                    Telecom Learning
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT CONTAINER                                                -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- ================================================================= -->
+        <!-- TOOL SUB-HEADER & BREADCRUMB                                      -->
+        <!-- ================================================================= -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-sm border border-amber-500/30 shrink-0 mt-0.5 sm:mt-0">
+                    <svg class="w-5 h-5 text-slate-900" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M9 4v16M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mb-0.5">
+                        <a href="index.html" class="hover:text-slate-800 font-medium transition">Home</a>
+                        <span>/</span>
+                        <a href="index.html#telecom-tools" class="hover:text-slate-800 font-medium transition">Telecom Tools</a>
+                        <span>/</span>
+                        <span class="text-amber-700 font-semibold">CAB Activity Report</span>
+                    </div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight">
+                        CAB Activity Report Generator
+                    </h1>
+                    <p class="text-xs text-slate-500 mt-0.5">Excel to Styled Image &amp; Formatted Text Converter</p>
+                </div>
+            </div>
+
+            <!-- Live Activity Count Pill (shown only after upload) -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span id="rowCountPill" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span id="rowCountText">0 Activities</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 1: EXCEL UPLOAD ZONE + PROGRESS BAR + UPLOAD CONFIRMATION -->
+        <!-- ================================================================= -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 text-xs font-bold">1</span>
+                        Upload Excel Sheet
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        Supports <span class="font-medium text-slate-700">.xlsx</span>, <span class="font-medium text-slate-700">.xls</span>, and <span class="font-medium text-slate-700">.csv</span> files. Automatically detects Domain, Circle, Status, Change ID, Description &amp; Service Affecting columns.
+                    </p>
+                </div>
+
+                <!-- Settings Toggle Button -->
+                <button id="btnToggleSettings" type="button"
+                    class="self-start sm:self-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    Column Mapping &amp; Format Settings
+                </button>
+            </div>
+
+            <!-- Drag & Drop Upload Box (using label for rock-solid click handling across all browsers) -->
+            <label id="dropZone" for="excelFileInput"
+                class="block relative group border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50/70 hover:bg-indigo-50/30 rounded-2xl p-6 sm:p-8 text-center transition-all cursor-pointer">
+                <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="sr-only" />
+                <div class="flex flex-col items-center justify-center gap-3 pointer-events-none">
+                    <div class="w-14 h-14 rounded-2xl bg-white shadow-sm border border-slate-200 flex items-center justify-center group-hover:scale-105 transition-transform">
+                        <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m3 6V7m3 10v-3m4 6H5a2 2 0 01-2-2V6a2 2 0 012-2h7l5 5v9a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm sm:text-base font-semibold text-slate-800">
+                            Drop your Excel file here, or <span class="text-indigo-600 underline decoration-indigo-300 underline-offset-2">browse from device</span>
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Processed 100% locally in your browser — your CAB data never leaves your device
+                        </p>
+                    </div>
+                </div>
+            </label>
+
+            <!-- Upload Progress Bar (Shown while reading & parsing file) -->
+            <div id="uploadProgressWrapper" class="hidden mt-4 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-indigo-900 mb-2">
+                    <span id="uploadProgressLabel" class="flex items-center gap-2">
+                        <svg class="w-4 h-4 animate-spin text-indigo-600" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        <span>Reading Excel workbook...</span>
+                    </span>
+                    <span id="uploadProgressPercent" class="tabular-nums text-indigo-700">0%</span>
+                </div>
+                <div class="w-full h-3 bg-indigo-100 rounded-full overflow-hidden">
+                    <div id="uploadProgressBar"
+                        class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full progress-animated transition-all duration-200 ease-out"
+                        style="width: 0%"></div>
+                </div>
+                <p id="uploadFileMeta" class="text-xs text-indigo-700/80 mt-2 truncate"></p>
+            </div>
+
+            <!-- Upload Confirmation Banner (Shown after successful import) -->
+            <div id="uploadConfirmationBanner" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p id="uploadConfirmTitle" class="text-sm font-bold text-emerald-900">Excel uploaded successfully!</p>
+                        <p id="uploadConfirmDetails" class="text-xs text-emerald-700 mt-0.5"></p>
+                    </div>
+                </div>
+
+                <!-- Multi-Sheet Selector (Visible when workbook has sheets) -->
+                <div id="sheetSelectorContainer" class="hidden flex items-center gap-2 shrink-0">
+                    <label for="sheetSelect" class="text-xs font-semibold text-emerald-800 whitespace-nowrap">Worksheet:</label>
+                    <select id="sheetSelect"
+                        class="text-xs font-medium bg-white border border-emerald-300 text-slate-800 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    </select>
+                </div>
+            </div>
+
+            <!-- Collapsible Column Mapping & Format Settings Panel -->
+            <div id="settingsPanel" class="hidden mt-5 pt-5 border-t border-slate-200 space-y-5">
+                <!-- Row 1: Column Mapping (only active when an Excel file is loaded) -->
+                <div id="columnMappingSection" class="hidden">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Excel Column Mapping</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div>
+                            <label for="mapDomain" class="block text-xs font-semibold text-slate-700 mb-1">Domain Column</label>
+                            <select id="mapDomain" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"></select>
+                        </div>
+                        <div>
+                            <label for="mapCircle" class="block text-xs font-semibold text-slate-700 mb-1">Circle Column</label>
+                            <select id="mapCircle" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"></select>
+                        </div>
+                        <div>
+                            <label for="mapStatus" class="block text-xs font-semibold text-slate-700 mb-1">Status Column</label>
+                            <select id="mapStatus" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"></select>
+                        </div>
+                        <div>
+                            <label for="mapChangeId" class="block text-xs font-semibold text-slate-700 mb-1">Change ID Column</label>
+                            <select id="mapChangeId" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"></select>
+                        </div>
+                        <div>
+                            <label for="mapDescription" class="block text-xs font-semibold text-slate-700 mb-1">Description Column</label>
+                            <select id="mapDescription" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"></select>
+                        </div>
+                        <div>
+                            <label for="mapServiceAffecting" class="block text-xs font-semibold text-slate-700 mb-1">Service Affecting Column</label>
+                            <select id="mapServiceAffecting" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Text & Image Customization -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="reportHeadingInput" class="block text-xs font-semibold text-slate-700 mb-1">Text Output Heading</label>
+                        <input id="reportHeadingInput" type="text"
+                            value="Tonight Planned Activities of West IN Domain:"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
+                    </div>
+
+                    <div>
+                        <label for="circleAliasInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Text Circle Short-Codes <span class="font-normal text-slate-400">(e.g. UPE=UE, UPW=UW)</span>
+                        </label>
+                        <input id="circleAliasInput" type="text"
+                            value="UPE=UE, UPW=UW"
+                            placeholder="UPE=UE, UPW=UW"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="descAlignSelect" class="block text-xs font-semibold text-slate-700 mb-1">Description Align</label>
+                            <select id="descAlignSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                                <option value="center" selected>Center (Excel Style)</option>
+                                <option value="left">Left Aligned</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="headerColorInput" class="block text-xs font-semibold text-slate-700 mb-1">Header Color</label>
+                            <div class="flex items-center gap-2">
+                                <input id="headerColorInput" type="color" value="#FFC000"
+                                    class="h-9 w-12 rounded-lg border border-slate-300 cursor-pointer bg-white p-0.5" />
+                                <span id="headerColorHex" class="text-xs font-mono text-slate-600">#FFC000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button id="btnApplySettings" type="button"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition shadow-xs cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Apply Settings &amp; Refresh Outputs
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- WORKSPACE (ONLY SHOWN AFTER AN EXCEL SHEET IS UPLOADED)           -->
+        <!-- ================================================================= -->
+        <div id="dataWorkspace" class="hidden space-y-6">
+
+            <!-- ============================================================= -->
+            <!-- FILTER BAR: MULTI-SELECT DOMAIN, CIRCLE & STATUS FILTERS      -->
+            <!-- ============================================================= -->
+            <section id="filterSection" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 flex-1">
+                        <!-- Domain Multi-Select Filter -->
+                        <div class="relative flex-1 min-w-[190px] max-w-xs" data-multiselect="domain">
+                            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                Filter by Domain
+                            </span>
+                            <button id="filterDomainBtn" type="button" aria-haspopup="listbox" aria-expanded="false"
+                                class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-slate-50/70 hover:bg-white px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 transition cursor-pointer">
+                                <span id="filterDomainLabel" class="truncate text-left">All Domains</span>
+                                <svg class="w-4 h-4 text-slate-500 shrink-0 transition-transform" data-chevron fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            <div id="filterDomainMenu" role="listbox" aria-multiselectable="true"
+                                class="hidden absolute left-0 right-0 z-40 mt-1.5 rounded-xl bg-white border border-slate-200 shadow-lg overflow-hidden">
+                                <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 text-[11px] font-semibold">
+                                    <button type="button" data-ms-select-all="domain" class="text-indigo-600 hover:text-indigo-800 cursor-pointer">Select All</button>
+                                    <button type="button" data-ms-clear="domain" class="text-slate-500 hover:text-slate-800 cursor-pointer">Clear</button>
+                                </div>
+                                <div id="filterDomainList" class="max-h-60 overflow-y-auto py-1 divide-y divide-slate-100"></div>
+                            </div>
+                        </div>
+
+                        <!-- Circle Multi-Select Filter -->
+                        <div class="relative flex-1 min-w-[190px] max-w-xs" data-multiselect="circle">
+                            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                Filter by Circle
+                            </span>
+                            <button id="filterCircleBtn" type="button" aria-haspopup="listbox" aria-expanded="false"
+                                class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-slate-50/70 hover:bg-white px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 transition cursor-pointer">
+                                <span id="filterCircleLabel" class="truncate text-left">All Circles</span>
+                                <svg class="w-4 h-4 text-slate-500 shrink-0 transition-transform" data-chevron fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            <div id="filterCircleMenu" role="listbox" aria-multiselectable="true"
+                                class="hidden absolute left-0 right-0 z-40 mt-1.5 rounded-xl bg-white border border-slate-200 shadow-lg overflow-hidden">
+                                <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 text-[11px] font-semibold">
+                                    <button type="button" data-ms-select-all="circle" class="text-indigo-600 hover:text-indigo-800 cursor-pointer">Select All</button>
+                                    <button type="button" data-ms-clear="circle" class="text-slate-500 hover:text-slate-800 cursor-pointer">Clear</button>
+                                </div>
+                                <div id="filterCircleList" class="max-h-60 overflow-y-auto py-1 divide-y divide-slate-100"></div>
+                            </div>
+                        </div>
+
+                        <!-- Status Multi-Select Filter -->
+                        <div class="relative flex-1 min-w-[190px] max-w-xs" data-multiselect="status">
+                            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                Filter by Status
+                            </span>
+                            <button id="filterStatusBtn" type="button" aria-haspopup="listbox" aria-expanded="false"
+                                class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-slate-50/70 hover:bg-white px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 transition cursor-pointer">
+                                <span id="filterStatusLabel" class="truncate text-left">All Statuses</span>
+                                <svg class="w-4 h-4 text-slate-500 shrink-0 transition-transform" data-chevron fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            <div id="filterStatusMenu" role="listbox" aria-multiselectable="true"
+                                class="hidden absolute left-0 right-0 z-40 mt-1.5 rounded-xl bg-white border border-slate-200 shadow-lg overflow-hidden">
+                                <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 text-[11px] font-semibold">
+                                    <button type="button" data-ms-select-all="status" class="text-indigo-600 hover:text-indigo-800 cursor-pointer">Select All</button>
+                                    <button type="button" data-ms-clear="status" class="text-slate-500 hover:text-slate-800 cursor-pointer">Clear</button>
+                                </div>
+                                <div id="filterStatusList" class="max-h-60 overflow-y-auto py-1 divide-y divide-slate-100"></div>
+                            </div>
+                        </div>
+
+                        <!-- Reset Filters Button -->
+                        <button id="btnResetFilters" type="button"
+                            class="hidden self-start sm:self-end inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 active:scale-[0.98] transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Reset Filters
+                        </button>
+                    </div>
+
+                    <!-- Live Filtered Count Indicator -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="filterSummaryBadge"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                            Showing 0 of 0 activities
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Active Multi-Select Filter Chips -->
+                <div id="activeFilterChips" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2"></div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- SECTION 2: GENERATED OUTPUTS (IMAGE & TEXT)                   -->
+            <!-- ============================================================= -->
+            <section id="outputsSection" class="space-y-6">
+                <!-- IMAGE OUTPUT CARD -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">2</span>
+                                Generated Image Output
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">High-resolution PNG styled with circle-based color grouping</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btnCopyImage" type="button"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                                Copy Image
+                            </button>
+                            <button id="btnDownloadImage" type="button"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition shadow-xs cursor-pointer">
+                                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+                                </svg>
+                                Download PNG
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Preview Container -->
+                    <div class="p-4 sm:p-5 bg-slate-100/70">
+                        <div id="emptyImageState" class="py-12 text-center text-slate-400 text-sm">
+                            No activities match the current Domain / Circle / Status filter. Adjust or reset your filters to view the table image.
+                        </div>
+                        <div id="canvasScrollWrapper" class="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs p-2">
+                            <canvas id="reportCanvas" class="block mx-auto max-w-full h-auto"></canvas>
+                        </div>
+                        <div id="imageMetaFooter" class="hidden mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <span id="imageDimensionsLabel">Resolution: —</span>
+                            <span>Tip: All columns auto-fit cleanly without clipping headers.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TEXT OUTPUT CARD -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">3</span>
+                                Generated Text Output
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Ready to paste into WhatsApp, Teams, Slack, or Email</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btnDownloadText" type="button"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+                                </svg>
+                                Download .txt
+                            </button>
+                            <button id="btnCopyText" type="button"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition shadow-xs cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                                Copy Text
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5">
+                        <textarea id="textOutputArea" readonly rows="12"
+                            placeholder="Formatted planned activities text will appear here..."
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm font-mono text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-y"></textarea>
+                        <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+                            <span id="textStatsLabel">0 lines · 0 characters</span>
+                            <span>Circle short-codes applied automatically (e.g., UPE → [UE])</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- SECTION 3: INTERACTIVE DATA EDITOR (LIVE UPDATE + TOAST)      -->
+            <!-- ============================================================= -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-100 text-blue-800 text-xs font-bold">4</span>
+                            Edit Activity Data
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Modify any cell, add new rows, or reorder — both Image &amp; Text update immediately with a confirmation notification</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btnSortByCircle" type="button"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
+                            </svg>
+                            Group by Circle
+                        </button>
+
+                        <button id="btnAddRow" type="button"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition shadow-xs cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            Add Activity
+                        </button>
+
+                        <button id="btnClearAll" type="button"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 active:scale-[0.98] transition cursor-pointer">
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Data Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[980px]">
+                        <thead>
+                            <tr class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                <th class="py-3 px-3 w-16 text-center">S. No.</th>
+                                <th class="py-3 px-3 w-36">Domain</th>
+                                <th class="py-3 px-3 w-28">Circle</th>
+                                <th class="py-3 px-3 w-36">Status</th>
+                                <th class="py-3 px-3 w-48">Change ID</th>
+                                <th class="py-3 px-3">Description</th>
+                                <th class="py-3 px-3 w-36">Service Affecting</th>
+                                <th class="py-3 px-3 w-28 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="editorTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Dynamically rendered rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty Editor State -->
+                <div id="emptyTableState" class="hidden py-10 text-center text-slate-400 text-sm">
+                    No activities match the current filter. Reset filters or click <strong>Add Activity</strong>.
+                </div>
+            </section>
+
+        </div><!-- /#dataWorkspace -->
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SHARED GLOBAL FOOTER (MOUNTED AUTOMATICALLY BY site-layout.js)        -->
+    <!-- ===================================================================== -->
+    <footer id="shared-footer" class="mt-auto bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">Telecom Hub</span>
+                <span class="text-slate-300">&bull;</span>
+                <span>Telecom Tools &amp; Learning Portal</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1.5">
+                <a href="index.html" class="hover:text-slate-900 font-medium transition">Home</a>
+                <a href="index.html#telecom-tools" class="hover:text-slate-900 font-medium transition">Telecom Tools</a>
+                <a href="index.html#telecom-learning" class="hover:text-slate-900 font-medium transition">Telecom Learning</a>
+                <span class="hidden sm:inline text-slate-300">|</span>
+                <span class="font-semibold text-slate-700">&copy; 2026 &middot; Designed and developed by <span class="text-red-600 font-bold">Vivek Anand</span>.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- CUSTOM CONFIRMATION MODAL (No window.confirm / window.alert!)         -->
+    <!-- ===================================================================== -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+                    <p id="confirmModalMessage" class="text-sm text-slate-600 mt-1">Are you sure you want to proceed?</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button id="btnModalCancel" type="button"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                    Cancel
+                </button>
+                <button id="btnModalConfirm" type="button"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION STACK (Upload & Data Update Confirmations)         -->
+    <!-- ===================================================================== -->
+    <div id="toastContainer" aria-live="polite"
+        class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2.5 pointer-events-none">
+    </div>
+
+    <!-- Shared Navigation Bar & Footer across all webpages -->
+    <script src="site-layout.js"></script>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION JAVASCRIPT                                                -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            /* -----------------------------------------------------------------
+             * 1. APPLICATION STATE & CONSTANTS
+             * ----------------------------------------------------------------- */
+
+            /** Exact Excel-style pastel row background colors by Circle code */
+            const CIRCLE_COLOR_MAP = {
+                GJ:  '#F2F2F2', // Light neutral gray
+                MH:  '#D6DCE4', // Soft slate blue-gray
+                MP:  '#FCE4D6', // Soft peach
+                MU:  '#FFF2CC', // Soft pastel yellow
+                UPE: '#E2EFDA', // Soft pastel green
+                UE:  '#E2EFDA',
+                UPW: '#DDEBF7', // Soft sky blue
+                UW:  '#DDEBF7',
+                RJ:  '#E9D8FD', // Soft lavender
+                DL:  '#F4CCCC', // Soft rose
+                HR:  '#D0E0E3', // Soft cyan
+                PB:  '#EAD1DC', // Soft lilac
+                KA:  '#D9EAD3', // Soft mint
+                TN:  '#FCE5CD', // Soft apricot
+                AP:  '#CFE2F3', // Soft ice blue
+                KL:  '#FFF2CC',
+                WB:  '#E6E6FA'
+            };
+
+            /** Fallback pastel palette for any unknown circles */
+            const FALLBACK_PALETTE = [
+                '#DDEBF7', '#E9D8FD', '#FCE4D6', '#E2EFDA',
+                '#FFF2CC', '#F4CCCC', '#D0E0E3', '#EAD1DC'
+            ];
+
+            /** Known circle codes to aid automatic column detection when headers are ambiguous */
+            const KNOWN_CIRCLES = new Set([
+                'GJ', 'MH', 'MP', 'MU', 'UPE', 'UPW', 'UE', 'UW', 'RJ', 'DL',
+                'HR', 'PB', 'KA', 'TN', 'AP', 'KL', 'WB', 'OR', 'BH', 'AS',
+                'NE', 'JK', 'HP', 'CH', 'KK', 'KO', 'ROTN', 'ROM', 'DEL', 'MUM', 'MAH'
+            ]);
+
+            /** Central application state (strictly empty until an Excel sheet is uploaded) */
+            const state = {
+                hasUploadedFile: false,
+                activities: [],              // Array of { id, domain, circle, status, changeId, description, serviceAffecting }
+                workbook: null,              // Parsed SheetJS workbook
+                currentFileName: '',
+                currentSheetName: '',
+                rawSheetHeaders: [],
+                rawSheetRows: [],
+                columnMap: {
+                    domain: -1,
+                    circle: -1,
+                    status: -1,
+                    changeId: -1,
+                    description: -1,
+                    serviceAffecting: -1
+                },
+                filters: {
+                    domain: new Set(),
+                    circle: new Set(),
+                    status: new Set()
+                },
+                availableFilterValues: {
+                    domain: [],
+                    circle: [],
+                    status: []
+                },
+                settings: {
+                    heading: 'Tonight Planned Activities of West IN Domain:',
+                    circleAliasesText: 'UPE=UE, UPW=UW',
+                    descAlign: 'center',
+                    headerColor: '#FFC000'
+                },
+                dynamicCircleColors: {},
+                nextRowId: 1,
+                modalCallback: null
+            };
+
+            /* -----------------------------------------------------------------
+             * 2. DOM ELEMENT REFERENCES
+             * ----------------------------------------------------------------- */
+            const el = {
+                // Header Badge
+                rowCountPill: document.getElementById('rowCountPill'),
+                rowCountText: document.getElementById('rowCountText'),
+
+                // Upload & Progress
+                dropZone: document.getElementById('dropZone'),
+                excelFileInput: document.getElementById('excelFileInput'),
+                progressWrapper: document.getElementById('uploadProgressWrapper'),
+                progressLabel: document.getElementById('uploadProgressLabel'),
+                progressPercent: document.getElementById('uploadProgressPercent'),
+                progressBar: document.getElementById('uploadProgressBar'),
+                fileMeta: document.getElementById('uploadFileMeta'),
+
+                // Confirmation Banner & Sheets
+                confirmBanner: document.getElementById('uploadConfirmationBanner'),
+                confirmTitle: document.getElementById('uploadConfirmTitle'),
+                confirmDetails: document.getElementById('uploadConfirmDetails'),
+                sheetSelectorContainer: document.getElementById('sheetSelectorContainer'),
+                sheetSelect: document.getElementById('sheetSelect'),
+
+                // Settings & Mapping
+                btnToggleSettings: document.getElementById('btnToggleSettings'),
+                settingsPanel: document.getElementById('settingsPanel'),
+                columnMappingSection: document.getElementById('columnMappingSection'),
+                mapDomain: document.getElementById('mapDomain'),
+                mapCircle: document.getElementById('mapCircle'),
+                mapStatus: document.getElementById('mapStatus'),
+                mapChangeId: document.getElementById('mapChangeId'),
+                mapDescription: document.getElementById('mapDescription'),
+                mapServiceAffecting: document.getElementById('mapServiceAffecting'),
+                reportHeadingInput: document.getElementById('reportHeadingInput'),
+                circleAliasInput: document.getElementById('circleAliasInput'),
+                descAlignSelect: document.getElementById('descAlignSelect'),
+                headerColorInput: document.getElementById('headerColorInput'),
+                headerColorHex: document.getElementById('headerColorHex'),
+                btnApplySettings: document.getElementById('btnApplySettings'),
+
+                // Workspace & Multi-Select Filters
+                dataWorkspace: document.getElementById('dataWorkspace'),
+                filterDomainBtn: document.getElementById('filterDomainBtn'),
+                filterDomainLabel: document.getElementById('filterDomainLabel'),
+                filterDomainMenu: document.getElementById('filterDomainMenu'),
+                filterDomainList: document.getElementById('filterDomainList'),
+                filterCircleBtn: document.getElementById('filterCircleBtn'),
+                filterCircleLabel: document.getElementById('filterCircleLabel'),
+                filterCircleMenu: document.getElementById('filterCircleMenu'),
+                filterCircleList: document.getElementById('filterCircleList'),
+                filterStatusBtn: document.getElementById('filterStatusBtn'),
+                filterStatusLabel: document.getElementById('filterStatusLabel'),
+                filterStatusMenu: document.getElementById('filterStatusMenu'),
+                filterStatusList: document.getElementById('filterStatusList'),
+                activeFilterChips: document.getElementById('activeFilterChips'),
+                filterSummaryBadge: document.getElementById('filterSummaryBadge'),
+                btnResetFilters: document.getElementById('btnResetFilters'),
+
+                // Image Output
+                btnCopyImage: document.getElementById('btnCopyImage'),
+                btnDownloadImage: document.getElementById('btnDownloadImage'),
+                emptyImageState: document.getElementById('emptyImageState'),
+                canvasScrollWrapper: document.getElementById('canvasScrollWrapper'),
+                reportCanvas: document.getElementById('reportCanvas'),
+                imageMetaFooter: document.getElementById('imageMetaFooter'),
+                imageDimensionsLabel: document.getElementById('imageDimensionsLabel'),
+
+                // Text Output
+                btnDownloadText: document.getElementById('btnDownloadText'),
+                btnCopyText: document.getElementById('btnCopyText'),
+                textOutputArea: document.getElementById('textOutputArea'),
+                textStatsLabel: document.getElementById('textStatsLabel'),
+
+                // Data Editor
+                btnSortByCircle: document.getElementById('btnSortByCircle'),
+                btnAddRow: document.getElementById('btnAddRow'),
+                btnClearAll: document.getElementById('btnClearAll'),
+                editorTableBody: document.getElementById('editorTableBody'),
+                emptyTableState: document.getElementById('emptyTableState'),
+
+                // Modal & Toast
+                confirmModal: document.getElementById('confirmModal'),
+                confirmModalTitle: document.getElementById('confirmModalTitle'),
+                confirmModalMessage: document.getElementById('confirmModalMessage'),
+                btnModalCancel: document.getElementById('btnModalCancel'),
+                btnModalConfirm: document.getElementById('btnModalConfirm'),
+                toastContainer: document.getElementById('toastContainer')
+            };
+
+            /* -----------------------------------------------------------------
+             * 3. UTILITY HELPERS (Escaping, Formatting, SheetJS Fallback)
+             * ----------------------------------------------------------------- */
+
+            /** Escapes HTML special characters to safely inject values into markup */
+            function escapeHtml(value) {
+                return String(value ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            /** Formats file byte sizes into human-readable strings */
+            function formatBytes(bytes) {
+                if (!bytes || bytes <= 0) return '0 B';
+                const units = ['B', 'KB', 'MB', 'GB'];
+                const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+                return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+            }
+
+            /** Small async delay helper for smooth visual progress bar transitions */
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            /** Ensures SheetJS (window.XLSX) is available, falling back to backup CDNs if needed */
+            function ensureXlsxLoaded() {
+                if (typeof window.XLSX !== 'undefined') {
+                    return Promise.resolve(window.XLSX);
+                }
+                const fallbackCdns = [
+                    'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+                    'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
+                ];
+                return new Promise((resolve, reject) => {
+                    let index = 0;
+                    function tryLoadNext() {
+                        if (typeof window.XLSX !== 'undefined') {
+                            resolve(window.XLSX);
+                            return;
+                        }
+                        if (index >= fallbackCdns.length) {
+                            reject(new Error('Excel parser library (SheetJS) failed to load. Please check your internet connection and reload.'));
+                            return;
+                        }
+                        const script = document.createElement('script');
+                        script.src = fallbackCdns[index++];
+                        script.async = true;
+                        script.onload = () => {
+                            if (typeof window.XLSX !== 'undefined') resolve(window.XLSX);
+                            else tryLoadNext();
+                        };
+                        script.onerror = tryLoadNext;
+                        document.head.appendChild(script);
+                    }
+                    tryLoadNext();
+                });
+            }
+
+            /** Parses circle alias string (e.g. "UPE=UE, UPW=UW") into a lookup map */
+            function getCircleAliasMap() {
+                const map = {};
+                const raw = (state.settings.circleAliasesText || '').split(',');
+                raw.forEach(entry => {
+                    const parts = entry.split('=');
+                    if (parts.length === 2) {
+                        const from = parts[0].trim().toUpperCase();
+                        const to = parts[1].trim().toUpperCase();
+                        if (from && to) map[from] = to;
+                    }
+                });
+                return map;
+            }
+
+            /** Returns consistent pastel row background color for a given Circle */
+            function getCircleRowColor(circle) {
+                const key = (circle || '').trim().toUpperCase();
+                if (!key) return '#FFFFFF';
+                if (CIRCLE_COLOR_MAP[key]) return CIRCLE_COLOR_MAP[key];
+                if (!state.dynamicCircleColors[key]) {
+                    const count = Object.keys(state.dynamicCircleColors).length;
+                    state.dynamicCircleColors[key] = FALLBACK_PALETTE[count % FALLBACK_PALETTE.length];
+                }
+                return state.dynamicCircleColors[key];
+            }
+
+            /** Normalizes Service Affecting values (Yes / No / custom) */
+            function normalizeServiceAffecting(val) {
+                const cleaned = String(val ?? '').trim();
+                if (!cleaned) return 'No';
+                const lower = cleaned.toLowerCase();
+                if (['y', 'yes', 'true', '1', 'affecting', 'service affecting'].includes(lower)) return 'Yes';
+                if (['n', 'no', 'false', '0', 'non affecting', 'non-affecting', 'na', 'n/a', 'none'].includes(lower)) return 'No';
+                return cleaned;
+            }
+
+            /* -----------------------------------------------------------------
+             * 4. TOAST NOTIFICATIONS & CUSTOM CONFIRMATION MODAL
+             * ----------------------------------------------------------------- */
+
+            /** Displays a sleek animated toast notification */
+            function showToast({ title, message, type = 'info', duration = 3800 }) {
+                const styles = {
+                    success: {
+                        bg: 'bg-emerald-50 border-emerald-200',
+                        iconBg: 'bg-emerald-500 text-white',
+                        title: 'text-emerald-900',
+                        msg: 'text-emerald-700',
+                        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>'
+                    },
+                    update: {
+                        bg: 'bg-blue-50 border-blue-200',
+                        iconBg: 'bg-blue-600 text-white',
+                        title: 'text-blue-950',
+                        msg: 'text-blue-700',
+                        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>'
+                    },
+                    error: {
+                        bg: 'bg-rose-50 border-rose-200',
+                        iconBg: 'bg-rose-600 text-white',
+                        title: 'text-rose-900',
+                        msg: 'text-rose-700',
+                        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+                    },
+                    info: {
+                        bg: 'bg-slate-50 border-slate-200',
+                        iconBg: 'bg-slate-700 text-white',
+                        title: 'text-slate-900',
+                        msg: 'text-slate-600',
+                        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+                    }
+                };
+
+                const theme = styles[type] || styles.info;
+                const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto toast-enter flex items-start gap-3 p-3.5 rounded-2xl border shadow-lg ${theme.bg}`;
+                toast.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl ${theme.iconBg} flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            ${theme.icon}
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold ${theme.title} truncate">${escapeHtml(title)}</p>
+                            <span class="text-[10px] font-medium opacity-60 shrink-0">${timeStr}</span>
+                        </div>
+                        <p class="text-xs ${theme.msg} mt-0.5 leading-snug break-words">${escapeHtml(message)}</p>
+                    </div>
+                    <button type="button" aria-label="Dismiss notification" class="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                `;
+
+                const dismiss = () => {
+                    if (toast.dataset.closing) return;
+                    toast.dataset.closing = 'true';
+                    toast.classList.remove('toast-enter');
+                    toast.classList.add('toast-exit');
+                    setTimeout(() => toast.remove(), 220);
+                };
+
+                toast.querySelector('button').addEventListener('click', dismiss);
+
+                // Keep at most 4 stacked toasts for clean UI
+                while (el.toastContainer.children.length >= 4) {
+                    el.toastContainer.firstElementChild.remove();
+                }
+
+                el.toastContainer.appendChild(toast);
+                setTimeout(dismiss, duration);
+            }
+
+            /** Opens custom confirmation modal (replaces window.confirm) */
+            function openConfirmModal(title, message, onConfirm) {
+                el.confirmModalTitle.textContent = title;
+                el.confirmModalMessage.textContent = message;
+                state.modalCallback = onConfirm;
+                el.confirmModal.classList.remove('hidden');
+            }
+
+            /** Closes custom confirmation modal */
+            function closeConfirmModal() {
+                el.confirmModal.classList.add('hidden');
+                state.modalCallback = null;
+            }
+
+            /* -----------------------------------------------------------------
+             * 5. MULTI-SELECT DOMAIN, CIRCLE & STATUS FILTERING
+             * ----------------------------------------------------------------- */
+
+            /** Clears all active multi-select filter sets */
+            function resetFilterSets() {
+                state.filters.domain.clear();
+                state.filters.circle.clear();
+                state.filters.status.clear();
+            }
+
+            /** Returns true if at least one filter option is selected */
+            function isAnyFilterActive() {
+                return (
+                    state.filters.domain.size > 0 ||
+                    state.filters.circle.size > 0 ||
+                    state.filters.status.size > 0
+                );
+            }
+
+            /** Returns activities matching the active multi-select Domain, Circle, and Status filters */
+            function getFilteredActivities() {
+                return state.activities.filter(item => {
+                    const domainVal = (item.domain || '').trim() || 'Unassigned';
+                    const circleVal = (item.circle || '').trim().toUpperCase() || 'NA';
+                    const statusVal = (item.status || '').trim() || 'Unspecified';
+
+                    const domainMatch = state.filters.domain.size === 0 || state.filters.domain.has(domainVal);
+                    const circleMatch = state.filters.circle.size === 0 || state.filters.circle.has(circleVal);
+                    const statusMatch = state.filters.status.size === 0 || state.filters.status.has(statusVal);
+                    return domainMatch && circleMatch && statusMatch;
+                });
+            }
+
+            /** Closes all open multi-select dropdown panels (optionally keeping one open) */
+            function closeAllFilterMenus(exceptKey = null) {
+                const menus = [
+                    { key: 'domain', btn: el.filterDomainBtn, menu: el.filterDomainMenu },
+                    { key: 'circle', btn: el.filterCircleBtn, menu: el.filterCircleMenu },
+                    { key: 'status', btn: el.filterStatusBtn, menu: el.filterStatusMenu }
+                ];
+                menus.forEach(({ key, btn, menu }) => {
+                    if (key === exceptKey) return;
+                    menu.classList.add('hidden');
+                    btn.setAttribute('aria-expanded', 'false');
+                    const chevron = btn.querySelector('[data-chevron]');
+                    if (chevron) chevron.classList.remove('rotate-180');
+                });
+            }
+
+            /** Renders checkboxes & trigger label for a single multi-select filter */
+            function renderMultiSelectMenu({ key, labelAll, labelEl, listEl, countsMap, totalCount }) {
+                const sortedValues = Array.from(countsMap.keys()).sort((a, b) => a.localeCompare(b));
+                state.availableFilterValues[key] = sortedValues;
+
+                // Prune any previously selected values no longer present in the scoped dataset
+                const selectedSet = state.filters[key];
+                Array.from(selectedSet).forEach(val => {
+                    if (!countsMap.has(val)) selectedSet.delete(val);
+                });
+
+                // Update trigger button summary text
+                if (selectedSet.size === 0) {
+                    labelEl.textContent = `${labelAll} (${totalCount})`;
+                } else if (selectedSet.size === 1) {
+                    const onlyVal = Array.from(selectedSet)[0];
+                    labelEl.textContent = `${onlyVal} (${countsMap.get(onlyVal) || 0})`;
+                } else {
+                    const preview = Array.from(selectedSet).slice(0, 2).join(', ');
+                    const suffix = selectedSet.size > 2 ? ` +${selectedSet.size - 2}` : '';
+                    labelEl.textContent = `${selectedSet.size} selected: ${preview}${suffix}`;
+                }
+
+                // Render checkbox list items
+                listEl.innerHTML = '';
+                if (sortedValues.length === 0) {
+                    listEl.innerHTML = '<p class="px-3 py-2.5 text-xs text-slate-400 text-center">No options available</p>';
+                    return;
+                }
+
+                const fragment = document.createDocumentFragment();
+                sortedValues.forEach(val => {
+                    const count = countsMap.get(val) || 0;
+                    const checked = selectedSet.has(val);
+                    const rowLabel = document.createElement('label');
+                    rowLabel.className = 'flex items-center justify-between gap-2 px-3 py-2 hover:bg-indigo-50/70 cursor-pointer transition text-xs sm:text-sm text-slate-700 select-none';
+                    rowLabel.innerHTML = `
+                        <span class="flex items-center gap-2.5 min-w-0">
+                            <input type="checkbox" value="${escapeHtml(val)}" ${checked ? 'checked' : ''}
+                                class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
+                            <span class="truncate ${checked ? 'font-semibold text-indigo-900' : ''}">${escapeHtml(val)}</span>
+                        </span>
+                        <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">${count}</span>
+                    `;
+
+                    const checkbox = rowLabel.querySelector('input[type="checkbox"]');
+                    checkbox.addEventListener('change', () => {
+                        if (checkbox.checked) {
+                            state.filters[key].add(val);
+                        } else {
+                            state.filters[key].delete(val);
+                        }
+                        renderAll();
+                        notifyFilterUpdated(key);
+                    });
+
+                    fragment.appendChild(rowLabel);
+                });
+                listEl.appendChild(fragment);
+            }
+
+            /** Displays removable filter chips for all currently selected multi-select values */
+            function renderActiveFilterChips() {
+                el.activeFilterChips.innerHTML = '';
+                const groups = [
+                    { key: 'domain', prefix: 'Domain', chipClass: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+                    { key: 'circle', prefix: 'Circle', chipClass: 'bg-amber-50 text-amber-900 border-amber-200' },
+                    { key: 'status', prefix: 'Status', chipClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+                ];
+
+                let chipCount = 0;
+                const fragment = document.createDocumentFragment();
+
+                groups.forEach(({ key, prefix, chipClass }) => {
+                    state.filters[key].forEach(val => {
+                        chipCount++;
+                        const chip = document.createElement('span');
+                        chip.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${chipClass}`;
+                        chip.innerHTML = `
+                            <span>${prefix}: ${escapeHtml(val)}</span>
+                            <button type="button" aria-label="Remove ${escapeHtml(val)} filter"
+                                class="hover:opacity-70 focus:outline-none cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        `;
+                        chip.querySelector('button').addEventListener('click', () => {
+                            state.filters[key].delete(val);
+                            renderAll();
+                            notifyFilterUpdated(key);
+                        });
+                        fragment.appendChild(chip);
+                    });
+                });
+
+                el.activeFilterChips.appendChild(fragment);
+                el.activeFilterChips.classList.toggle('hidden', chipCount === 0);
+            }
+
+            /** Shows a confirmation toast summarizing the updated multi-select filter */
+            function notifyFilterUpdated(key) {
+                const labels = { domain: 'Domain', circle: 'Circle', status: 'Status' };
+                const selected = Array.from(state.filters[key]);
+                const count = getFilteredActivities().length;
+                showToast({
+                    title: `Filter Updated — ${labels[key]}`,
+                    message: selected.length === 0
+                        ? `Showing all ${labels[key].toLowerCase()}s (${count} activities).`
+                        : `Selected: ${selected.join(', ')} (${count} activities).`,
+                    type: 'update'
+                });
+            }
+
+            /** Rebuilds Domain, Circle, and Status multi-select filter menus with live cascading counts */
+            function populateFilterOptions() {
+                const domainCounts = new Map();
+                state.activities.forEach(item => {
+                    const d = (item.domain || '').trim() || 'Unassigned';
+                    domainCounts.set(d, (domainCounts.get(d) || 0) + 1);
+                });
+
+                renderMultiSelectMenu({
+                    key: 'domain',
+                    labelAll: 'All Domains',
+                    labelEl: el.filterDomainLabel,
+                    listEl: el.filterDomainList,
+                    countsMap: domainCounts,
+                    totalCount: state.activities.length
+                });
+
+                // Scope available Circle counts to the currently selected Domains
+                const domainScopedRows = state.filters.domain.size === 0
+                    ? state.activities
+                    : state.activities.filter(item => state.filters.domain.has((item.domain || '').trim() || 'Unassigned'));
+
+                const circleCounts = new Map();
+                domainScopedRows.forEach(item => {
+                    const c = (item.circle || '').trim().toUpperCase() || 'NA';
+                    circleCounts.set(c, (circleCounts.get(c) || 0) + 1);
+                });
+
+                renderMultiSelectMenu({
+                    key: 'circle',
+                    labelAll: 'All Circles',
+                    labelEl: el.filterCircleLabel,
+                    listEl: el.filterCircleList,
+                    countsMap: circleCounts,
+                    totalCount: domainScopedRows.length
+                });
+
+                // Scope available Status counts to the currently selected Domains & Circles
+                const circleScopedRows = state.filters.circle.size === 0
+                    ? domainScopedRows
+                    : domainScopedRows.filter(item => state.filters.circle.has((item.circle || '').trim().toUpperCase() || 'NA'));
+
+                const statusCounts = new Map();
+                circleScopedRows.forEach(item => {
+                    const s = (item.status || '').trim() || 'Unspecified';
+                    statusCounts.set(s, (statusCounts.get(s) || 0) + 1);
+                });
+
+                renderMultiSelectMenu({
+                    key: 'status',
+                    labelAll: 'All Statuses',
+                    labelEl: el.filterStatusLabel,
+                    listEl: el.filterStatusList,
+                    countsMap: statusCounts,
+                    totalCount: circleScopedRows.length
+                });
+
+                renderActiveFilterChips();
+                el.btnResetFilters.classList.toggle('hidden', !isAnyFilterActive());
+            }
+
+            /* -----------------------------------------------------------------
+             * 6. EXCEL UPLOAD, PROGRESS BAR & SMART COLUMN DETECTION
+             * ----------------------------------------------------------------- */
+
+            /** Updates the visual progress bar during upload */
+            function setUploadProgress(percent, labelText, metaText = '') {
+                const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+                el.progressWrapper.classList.remove('hidden');
+                el.progressBar.style.width = `${clamped}%`;
+                el.progressPercent.textContent = `${clamped}%`;
+                const textSpan = el.progressLabel.querySelector('span');
+                if (textSpan) textSpan.textContent = labelText;
+                if (metaText) el.fileMeta.textContent = metaText;
+            }
+
+            /** Scans top rows of a 2D sheet array to locate the true header row */
+            function findHeaderRowIndex(aoa) {
+                const maxScan = Math.min(aoa.length, 20);
+                let bestIndex = 0;
+                let bestScore = -1;
+
+                const headerKeywords = [
+                    'circle', 'opco', 'change', 'crq', 'ticket', 'description', 'summary',
+                    'activity', 'service', 'affect', 'impact', 'domain', 'status', 's.no', 'sno', 'sr'
+                ];
+
+                for (let r = 0; r < maxScan; r++) {
+                    const row = aoa[r] || [];
+                    const nonEmptyStrings = row.filter(cell => String(cell ?? '').trim().length > 0);
+                    if (nonEmptyStrings.length < 2) continue;
+
+                    let score = 0;
+                    nonEmptyStrings.forEach(cell => {
+                        const txt = String(cell).trim().toLowerCase();
+                        headerKeywords.forEach(kw => {
+                            if (txt.includes(kw)) score += 3;
+                        });
+                    });
+
+                    // Slight bonus for rows that look like clean short header labels
+                    const avgLen = nonEmptyStrings.reduce((acc, c) => acc + String(c).length, 0) / nonEmptyStrings.length;
+                    if (avgLen <= 28) score += 2;
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestIndex = r;
+                    }
+                }
+                return bestIndex;
+            }
+
+            /** Automatically maps Excel columns to Domain, Circle, Status, Change ID, Description & Service Affecting */
+            function detectColumnMapping(headers, rows) {
+                const normHeaders = headers.map(h => String(h ?? '').trim().toLowerCase());
+                const used = new Set();
+
+                const pickByRegex = (patterns) => {
+                    for (const regex of patterns) {
+                        const idx = normHeaders.findIndex((h, i) => !used.has(i) && regex.test(h));
+                        if (idx !== -1) {
+                            used.add(idx);
+                            return idx;
+                        }
+                    }
+                    return -1;
+                };
+
+                // 1) Header-name matching (most accurate)
+                let changeId = pickByRegex([
+                    /^change\s*id$/,
+                    /change[\s_-]*id/,
+                    /crq[\s_-]*(id|no|num|number)?/,
+                    /ticket[\s_-]*(id|no)?/,
+                    /^chg/
+                ]);
+
+                let circle = pickByRegex([
+                    /^circle$/,
+                    /circle|opco|region|market/
+                ]);
+
+                let serviceAffecting = pickByRegex([
+                    /service[\s_-]*affect/,
+                    /service[\s_-]*impact/,
+                    /^sa$/,
+                    /affecting|outage|downtime|impact/
+                ]);
+
+                let status = pickByRegex([
+                    /^cab[\s_-]*status$/,
+                    /^approval[\s_-]*status$/,
+                    /^crq[\s_-]*status$/,
+                    /^status$/,
+                    /status|approval|stage|decision/
+                ]);
+
+                let domain = pickByRegex([
+                    /^domain$/,
+                    /sub[\s_-]*domain/,
+                    /domain|vertical|technology|function|tower|stream/
+                ]);
+
+                let description = pickByRegex([
+                    /^description$/,
+                    /activity[\s_-]*desc/,
+                    /short[\s_-]*desc/,
+                    /description|summary|activity|brief|details|title|scope/
+                ]);
+
+                // 2) Content-based fallback heuristics for any unmapped columns
+                const sampleRows = rows.slice(0, 25);
+                const colCount = headers.length;
+
+                if (changeId === -1 && sampleRows.length > 0) {
+                    let bestCol = -1, bestHits = 0;
+                    for (let c = 0; c < colCount; c++) {
+                        if (used.has(c)) continue;
+                        const hits = sampleRows.filter(r => /(CRQ|CHG|INC|WO)\d{4,}/i.test(String(r[c] ?? ''))).length;
+                        if (hits > bestHits) { bestHits = hits; bestCol = c; }
+                    }
+                    if (bestCol !== -1 && bestHits > 0) { changeId = bestCol; used.add(bestCol); }
+                }
+
+                if (circle === -1 && sampleRows.length > 0) {
+                    let bestCol = -1, bestHits = 0;
+                    for (let c = 0; c < colCount; c++) {
+                        if (used.has(c)) continue;
+                        const hits = sampleRows.filter(r => KNOWN_CIRCLES.has(String(r[c] ?? '').trim().toUpperCase())).length;
+                        if (hits > bestHits) { bestHits = hits; bestCol = c; }
+                    }
+                    if (bestCol !== -1 && bestHits > 0) { circle = bestCol; used.add(bestCol); }
+                }
+
+                if (serviceAffecting === -1 && sampleRows.length > 0) {
+                    let bestCol = -1, bestHits = 0;
+                    for (let c = 0; c < colCount; c++) {
+                        if (used.has(c)) continue;
+                        const hits = sampleRows.filter(r => /^(yes|no|y|n)$/i.test(String(r[c] ?? '').trim())).length;
+                        if (hits > bestHits) { bestHits = hits; bestCol = c; }
+                    }
+                    if (bestCol !== -1 && bestHits >= Math.max(1, sampleRows.length * 0.4)) {
+                        serviceAffecting = bestCol;
+                        used.add(bestCol);
+                    }
+                }
+
+                if (description === -1 && sampleRows.length > 0) {
+                    // Pick the remaining column with the longest average string length
+                    let bestCol = -1, bestAvg = 0;
+                    for (let c = 0; c < colCount; c++) {
+                        if (used.has(c)) continue;
+                        const totalLen = sampleRows.reduce((sum, r) => sum + String(r[c] ?? '').trim().length, 0);
+                        const avg = totalLen / sampleRows.length;
+                        if (avg > bestAvg) { bestAvg = avg; bestCol = c; }
+                    }
+                    if (bestCol !== -1 && bestAvg > 4) { description = bestCol; used.add(bestCol); }
+                }
+
+                return { domain, circle, status, changeId, description, serviceAffecting };
+            }
+
+            /** Populates the Column Mapping dropdowns inside the Settings panel */
+            function populateColumnMappingDropdowns() {
+                const selects = [
+                    { el: el.mapDomain, key: 'domain' },
+                    { el: el.mapCircle, key: 'circle' },
+                    { el: el.mapStatus, key: 'status' },
+                    { el: el.mapChangeId, key: 'changeId' },
+                    { el: el.mapDescription, key: 'description' },
+                    { el: el.mapServiceAffecting, key: 'serviceAffecting' }
+                ];
+
+                selects.forEach(({ el: selectEl, key }) => {
+                    selectEl.innerHTML = '';
+                    const noneOpt = document.createElement('option');
+                    noneOpt.value = '-1';
+                    noneOpt.textContent = '— Not Mapped —';
+                    selectEl.appendChild(noneOpt);
+
+                    state.rawSheetHeaders.forEach((headerText, idx) => {
+                        const opt = document.createElement('option');
+                        opt.value = String(idx);
+                        const colLetter = window.XLSX ? window.XLSX.utils.encode_col(idx) : `Col ${idx + 1}`;
+                        opt.textContent = `${colLetter}: ${headerText || '(Unnamed Column)'}`;
+                        selectEl.appendChild(opt);
+                    });
+
+                    selectEl.value = String(state.columnMap[key]);
+                });
+
+                el.columnMappingSection.classList.remove('hidden');
+            }
+
+            /** Converts rawSheetRows into structured state.activities using state.columnMap */
+            function rebuildActivitiesFromRawSheet() {
+                const { domain, circle, status, changeId, description, serviceAffecting } = state.columnMap;
+                const parsed = [];
+
+                state.rawSheetRows.forEach(row => {
+                    const domVal = domain >= 0 ? String(row[domain] ?? '').trim() : '';
+                    const cirVal = circle >= 0 ? String(row[circle] ?? '').trim().toUpperCase() : '';
+                    const stVal = status >= 0 ? String(row[status] ?? '').trim() : '';
+                    const idVal = changeId >= 0 ? String(row[changeId] ?? '').trim() : '';
+                    const descVal = description >= 0 ? String(row[description] ?? '').trim() : '';
+                    const saVal = serviceAffecting >= 0 ? normalizeServiceAffecting(row[serviceAffecting]) : 'No';
+
+                    // Skip completely blank rows
+                    if (!cirVal && !idVal && !descVal && !domVal && !stVal) return;
+
+                    parsed.push({
+                        id: state.nextRowId++,
+                        domain: domVal,
+                        circle: cirVal,
+                        status: stVal,
+                        changeId: idVal,
+                        description: descVal,
+                        serviceAffecting: saVal
+                    });
+                });
+
+                state.activities = parsed;
+                state.dynamicCircleColors = {};
+            }
+
+            /** Loads a specific worksheet from state.workbook by name */
+            function loadWorksheetByName(sheetName, triggerUpdateToast = false) {
+                if (!state.workbook || !state.workbook.Sheets[sheetName]) return;
+
+                state.currentSheetName = sheetName;
+                const worksheet = state.workbook.Sheets[sheetName];
+
+                // Extract 2D array with formatted cell values (raw: false preserves Excel display strings cleanly)
+                const aoa = window.XLSX.utils.sheet_to_json(worksheet, {
+                    header: 1,
+                    defval: '',
+                    blankrows: false,
+                    raw: false
+                });
+
+                if (!aoa || aoa.length === 0) {
+                    state.rawSheetHeaders = [];
+                    state.rawSheetRows = [];
+                    state.activities = [];
+                    resetFilterSets();
+                    renderAll();
+                    showToast({
+                        title: 'Empty Worksheet',
+                        message: `Worksheet "${sheetName}" contains no rows.`,
+                        type: 'info'
+                    });
+                    return;
+                }
+
+                // Step A: Find the header row & split data rows
+                const headerIdx = findHeaderRowIndex(aoa);
+                const maxCols = aoa.reduce((max, r) => Math.max(max, (r || []).length), 0);
+                const headerRow = aoa[headerIdx] || [];
+
+                state.rawSheetHeaders = Array.from({ length: maxCols }, (_, i) => String(headerRow[i] ?? '').trim());
+                state.rawSheetRows = aoa.slice(headerIdx + 1).filter(r =>
+                    Array.isArray(r) && r.some(cell => String(cell ?? '').trim() !== '')
+                );
+
+                // Step B: Auto-detect columns & populate settings mapping selectors
+                state.columnMap = detectColumnMapping(state.rawSheetHeaders, state.rawSheetRows);
+                populateColumnMappingDropdowns();
+
+                // Reset active filters for the newly selected sheet
+                resetFilterSets();
+
+                // Step C: Build clean activities array
+                rebuildActivitiesFromRawSheet();
+
+                // Update confirmation banner details
+                el.confirmTitle.textContent = `Upload Confirmed — ${state.currentFileName}`;
+                el.confirmDetails.textContent = `Loaded ${state.activities.length} activities from worksheet "${sheetName}". Image & Text outputs are ready.`;
+                el.confirmBanner.classList.remove('hidden');
+
+                // Reveal workspace and render everything
+                renderAll();
+
+                if (triggerUpdateToast) {
+                    showToast({
+                        title: 'Worksheet Switched',
+                        message: `Loaded ${state.activities.length} activities from "${sheetName}".`,
+                        type: 'update'
+                    });
+                }
+            }
+
+            /** Master Excel file upload handler with animated progress bar & confirmation */
+            async function handleExcelUpload(file) {
+                if (!file) return;
+
+                const validExt = /\.(xlsx|xls|csv)$/i.test(file.name);
+                if (!validExt) {
+                    showToast({
+                        title: 'Unsupported File Type',
+                        message: 'Please upload a valid Excel (.xlsx, .xls) or CSV (.csv) file.',
+                        type: 'error'
+                    });
+                    return;
+                }
+
+                const metaText = `${file.name} (${formatBytes(file.size)})`;
+                el.confirmBanner.classList.add('hidden');
+                setUploadProgress(10, 'Preparing Excel parser...', metaText);
+
+                try {
+                    // Ensure SheetJS library is loaded (works reliably on Netlify too)
+                    await ensureXlsxLoaded();
+                    setUploadProgress(22, 'Reading file from device...', metaText);
+
+                    // Read file with FileReader to capture real byte-loading progress
+                    const arrayBuffer = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onprogress = (evt) => {
+                            if (evt.lengthComputable && evt.total > 0) {
+                                const readPct = 22 + (evt.loaded / evt.total) * 38; // 22% -> 60%
+                                setUploadProgress(readPct, 'Reading Excel file...', metaText);
+                            }
+                        };
+                        reader.onload = (evt) => resolve(evt.target.result);
+                        reader.onerror = () => reject(new Error('Failed to read the selected file. Please try again.'));
+                        reader.readAsArrayBuffer(file);
+                    });
+
+                    setUploadProgress(68, 'Parsing Excel workbook...', metaText);
+                    await sleep(160);
+
+                    const workbook = window.XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+                    if (!workbook || !workbook.SheetNames || workbook.SheetNames.length === 0) {
+                        throw new Error('No worksheets found inside this Excel file.');
+                    }
+
+                    state.workbook = workbook;
+                    state.currentFileName = file.name;
+                    state.hasUploadedFile = true;
+                    resetFilterSets();
+
+                    setUploadProgress(86, 'Detecting columns & generating outputs...', metaText);
+                    await sleep(160);
+
+                    // Populate worksheet selector dropdown
+                    el.sheetSelect.innerHTML = '';
+                    workbook.SheetNames.forEach(name => {
+                        const opt = document.createElement('option');
+                        opt.value = name;
+                        opt.textContent = name;
+                        el.sheetSelect.appendChild(opt);
+                    });
+                    el.sheetSelectorContainer.classList.toggle('hidden', workbook.SheetNames.length === 0);
+
+                    // Load first non-empty worksheet (or fallback to first sheet)
+                    let initialSheet = workbook.SheetNames[0];
+                    for (const name of workbook.SheetNames) {
+                        const testRows = window.XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, blankrows: false });
+                        if (testRows && testRows.length > 0) {
+                            initialSheet = name;
+                            break;
+                        }
+                    }
+                    el.sheetSelect.value = initialSheet;
+                    loadWorksheetByName(initialSheet, false);
+
+                    setUploadProgress(100, 'Upload complete!', metaText);
+                    await sleep(320);
+                    el.progressWrapper.classList.add('hidden');
+
+                    showToast({
+                        title: 'Excel Uploaded Successfully',
+                        message: `Imported ${state.activities.length} activities from "${file.name}" (Sheet: ${initialSheet}).`,
+                        type: 'success',
+                        duration: 4500
+                    });
+                } catch (err) {
+                    console.error('Excel upload error:', err);
+                    el.progressWrapper.classList.add('hidden');
+                    showToast({
+                        title: 'Upload Failed',
+                        message: err && err.message ? err.message : 'Unable to parse the Excel sheet. Please check the file format.',
+                        type: 'error',
+                        duration: 5000
+                    });
+                }
+            }
+
+            /* -----------------------------------------------------------------
+             * 7. IMAGE OUTPUT RENDERER (2x HIGH-DPI CANVAS TABLE)
+             * ----------------------------------------------------------------- */
+
+            /** Wraps text into lines that fit within maxWidth pixels */
+            function wrapCanvasText(ctx, text, maxWidth) {
+                const str = String(text ?? '').trim();
+                if (!str) return [''];
+                if (ctx.measureText(str).width <= maxWidth) return [str];
+
+                const words = str.split(/\s+/);
+                const lines = [];
+                let currentLine = '';
+
+                words.forEach(word => {
+                    const candidate = currentLine ? `${currentLine} ${word}` : word;
+                    if (ctx.measureText(candidate).width <= maxWidth) {
+                        currentLine = candidate;
+                    } else {
+                        if (currentLine) lines.push(currentLine);
+                        // If a single token itself is wider than maxWidth, break it cleanly
+                        if (ctx.measureText(word).width > maxWidth) {
+                            let chunk = '';
+                            for (const ch of word) {
+                                if (ctx.measureText(chunk + ch).width <= maxWidth) {
+                                    chunk += ch;
+                                } else {
+                                    if (chunk) lines.push(chunk);
+                                    chunk = ch;
+                                }
+                            }
+                            currentLine = chunk;
+                        } else {
+                            currentLine = word;
+                        }
+                    }
+                });
+
+                if (currentLine) lines.push(currentLine);
+                return lines.length > 0 ? lines : [''];
+            }
+
+            /** Renders the styled CAB activities table onto the high-DPI canvas */
+            function renderTableImage(rows) {
+                const hasRows = rows && rows.length > 0;
+                el.emptyImageState.classList.toggle('hidden', hasRows);
+                el.canvasScrollWrapper.classList.toggle('hidden', !hasRows);
+                el.imageMetaFooter.classList.toggle('hidden', !hasRows);
+
+                if (!hasRows) return;
+
+                const canvas = el.reportCanvas;
+                const ctx = canvas.getContext('2d');
+                const dpr = 2; // Crisp 2x PNG export resolution
+
+                const fontFamily = '"Segoe UI", "Calibri", "Inter", system-ui, sans-serif';
+                const headerFont = `600 15px ${fontFamily}`;
+                const cellFont = `400 15px ${fontFamily}`;
+
+                const headers = ['S. No.', 'Circle', 'Change ID', 'Description', 'Service Affecting'];
+                const padX = 16;
+                const headerHeight = 36;
+                const baseRowHeight = 33;
+                const lineHeight = 20;
+                const maxDescWidth = 820;
+
+                // Measure optimal widths for every column so nothing gets clipped
+                ctx.font = headerFont;
+                const colWidths = headers.map(h => Math.ceil(ctx.measureText(h).width) + padX * 2);
+
+                // Ensure comfortable minimum column widths matching the Excel look
+                colWidths[0] = Math.max(colWidths[0], 78);  // S. No.
+                colWidths[1] = Math.max(colWidths[1], 88);  // Circle
+                colWidths[2] = Math.max(colWidths[2], 182); // Change ID
+                colWidths[3] = Math.max(colWidths[3], 460); // Description
+                colWidths[4] = Math.max(colWidths[4], 150); // Service Affecting
+
+                ctx.font = cellFont;
+                rows.forEach((row, idx) => {
+                    const cells = [
+                        String(idx + 1),
+                        row.circle || '',
+                        row.changeId || '',
+                        row.description || '',
+                        row.serviceAffecting || 'No'
+                    ];
+                    cells.forEach((val, cIdx) => {
+                        const measured = Math.ceil(ctx.measureText(val).width) + padX * 2;
+                        if (cIdx === 3) {
+                            colWidths[cIdx] = Math.min(maxDescWidth, Math.max(colWidths[cIdx], measured));
+                        } else {
+                            colWidths[cIdx] = Math.max(colWidths[cIdx], measured);
+                        }
+                    });
+                });
+
+                // Pre-calculate wrapped description lines and per-row heights
+                const rowLayouts = rows.map((row, idx) => {
+                    const descLines = wrapCanvasText(ctx, row.description || '', colWidths[3] - padX * 2);
+                    const rowHeight = Math.max(baseRowHeight, descLines.length * lineHeight + 14);
+                    return {
+                        sNo: String(idx + 1),
+                        circle: row.circle || '',
+                        changeId: row.changeId || '',
+                        descLines,
+                        serviceAffecting: row.serviceAffecting || 'No',
+                        bgColor: getCircleRowColor(row.circle),
+                        height: rowHeight
+                    };
+                });
+
+                const totalWidth = colWidths.reduce((sum, w) => sum + w, 0);
+                const totalHeight = headerHeight + rowLayouts.reduce((sum, r) => sum + r.height, 0);
+
+                // Configure canvas backing store at 2x scale
+                canvas.width = Math.round(totalWidth * dpr);
+                canvas.height = Math.round(totalHeight * dpr);
+                canvas.style.width = `${totalWidth}px`;
+                canvas.style.height = `${totalHeight}px`;
+
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.textBaseline = 'middle';
+
+                // White base background
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, totalWidth, totalHeight);
+
+                // 1) Draw Header Row
+                ctx.fillStyle = state.settings.headerColor || '#FFC000';
+                ctx.fillRect(0, 0, totalWidth, headerHeight);
+
+                ctx.fillStyle = '#0F172A';
+                ctx.font = headerFont;
+                ctx.textAlign = 'center';
+
+                let xCursor = 0;
+                headers.forEach((hText, cIdx) => {
+                    const w = colWidths[cIdx];
+                    ctx.fillText(hText, xCursor + w / 2, headerHeight / 2);
+                    xCursor += w;
+                });
+
+                // 2) Draw Data Rows
+                let yCursor = headerHeight;
+                ctx.font = cellFont;
+
+                rowLayouts.forEach(layout => {
+                    // Row background color grouped by Circle
+                    ctx.fillStyle = layout.bgColor;
+                    ctx.fillRect(0, yCursor, totalWidth, layout.height);
+
+                    ctx.fillStyle = '#111827';
+                    const midY = yCursor + layout.height / 2;
+
+                    // Column 0: S. No. (centered)
+                    let colX = 0;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(layout.sNo, colX + colWidths[0] / 2, midY);
+                    colX += colWidths[0];
+
+                    // Column 1: Circle (centered)
+                    ctx.fillText(layout.circle, colX + colWidths[1] / 2, midY);
+                    colX += colWidths[1];
+
+                    // Column 2: Change ID (centered)
+                    ctx.fillText(layout.changeId, colX + colWidths[2] / 2, midY);
+                    colX += colWidths[2];
+
+                    // Column 3: Description (center or left based on setting, supports multi-line)
+                    const alignLeft = state.settings.descAlign === 'left';
+                    ctx.textAlign = alignLeft ? 'left' : 'center';
+                    const textX = alignLeft ? colX + padX : colX + colWidths[3] / 2;
+                    const blockHeight = layout.descLines.length * lineHeight;
+                    const startY = yCursor + (layout.height - blockHeight) / 2 + lineHeight / 2;
+                    layout.descLines.forEach((line, lIdx) => {
+                        ctx.fillText(line, textX, startY + lIdx * lineHeight);
+                    });
+                    colX += colWidths[3];
+
+                    // Column 4: Service Affecting (centered)
+                    ctx.textAlign = 'center';
+                    ctx.fillText(layout.serviceAffecting, colX + colWidths[4] / 2, midY);
+
+                    yCursor += layout.height;
+                });
+
+                // 3) Draw Crisp 1px Grid Borders (aligned to half-pixels for razor sharpness)
+                ctx.strokeStyle = '#1E293B';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+
+                // Horizontal lines
+                let borderY = 0;
+                ctx.moveTo(0, 0.5);
+                ctx.lineTo(totalWidth, 0.5);
+
+                borderY = headerHeight;
+                ctx.moveTo(0, borderY + 0.5);
+                ctx.lineTo(totalWidth, borderY + 0.5);
+
+                rowLayouts.forEach(layout => {
+                    borderY += layout.height;
+                    const yPos = Math.min(borderY, totalHeight - 0.5);
+                    ctx.moveTo(0, yPos);
+                    ctx.lineTo(totalWidth, yPos);
+                });
+
+                // Vertical lines
+                let borderX = 0;
+                ctx.moveTo(0.5, 0);
+                ctx.lineTo(0.5, totalHeight);
+
+                colWidths.forEach(w => {
+                    borderX += w;
+                    const xPos = Math.min(borderX, totalWidth - 0.5);
+                    ctx.moveTo(xPos, 0);
+                    ctx.lineTo(xPos, totalHeight);
+                });
+
+                ctx.stroke();
+
+                el.imageDimensionsLabel.textContent = `Resolution: ${canvas.width} × ${canvas.height} px (2× Retina PNG) · ${rows.length} rows`;
+            }
+
+            /* -----------------------------------------------------------------
+             * 8. FORMATTED TEXT OUTPUT GENERATOR
+             * ----------------------------------------------------------------- */
+
+            /** Generates the exact numbered planned activities summary text */
+            function renderTextOutput(rows) {
+                if (!rows || rows.length === 0) {
+                    el.textOutputArea.value = '';
+                    el.textStatsLabel.textContent = '0 lines · 0 characters';
+                    return;
+                }
+
+                const aliases = getCircleAliasMap();
+                const heading = (state.settings.heading || '').trim();
+                const blocks = [];
+
+                if (heading) blocks.push(heading);
+
+                rows.forEach((row, idx) => {
+                    const num = String(idx + 1).padStart(2, '0');
+                    const rawCircle = (row.circle || '').trim().toUpperCase();
+                    const shortCircle = aliases[rawCircle] || rawCircle || 'NA';
+                    const crq = (row.changeId || '').trim();
+                    const desc = (row.description || '').trim();
+
+                    const parts = [`${num}.[${shortCircle}]`];
+                    if (crq) parts.push(crq);
+                    if (desc) parts.push(desc);
+
+                    blocks.push(parts.join('_'));
+                });
+
+                const finalText = blocks.join('\n\n');
+                el.textOutputArea.value = finalText;
+                const lineCount = finalText.split('\n').length;
+                el.textStatsLabel.textContent = `${rows.length} activities · ${lineCount} lines · ${finalText.length} characters`;
+            }
+
+            /* -----------------------------------------------------------------
+             * 9. INTERACTIVE ACTIVITY DATA EDITOR TABLE
+             * ----------------------------------------------------------------- */
+
+            /** Renders inline-editable rows for the currently filtered activities */
+            function renderEditorTable(rows) {
+                el.editorTableBody.innerHTML = '';
+                const hasRows = rows && rows.length > 0;
+                el.emptyTableState.classList.toggle('hidden', hasRows);
+                if (!hasRows) return;
+
+                const fragment = document.createDocumentFragment();
+
+                rows.forEach((item, filteredIdx) => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/90 transition-colors';
+                    const circleTint = getCircleRowColor(item.circle);
+
+                    tr.innerHTML = `
+                        <td class="py-2 px-3 text-center text-xs font-bold text-slate-500">${filteredIdx + 1}</td>
+                        <td class="py-2 px-2">
+                            <input type="text" data-field="domain" value="${escapeHtml(item.domain)}" placeholder="Domain"
+                                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                        </td>
+                        <td class="py-2 px-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full border border-slate-400/50 shrink-0" style="background-color: ${circleTint}"></span>
+                                <input type="text" data-field="circle" value="${escapeHtml(item.circle)}" placeholder="GJ"
+                                    class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                            </div>
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="text" data-field="status" value="${escapeHtml(item.status)}" placeholder="Approved"
+                                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="text" data-field="changeId" value="${escapeHtml(item.changeId)}" placeholder="CRQ..."
+                                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="text" data-field="description" value="${escapeHtml(item.description)}" placeholder="Activity description"
+                                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                        </td>
+                        <td class="py-2 px-2">
+                            <select data-field="serviceAffecting"
+                                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                                <option value="No" ${item.serviceAffecting === 'No' ? 'selected' : ''}>No</option>
+                                <option value="Yes" ${item.serviceAffecting === 'Yes' ? 'selected' : ''}>Yes</option>
+                                ${item.serviceAffecting !== 'Yes' && item.serviceAffecting !== 'No'
+                                    ? `<option value="${escapeHtml(item.serviceAffecting)}" selected>${escapeHtml(item.serviceAffecting)}</option>`
+                                    : ''}
+                            </select>
+                        </td>
+                        <td class="py-2 px-2">
+                            <div class="flex items-center justify-center gap-1">
+                                <button type="button" data-action="up" title="Move Up"
+                                    class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+                                    </svg>
+                                </button>
+                                <button type="button" data-action="down" title="Move Down"
+                                    class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </button>
+                                <button type="button" data-action="delete" title="Delete Row"
+                                    class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+
+                    // Live cell edit handlers (trigger data update confirmation toast on commit)
+                    tr.querySelectorAll('[data-field]').forEach(input => {
+                        const field = input.dataset.field;
+                        input.addEventListener('change', () => {
+                            const newVal = field === 'circle'
+                                ? input.value.trim().toUpperCase()
+                                : input.value.trim();
+
+                            if (item[field] === newVal) return;
+                            item[field] = newVal;
+                            renderAll();
+
+                            const fieldNames = {
+                                domain: 'Domain',
+                                circle: 'Circle',
+                                status: 'Status',
+                                changeId: 'Change ID',
+                                description: 'Description',
+                                serviceAffecting: 'Service Affecting'
+                            };
+                            showToast({
+                                title: 'Data Updated',
+                                message: `Row #${filteredIdx + 1} (${fieldNames[field]}) updated. Image & Text outputs refreshed.`,
+                                type: 'update'
+                            });
+                        });
+                    });
+
+                    // Row reorder / delete buttons
+                    tr.querySelector('[data-action="up"]').addEventListener('click', () => {
+                        const masterIdx = state.activities.findIndex(a => a.id === item.id);
+                        if (masterIdx > 0) {
+                            [state.activities[masterIdx - 1], state.activities[masterIdx]] =
+                                [state.activities[masterIdx], state.activities[masterIdx - 1]];
+                            renderAll();
+                            showToast({
+                                title: 'Data Updated',
+                                message: `Moved activity "${item.changeId || `#${filteredIdx + 1}`}" up.`,
+                                type: 'update'
+                            });
+                        }
+                    });
+
+                    tr.querySelector('[data-action="down"]').addEventListener('click', () => {
+                        const masterIdx = state.activities.findIndex(a => a.id === item.id);
+                        if (masterIdx !== -1 && masterIdx < state.activities.length - 1) {
+                            [state.activities[masterIdx], state.activities[masterIdx + 1]] =
+                                [state.activities[masterIdx + 1], state.activities[masterIdx]];
+                            renderAll();
+                            showToast({
+                                title: 'Data Updated',
+                                message: `Moved activity "${item.changeId || `#${filteredIdx + 1}`}" down.`,
+                                type: 'update'
+                            });
+                        }
+                    });
+
+                    tr.querySelector('[data-action="delete"]').addEventListener('click', () => {
+                        const masterIdx = state.activities.findIndex(a => a.id === item.id);
+                        if (masterIdx !== -1) {
+                            state.activities.splice(masterIdx, 1);
+                            renderAll();
+                            showToast({
+                                title: 'Data Updated',
+                                message: `Removed activity "${item.changeId || `#${filteredIdx + 1}`}". Outputs refreshed.`,
+                                type: 'update'
+                            });
+                        }
+                    });
+
+                    fragment.appendChild(tr);
+                });
+
+                el.editorTableBody.appendChild(fragment);
+            }
+
+            /* -----------------------------------------------------------------
+             * 10. MASTER RENDER PIPELINE
+             * ----------------------------------------------------------------- */
+
+            /** Synchronizes visibility, filters, PNG canvas, text summary, and data editor */
+            function renderAll() {
+                // Keep workspace hidden until an Excel file has been uploaded
+                el.dataWorkspace.classList.toggle('hidden', !state.hasUploadedFile);
+                el.rowCountPill.classList.toggle('hidden', !state.hasUploadedFile);
+
+                if (!state.hasUploadedFile) return;
+
+                populateFilterOptions();
+                const filtered = getFilteredActivities();
+                const total = state.activities.length;
+                const isFiltered = isAnyFilterActive();
+
+                el.rowCountText.textContent = isFiltered
+                    ? `${filtered.length} / ${total} Activities`
+                    : `${total} ${total === 1 ? 'Activity' : 'Activities'}`;
+
+                el.filterSummaryBadge.textContent = isFiltered
+                    ? `Showing ${filtered.length} of ${total} activities (filtered)`
+                    : `Showing all ${total} activities`;
+
+                renderTableImage(filtered);
+                renderTextOutput(filtered);
+                renderEditorTable(filtered);
+            }
+
+            /* -----------------------------------------------------------------
+             * 11. FALLBACK NAVBAR INTERACTIONS (ONLY IF site-layout.js IS ABSENT)
+             * ----------------------------------------------------------------- */
+            function bindFallbackNavbar() {
+                if (window.TelecomSiteShell) return;
+
+                const toolsBtn = document.getElementById('fallbackToolsBtn');
+                const toolsMenu = document.getElementById('fallbackToolsMenu');
+                const toolsChevron = document.getElementById('fallbackToolsChevron');
+                const mobileBtn = document.getElementById('fallbackMobileBtn');
+                const mobileMenu = document.getElementById('fallbackMobileMenu');
+
+                if (toolsBtn && toolsMenu) {
+                    toolsBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const isHidden = toolsMenu.classList.toggle('hidden');
+                        toolsBtn.setAttribute('aria-expanded', String(!isHidden));
+                        if (toolsChevron) toolsChevron.classList.toggle('rotate-180', !isHidden);
+                    });
+
+                    document.addEventListener('click', (e) => {
+                        if (!e.target.closest('#fallbackToolsWrap')) {
+                            toolsMenu.classList.add('hidden');
+                            toolsBtn.setAttribute('aria-expanded', 'false');
+                            if (toolsChevron) toolsChevron.classList.remove('rotate-180');
+                        }
+                    });
+                }
+
+                if (mobileBtn && mobileMenu) {
+                    mobileBtn.addEventListener('click', () => {
+                        const isHidden = mobileMenu.classList.toggle('hidden');
+                        mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+                    });
+                }
+            }
+
+            /* -----------------------------------------------------------------
+             * 12. EVENT LISTENERS
+             * ----------------------------------------------------------------- */
+
+            // Prevent browser from opening dropped files outside the drop zone
+            window.addEventListener('dragover', (e) => e.preventDefault());
+            window.addEventListener('drop', (e) => e.preventDefault());
+
+            // File input change (browse)
+            el.excelFileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (file) {
+                    handleExcelUpload(file);
+                }
+                // Reset value so uploading the same filename again still triggers 'change'
+                e.target.value = '';
+            });
+
+            // Drag & drop visual feedback and file capture
+            ['dragenter', 'dragover'].forEach(evtName => {
+                el.dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    el.dropZone.classList.add('border-indigo-500', 'bg-indigo-50/70', 'ring-2', 'ring-indigo-200');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evtName => {
+                el.dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    el.dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/70', 'ring-2', 'ring-indigo-200');
+                });
+            });
+
+            el.dropZone.addEventListener('drop', (e) => {
+                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (file) {
+                    handleExcelUpload(file);
+                }
+            });
+
+            // Worksheet Switcher
+            el.sheetSelect.addEventListener('change', () => {
+                loadWorksheetByName(el.sheetSelect.value, true);
+            });
+
+            // Settings Panel Toggle & Color Picker Display
+            el.btnToggleSettings.addEventListener('click', () => {
+                el.settingsPanel.classList.toggle('hidden');
+            });
+
+            el.headerColorInput.addEventListener('input', () => {
+                el.headerColorHex.textContent = el.headerColorInput.value.toUpperCase();
+            });
+
+            // Apply Settings & Column Mapping Changes
+            el.btnApplySettings.addEventListener('click', () => {
+                state.settings.heading = el.reportHeadingInput.value;
+                state.settings.circleAliasesText = el.circleAliasInput.value;
+                state.settings.descAlign = el.descAlignSelect.value;
+                state.settings.headerColor = el.headerColorInput.value;
+
+                if (state.hasUploadedFile && state.rawSheetRows.length > 0) {
+                    const newMap = {
+                        domain: parseInt(el.mapDomain.value, 10),
+                        circle: parseInt(el.mapCircle.value, 10),
+                        status: parseInt(el.mapStatus.value, 10),
+                        changeId: parseInt(el.mapChangeId.value, 10),
+                        description: parseInt(el.mapDescription.value, 10),
+                        serviceAffecting: parseInt(el.mapServiceAffecting.value, 10)
+                    };
+
+                    const mappingChanged = Object.keys(newMap).some(k => newMap[k] !== state.columnMap[k]);
+                    state.columnMap = newMap;
+
+                    if (mappingChanged) {
+                        resetFilterSets();
+                        rebuildActivitiesFromRawSheet();
+                        renderAll();
+                        showToast({
+                            title: 'Column Mapping & Data Updated',
+                            message: `Re-mapped ${state.activities.length} activities and refreshed Image & Text outputs.`,
+                            type: 'update'
+                        });
+                        return;
+                    }
+                }
+
+                renderAll();
+                showToast({
+                    title: 'Settings Updated',
+                    message: 'Formatting settings applied to Image & Text outputs.',
+                    type: 'update'
+                });
+            });
+
+            // Multi-Select Domain, Circle & Status Dropdown Handlers
+            [
+                { key: 'domain', btn: el.filterDomainBtn, menu: el.filterDomainMenu },
+                { key: 'circle', btn: el.filterCircleBtn, menu: el.filterCircleMenu },
+                { key: 'status', btn: el.filterStatusBtn, menu: el.filterStatusMenu }
+            ].forEach(({ key, btn, menu }) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = !menu.classList.contains('hidden');
+                    closeAllFilterMenus(isOpen ? null : key);
+                    if (!isOpen) {
+                        menu.classList.remove('hidden');
+                        btn.setAttribute('aria-expanded', 'true');
+                        const chevron = btn.querySelector('[data-chevron]');
+                        if (chevron) chevron.classList.add('rotate-180');
+                    }
+                });
+            });
+
+            // Multi-Select "Select All" & "Clear" Quick Action Buttons
+            document.querySelectorAll('[data-ms-select-all]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const key = btn.dataset.msSelectAll;
+                    state.availableFilterValues[key].forEach(val => state.filters[key].add(val));
+                    renderAll();
+                    notifyFilterUpdated(key);
+                });
+            });
+
+            document.querySelectorAll('[data-ms-clear]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const key = btn.dataset.msClear;
+                    if (state.filters[key].size === 0) return;
+                    state.filters[key].clear();
+                    renderAll();
+                    notifyFilterUpdated(key);
+                });
+            });
+
+            // Close filter menus when clicking outside or pressing Escape
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('[data-multiselect]')) {
+                    closeAllFilterMenus();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeAllFilterMenus();
+                    closeConfirmModal();
+                }
+            });
+
+            el.btnResetFilters.addEventListener('click', () => {
+                resetFilterSets();
+                closeAllFilterMenus();
+                renderAll();
+                showToast({
+                    title: 'Filters Reset',
+                    message: `Showing all ${state.activities.length} activities across all Domains, Circles, and Statuses.`,
+                    type: 'update'
+                });
+            });
+
+            // Download Image (PNG)
+            el.btnDownloadImage.addEventListener('click', () => {
+                const filtered = getFilteredActivities();
+                if (filtered.length === 0) {
+                    showToast({ title: 'No Image to Download', message: 'There are no visible activities to export.', type: 'error' });
+                    return;
+                }
+                try {
+                    const link = document.createElement('a');
+                    const dateStamp = new Date().toISOString().slice(0, 10);
+                    link.download = `CAB_Planned_Activities_${dateStamp}.png`;
+                    link.href = el.reportCanvas.toDataURL('image/png');
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    showToast({
+                        title: 'PNG Image Downloaded',
+                        message: `Saved ${link.download} (${filtered.length} activities).`,
+                        type: 'success'
+                    });
+                } catch (err) {
+                    console.error('Image download error:', err);
+                    showToast({ title: 'Download Failed', message: 'Could not generate PNG download.', type: 'error' });
+                }
+            });
+
+            // Copy Image to Clipboard (works over HTTPS on Netlify)
+            el.btnCopyImage.addEventListener('click', () => {
+                const filtered = getFilteredActivities();
+                if (filtered.length === 0) {
+                    showToast({ title: 'Nothing to Copy', message: 'There are no visible activities to copy.', type: 'error' });
+                    return;
+                }
+                if (!navigator.clipboard || typeof window.ClipboardItem === 'undefined') {
+                    showToast({
+                        title: 'Clipboard Image Unavailable',
+                        message: 'Your browser blocked direct image copying. Please click "Download PNG" instead.',
+                        type: 'info'
+                    });
+                    return;
+                }
+
+                el.reportCanvas.toBlob(async (blob) => {
+                    if (!blob) {
+                        showToast({ title: 'Copy Failed', message: 'Could not convert canvas to image.', type: 'error' });
+                        return;
+                    }
+                    try {
+                        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                        showToast({
+                            title: 'Image Copied to Clipboard',
+                            message: 'Table PNG copied! You can paste directly into WhatsApp, Teams, or Email.',
+                            type: 'success'
+                        });
+                    } catch (err) {
+                        console.warn('Clipboard image write blocked:', err);
+                        showToast({
+                            title: 'Use Download PNG',
+                            message: 'Direct image copy was blocked by browser permissions. Click "Download PNG" to save it.',
+                            type: 'info'
+                        });
+                    }
+                }, 'image/png');
+            });
+
+            // Copy Text Output (uses execCommand first for iframe compatibility + clipboard API fallback for Netlify HTTPS)
+            el.btnCopyText.addEventListener('click', () => {
+                const text = el.textOutputArea.value;
+                if (!text.trim()) {
+                    showToast({ title: 'Nothing to Copy', message: 'No text output available to copy.', type: 'error' });
+                    return;
+                }
+
+                try {
+                    el.textOutputArea.focus();
+                    el.textOutputArea.select();
+                    el.textOutputArea.setSelectionRange(0, text.length);
+                    const copied = document.execCommand('copy');
+                    if (copied) {
+                        showToast({
+                            title: 'Text Copied to Clipboard',
+                            message: 'Planned activities summary copied and ready to paste.',
+                            type: 'success'
+                        });
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('execCommand copy fallback triggered:', err);
+                }
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text)
+                        .then(() => {
+                            showToast({
+                                title: 'Text Copied to Clipboard',
+                                message: 'Planned activities summary copied and ready to paste.',
+                                type: 'success'
+                            });
+                        })
+                        .catch(() => {
+                            showToast({
+                                title: 'Copy Failed',
+                                message: 'Please select the text manually and press Ctrl+C / Cmd+C.',
+                                type: 'info'
+                            });
+                        });
+                }
+            });
+
+            // Download Text (.txt)
+            el.btnDownloadText.addEventListener('click', () => {
+                const text = el.textOutputArea.value;
+                if (!text.trim()) {
+                    showToast({ title: 'No Text to Download', message: 'There are no visible activities to export.', type: 'error' });
+                    return;
+                }
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                const dateStamp = new Date().toISOString().slice(0, 10);
+                link.download = `CAB_Planned_Activities_${dateStamp}.txt`;
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast({
+                    title: 'Text File Downloaded',
+                    message: `Saved ${link.download}.`,
+                    type: 'success'
+                });
+            });
+
+            // Group / Sort Activities by Circle
+            el.btnSortByCircle.addEventListener('click', () => {
+                if (state.activities.length < 2) return;
+                state.activities.sort((a, b) => (a.circle || '').localeCompare(b.circle || ''));
+                renderAll();
+                showToast({
+                    title: 'Data Updated',
+                    message: 'Activities grouped alphabetically by Circle. Image & Text refreshed.',
+                    type: 'update'
+                });
+            });
+
+            // Add New Activity Row
+            el.btnAddRow.addEventListener('click', () => {
+                const defaultDomain = state.filters.domain.size > 0 ? Array.from(state.filters.domain)[0] : '';
+                const defaultCircle = state.filters.circle.size > 0 ? Array.from(state.filters.circle)[0] : 'GJ';
+                const defaultStatus = state.filters.status.size > 0 ? Array.from(state.filters.status)[0] : 'Approved';
+
+                state.activities.push({
+                    id: state.nextRowId++,
+                    domain: defaultDomain,
+                    circle: defaultCircle,
+                    status: defaultStatus,
+                    changeId: 'CRQ000000000000',
+                    description: 'New planned activity description',
+                    serviceAffecting: 'No'
+                });
+
+                renderAll();
+                showToast({
+                    title: 'Data Updated',
+                    message: 'Added a new activity row. Image & Text outputs refreshed.',
+                    type: 'update'
+                });
+            });
+
+            // Clear All Data (with Custom Modal Confirmation)
+            el.btnClearAll.addEventListener('click', () => {
+                openConfirmModal(
+                    'Clear All Uploaded Data?',
+                    'This will remove the uploaded Excel data and reset the workspace until you upload another file.',
+                    () => {
+                        state.activities = [];
+                        state.hasUploadedFile = false;
+                        state.workbook = null;
+                        state.rawSheetHeaders = [];
+                        state.rawSheetRows = [];
+                        state.currentFileName = '';
+                        state.currentSheetName = '';
+                        resetFilterSets();
+                        closeAllFilterMenus();
+                        el.confirmBanner.classList.add('hidden');
+                        el.columnMappingSection.classList.add('hidden');
+                        renderAll();
+                        showToast({
+                            title: 'Workspace Cleared',
+                            message: 'All activity data removed. Upload an Excel sheet to begin again.',
+                            type: 'update'
+                        });
+                    }
+                );
+            });
+
+            // Custom Confirmation Modal Listeners
+            el.btnModalCancel.addEventListener('click', closeConfirmModal);
+            el.confirmModal.addEventListener('click', (e) => {
+                if (e.target === el.confirmModal) closeConfirmModal();
+            });
+            el.btnModalConfirm.addEventListener('click', () => {
+                const cb = state.modalCallback;
+                closeConfirmModal();
+                if (typeof cb === 'function') cb();
+            });
+
+            /* -----------------------------------------------------------------
+             * 13. INITIALIZATION
+             * ----------------------------------------------------------------- */
+            bindFallbackNavbar();
+            renderAll();
+        })();
+    </script>
+</body>
+</html>
