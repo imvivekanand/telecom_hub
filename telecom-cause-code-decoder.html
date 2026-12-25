@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Telecom Hub — AI-assisted Telecom Cause & Error Code Decoder for PACO, IMS, IN/OCS, MPBN, and CS/RAN networks." />
+  <title>Telecom Cause &amp; Error Code AI Decoder | Telecom Hub</title>
+
+  <!-- Inline SVG Favicon (matches Telecom Hub & prevents 404 console errors on static hosts) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ef4444'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 40a14 14 0 0120 0M15 33a24 24 0 0134 0M32 45a3 3 0 100 6 3 3 0 000-6z' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Keyless Fallback AI Engine for Standalone Static Hosting -->
+  <script src="https://js.puter.com/v2/" defer></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    /* Clean subtle scrollbars matching Telecom Hub */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Light-mode loading skeleton shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ========================================================================= -->
+  <!-- SHARED GLOBAL NAVIGATION BAR (MOUNTED AUTOMATICALLY BY site-layout.js)    -->
+  <!-- ========================================================================= -->
+  <header id="shared-navbar" data-current-page="telecom-cause-code-decoder.html" class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 flex items-center justify-between gap-4">
+        <!-- Brand Logo -->
+        <a href="index.html" class="flex items-center gap-3 group shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-indigo-600 text-white flex items-center justify-center shadow-sm ring-1 ring-white/15 group-hover:scale-105 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+            </svg>
+          </div>
+          <div>
+            <span class="block text-base font-extrabold tracking-tight text-white leading-none">Telecom Hub</span>
+            <span class="block text-[11px] text-slate-400 font-medium mt-0.5">Telecom Tools &amp; Learning</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links (Fallback when previewed standalone; synced automatically by site-layout.js) -->
+        <nav aria-label="Main Navigation" class="hidden md:flex items-center gap-1.5">
+          <a href="index.html" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+            Home
+          </a>
+
+          <div class="relative" id="fallbackToolsWrap">
+            <button id="fallbackToolsBtn" type="button" aria-haspopup="true" aria-expanded="false"
+              class="px-3.5 py-2 rounded-xl text-sm font-semibold transition inline-flex items-center gap-1.5 cursor-pointer bg-red-600 text-white shadow-sm">
+              <span>Telecom Tools</span>
+              <svg id="fallbackToolsChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+
+            <div id="fallbackToolsMenu" class="hidden absolute right-0 md:left-0 mt-2 w-72 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-2 z-50">
+              <a href="index.html#telecom-tools" class="block px-3 py-2 rounded-xl hover:bg-slate-800 transition border-b border-slate-800 mb-1">
+                <span class="block text-xs font-bold text-white">All Telecom Tools</span>
+                <span class="block text-[11px] text-slate-400">Browse all tools on Home Page</span>
+              </a>
+              <div class="space-y-1">
+                <a href="IN_Network_Utilization_Slide_Generator.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition hover:bg-slate-800 text-slate-100">
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold truncate text-slate-100">IN Network Utilization Slide Generator</span>
+                    <span class="block text-[11px] text-slate-400 truncate">IN Analytics</span>
+                  </span>
+                </a>
+                <a href="cab-activity-report.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition hover:bg-slate-800 text-slate-100">
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold truncate text-slate-100">CAB Activity Report Generator</span>
+                    <span class="block text-[11px] text-slate-400 truncate">Change Operations</span>
+                  </span>
+                </a>
+                <a href="telecom-cause-code-decoder.html" aria-current="page" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition bg-red-600/20 border border-red-500/40 text-white">
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold truncate text-red-300">Telecom Cause &amp; Error Code AI Decoder</span>
+                    <span class="block text-[11px] text-slate-400 truncate">AI Diagnostics</span>
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-red-500 shrink-0" title="Current Page"></span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <a href="index.html#telecom-learning" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+            Telecom Learning
+          </a>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="fallbackMobileBtn" type="button" aria-label="Toggle Navigation Menu" aria-expanded="false"
+          class="md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="fallbackMobileMenu" aria-label="Mobile Navigation" class="hidden md:hidden pb-4 pt-2 border-t border-slate-800 space-y-1">
+        <a href="index.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+          Home
+        </a>
+        <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Telecom Tools
+        </div>
+        <a href="index.html#telecom-tools" class="block px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          All Tools Directory
+        </a>
+        <a href="IN_Network_Utilization_Slide_Generator.html" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          IN Network Slide Generator
+        </a>
+        <a href="cab-activity-report.html" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          CAB Activity Report
+        </a>
+        <a href="telecom-cause-code-decoder.html" aria-current="page" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm bg-red-600 text-white font-semibold">
+          Cause Code AI Decoder
+        </a>
+        <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Knowledge Base
+        </div>
+        <a href="index.html#telecom-learning" class="block px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          Telecom Learning
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN WORKSPACE                                                            -->
+  <!-- ========================================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== TOOL SUB-HEADER & QUICK CONTROLS ==================== -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-sm shrink-0 mt-0.5 sm:mt-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-xs text-slate-500 mb-0.5">
+            <a href="index.html" class="hover:text-slate-800 font-medium transition">Home</a>
+            <span>/</span>
+            <a href="index.html#telecom-tools" class="hover:text-slate-800 font-medium transition">Telecom Tools</a>
+            <span>/</span>
+            <span class="text-indigo-600 font-semibold">Cause Code AI Decoder</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight">
+              Telecom Cause &amp; Error Code AI Decoder
+            </h1>
+            <span class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Built-in AI + 3GPP/IETF DB Ready
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">PACO &bull; IMS &bull; IN/OCS &bull; MPBN &bull; CS/RAN Diagnostic Console</p>
+        </div>
+      </div>
+
+      <!-- Quick Utility Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnOpenLibrary" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Reference Library</span>
+          <span id="headerDbCount" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-emerald-100 text-emerald-800">0</span>
+        </button>
+
+        <button id="btnOpenHistory" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span>History &amp; Saved</span>
+          <span id="savedCountBadge" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-amber-100 text-amber-800">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== ACCURACY & OPERATIONAL DISCLAIMER BANNER ==================== -->
+    <div role="note" aria-label="Accuracy Notice" class="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 flex items-start gap-3 text-xs sm:text-sm text-amber-900 shadow-2xs">
+      <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <p class="leading-relaxed">
+        <span class="font-bold text-amber-950">Accuracy Notice:</span>
+        Diagnostic outputs and AI-assisted interpretations may contain errors or inaccuracies. Always validate critical findings against official 3GPP, IETF, ITU-T standards, vendor documentation, and live network traces prior to taking operational action.
+      </p>
+    </div>
+
+    <!-- ==================== DIAGNOSTIC SEARCH & TRACE CONSOLE ==================== -->
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <!-- Top Bar: Domain Filter Pills + Mode Switcher -->
+      <div class="border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+        <!-- Domain Pills -->
+        <div id="domainPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Dual Mode Switcher -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200 shrink-0">
+          <button id="modeCodeBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-700 shadow-2xs cursor-pointer">
+            Code Lookup
+          </button>
+          <button id="modeLogBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+            Raw Log / Trace Paste
+          </button>
+        </div>
+      </div>
+
+      <!-- Console Body -->
+      <div class="p-4 sm:p-6 space-y-4">
+        <!-- MODE 1: CODE LOOKUP -->
+        <form id="codeSearchForm" class="space-y-3">
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                id="codeInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Enter cause/error code (e.g., ESM #38, SIP 488, Diameter 4012, GTPv2 64, AIR 124, BGP Code 4, Q.850 41)..."
+                class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono text-sm placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+            </div>
+
+            <!-- Protocol Selector -->
+            <div class="md:w-56">
+              <select id="protocolSelect" class="w-full h-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                <option value="Auto">Protocol: Auto-Detect</option>
+                <optgroup label="PACO (4G EPC / 5G SA)">
+                  <option value="EMM">EMM (TS 24.301)</option>
+                  <option value="ESM">ESM (TS 24.301)</option>
+                  <option value="5GMM">5GMM (TS 24.501)</option>
+                  <option value="5GSM">5GSM (TS 24.501)</option>
+                  <option value="GTPv2-C">GTPv2-C (TS 29.274)</option>
+                  <option value="PFCP">PFCP (TS 29.244)</option>
+                </optgroup>
+                <optgroup label="IMS (VoLTE / VoNR)">
+                  <option value="SIP">SIP (RFC 3261)</option>
+                  <option value="Q.850">ITU-T Q.850 / ISUP</option>
+                  <option value="Diameter Cx/Rx/Sh">Diameter Cx / Rx / Sh</option>
+                </optgroup>
+                <optgroup label="IN / OCS / Charging">
+                  <option value="Diameter Ro/Gy">Diameter Ro / Gy</option>
+                  <option value="Ericsson AIR/UCIP/SDP">Ericsson AIR / UCIP / SDP</option>
+                  <option value="MAP/CAP">MAP / CAP / INAP</option>
+                </optgroup>
+                <optgroup label="MPBN / IP Transport">
+                  <option value="BGP">BGP-4 (RFC 4271)</option>
+                  <option value="OSPF">OSPF (RFC 2328)</option>
+                  <option value="BFD">BFD (RFC 5880)</option>
+                  <option value="ICMP">ICMP / IPSec / IKEv2</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition shrink-0 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Decode</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- MODE 2: RAW LOG / TRACE PASTE -->
+        <form id="rawLogForm" class="hidden space-y-3">
+          <div>
+            <label for="rawLogInput" class="block text-xs font-semibold text-slate-600 mb-1.5">
+              Paste multi-layer signaling snippets, SIP Reason/Warning headers, Diameter CCA/ULA traces, or router syslogs:
+            </label>
+            <textarea
+              id="rawLogInput"
+              rows="4"
+              placeholder="Paste raw trace or alarm here..."
+              class="w-full p-3.5 rounded-xl border border-slate-700 bg-slate-900 text-cyan-100 font-mono text-xs sm:text-sm placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+            ></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="text-slate-500 font-medium">Sample traces:</span>
+              <button type="button" class="sample-log-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-mono text-[11px] border border-slate-200 hover:border-indigo-200 transition cursor-pointer"
+                data-log="VoLTE Call Setup Failure: SIP/2.0 503 Service Unavailable | P-CSCF -> UE | Reason: Q.850;cause=41;text=&quot;Temporary failure&quot; | Warning: 399 ims.mnc001.mcc404.3gppnetwork.org &quot;Rx AAR Diameter 3002 Unable to deliver to PCRF&quot;">
+                VoLTE SIP 503 + Q.850 41
+              </button>
+              <button type="button" class="sample-log-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-mono text-[11px] border border-slate-200 hover:border-indigo-200 transition cursor-pointer"
+                data-log="LTE Attach Reject on S1-MME: EMM Cause #19 (ESM failure) -> Embedded PDN Connectivity Reject: ESM Cause #38 (Network failure) | S11 Create Session Response from SGW/PGW: GTPv2 Cause #73 (No resources available)">
+                LTE EMM #19 &rarr; ESM #38
+              </button>
+              <button type="button" class="sample-log-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-mono text-[11px] border border-slate-200 hover:border-indigo-200 transition cursor-pointer"
+                data-log="Prepaid Data Session Teardown: PGW Gy CCA Result-Code=4012 (DIAMETER_CREDIT_LIMIT_REACHED), FUI=TERMINATE | Upstream Ericsson AIR/SDP UCIP UpdateBalanceAndDate responseCode=124 (Below minimum balance)">
+                Diameter Ro 4012 + AIR 124
+              </button>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm flex items-center gap-2 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Correlate &amp; Decode Trace</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- QUICK-TEST CHIPS -->
+        <div class="pt-1 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">Quick test:</span>
+          <div id="quickChipsContainer" class="flex flex-wrap items-center gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAGNOSTIC RESULT SECTION ==================== -->
+    <section id="resultSection" class="hidden space-y-4">
+      <!-- Loading Skeleton -->
+      <div id="loadingSkeleton" class="hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <div class="space-y-2 w-2/3">
+            <div class="h-4 w-36 rounded-md skeleton-shimmer"></div>
+            <div class="h-7 w-3/4 rounded-lg skeleton-shimmer"></div>
+          </div>
+          <div class="h-8 w-28 rounded-xl skeleton-shimmer"></div>
+        </div>
+        <div class="h-16 w-full rounded-xl skeleton-shimmer"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="h-36 rounded-xl skeleton-shimmer"></div>
+          <div class="h-36 rounded-xl skeleton-shimmer"></div>
+        </div>
+        <div class="flex items-center gap-2.5 text-xs text-indigo-600 font-mono font-medium">
+          <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span id="loadingStatusText">Decoding against 3GPP / IETF / ITU-T standards...</span>
+        </div>
+      </div>
+
+      <!-- Offline / Fuzzy Fallback Info Banner -->
+      <div id="statusBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3 text-amber-900">
+        <svg class="w-5 h-5 shrink-0 mt-0.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="text-xs sm:text-sm space-y-1">
+          <p class="font-bold text-amber-950" id="statusBannerTitle">Status Notice</p>
+          <p class="text-amber-800" id="statusBannerMsg"></p>
+        </div>
+      </div>
+
+      <!-- Main Result Card -->
+      <div id="resultCard" class="hidden rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== WELCOME / EMPTY STATE CARDS ==================== -->
+    <section id="welcomeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-indigo-300 transition space-y-2.5">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">PACO (EPC / 5GC)</span>
+        <h3 class="text-sm font-bold text-slate-900">NAS, GTPv2-C &amp; PFCP</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Instant lookup for EMM/ESM (TS 24.301), 5GMM/5GSM (TS 24.501), GTPv2-C (TS 29.274), and CUPS PFCP causes.</p>
+      </div>
+      <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-violet-300 transition space-y-2.5">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200">IMS (VoLTE / VoNR)</span>
+        <h3 class="text-sm font-bold text-slate-900">SIP, Q.850 &amp; Diameter</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Decode SIP 4xx/5xx/6xx responses, Reason header Q.850 interworking, and Cx/Rx/Sh Diameter failures.</p>
+      </div>
+      <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-amber-300 transition space-y-2.5">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">IN / OCS / Charging</span>
+        <h3 class="text-sm font-bold text-slate-900">Ro/Gy, AIR/UCIP &amp; CAP</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Covers Diameter Credit-Control (RFC 4006), Ericsson AIR/SDP/UCIP response codes, and MAP/CAP errors.</p>
+      </div>
+      <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-emerald-300 transition space-y-2.5">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">MPBN &amp; Transport</span>
+        <h3 class="text-sm font-bold text-slate-900">BGP, OSPF, BFD &amp; IPSec</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Troubleshoot BGP Notifications, OSPF stuck states, BFD diagnostics, Path MTU (ICMP 3/4), and IKEv2.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- SHARED GLOBAL FOOTER (MOUNTED AUTOMATICALLY BY site-layout.js)            -->
+  <!-- ========================================================================= -->
+  <footer id="shared-footer" class="mt-auto bg-white border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-900">Telecom Hub</span>
+        <span class="text-slate-300">&bull;</span>
+        <span>Telecom Tools &amp; Learning Portal</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1.5">
+        <a href="index.html" class="hover:text-slate-900 font-medium transition">Home</a>
+        <a href="index.html#telecom-tools" class="hover:text-slate-900 font-medium transition">Telecom Tools</a>
+        <a href="index.html#telecom-learning" class="hover:text-slate-900 font-medium transition">Telecom Learning</a>
+        <span class="hidden sm:inline text-slate-300">|</span>
+        <span class="font-semibold text-slate-700">&copy; 2026 &middot; Designed and developed by <span class="text-red-600 font-bold">Vivek Anand</span>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: REFERENCE LIBRARY BROWSER ==================== -->
+  <div id="libraryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full max-w-5xl max-h-[88vh] rounded-2xl border border-slate-200 bg-white shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            Standards-Verified Reference Library
+            <span id="modalLibCount" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">0 codes</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Offline-ready 3GPP, IETF, ITU-T &amp; Ericsson IN reference codes</p>
+        </div>
+        <button id="btnCloseLibrary" type="button" aria-label="Close Reference Library" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 hover:text-slate-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="px-5 py-3 border-b border-slate-200 bg-white flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <input id="libSearchInput" type="text" placeholder="Filter by code, name, protocol, or spec..."
+          class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:w-80" />
+        <div id="libDomainFilters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Scrollable List -->
+      <div id="libTableBody" class="flex-1 overflow-y-auto p-4 sm:p-5 bg-slate-50/50 space-y-5">
+        <!-- Grouped by Domain -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER DRAWER: HISTORY & SAVED ==================== -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden"></div>
+  <aside id="historyDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-slate-200 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+      <h3 class="text-sm font-bold text-slate-900">History &amp; Bookmarked Codes</h3>
+      <button id="btnCloseHistory" type="button" aria-label="Close History Drawer" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 hover:text-slate-800 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-700">Bookmarked Codes</h4>
+          <button id="btnClearBookmarks" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">Clear all</button>
+        </div>
+        <div id="bookmarksList" class="space-y-2"></div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Recent Searches</h4>
+          <button id="btnClearRecent" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">Clear all</button>
+        </div>
+        <div id="recentList" class="space-y-2"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-2xl border border-slate-700">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+    <span id="toastMessage">Copied!</span>
+  </div>
+
+  <!-- Shared Navigation Bar & Footer across all webpages -->
+  <script src="site-layout.js"></script>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /**
+       * ============================================================================
+       * 1. DOMAIN CONFIGURATION & QUICK-TEST CHIPS
+       * ============================================================================
+       */
+      const DOMAINS = [
+        { id: 'All', label: 'All Domains' },
+        { id: 'PACO', label: 'PACO' },
+        { id: 'IMS', label: 'IMS' },
+        { id: 'IN/OCS', label: 'IN / OCS' },
+        { id: 'MPBN', label: 'MPBN' },
+        { id: 'CS/RAN', label: 'CS / RAN' }
+      ];
+
+      const QUICK_CHIPS = {
+        'All': ['ESM #38', 'SIP 488', 'Diameter 4012', 'GTPv2 64', 'BGP Code 4', 'Q.850 41', 'AIR 124', '5GMM #7'],
+        'PACO': ['EMM #19', 'ESM #27', 'ESM #38', '5GMM #7', '5GMM #27', 'GTPv2 64', 'GTPv2 73', 'PFCP 65'],
+        'IMS': ['SIP 403', 'SIP 480', 'SIP 488', 'SIP 503', 'Q.850 41', 'Diameter 5001', 'Diameter 5065'],
+        'IN/OCS': ['Diameter 4012', 'Diameter 5030', 'AIR 102', 'AIR 124', 'MAP 27', 'CAP 34'],
+        'MPBN': ['BGP Code 2', 'BGP Code 4', 'BGP Code 6', 'OSPF EXSTART', 'BFD Diag 1', 'ICMP 3/4', 'IKEv2 NO_PROPOSAL_CHOSEN'],
+        'CS/RAN': ['Q.850 16', 'Q.850 17', 'Q.850 21', 'Q.850 34', 'Q.850 41', 'Q.850 102']
+      };
+
+      const DOMAIN_STYLES = {
+        'PACO':   'bg-cyan-50 text-cyan-700 border-cyan-200',
+        'IMS':    'bg-violet-50 text-violet-700 border-violet-200',
+        'IN/OCS': 'bg-amber-50 text-amber-800 border-amber-200',
+        'MPBN':   'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'CS/RAN': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      const SEVERITY_STYLES = {
+        'Info':      'bg-sky-50 text-sky-700 border-sky-200',
+        'Warning':   'bg-amber-50 text-amber-800 border-amber-200',
+        'Transient': 'bg-orange-50 text-orange-700 border-orange-200',
+        'Critical':  'bg-rose-50 text-rose-700 border-rose-200',
+        'Permanent': 'bg-red-50 text-red-700 border-red-200'
+      };
+
+      /**
+       * ============================================================================
+       * 2. TIER 1: STANDARDS-VERIFIED OFFLINE REFERENCE LIBRARY
+       * ============================================================================
+       */
+      function entry(code, protocol, domain, officialName, severity, specRef, meaning, networkSide, clientSide, nodesAndInterfaces, troubleshootingSteps, wiresharkFilter, relatedCodes = [], disambiguation = [], extraAliases = []) {
+        return {
+          code, protocol, domain, officialName, severity, specRef, meaning,
+          rootCauses: { networkSide, clientSide },
+          nodesAndInterfaces, troubleshootingSteps, wiresharkFilter,
+          relatedCodes, disambiguation,
+          aliases: [code.toLowerCase(), officialName.toLowerCase(), ...extraAliases.map(a => a.toLowerCase())]
+        };
+      }
+
+      const VERIFIED_DB = [
+        // ==================== PACO: EMM (3GPP TS 24.301) ====================
+        entry('EMM #7', 'EMM (NAS-EPS)', 'PACO', 'EPS services not allowed', 'Permanent', '3GPP TS 24.301 §9.9.3.9',
+          'The UE is barred from obtaining 4G/LTE EPS packet services in this network.',
+          ['HSS lacks EPS subscription or ODB bars packet data', 'S6a ULA returned 5001 (USER_UNKNOWN) or 5004 (RAT_NOT_ALLOWED)'],
+          ['SIM is provisioned for 2G/3G only', 'UE attempting LTE attach on barred roaming PLMN'],
+          'MME → UE (S1-MME / NAS Attach Reject, TAU Reject, Service Reject)',
+          ['Check S6a ULA Experimental-Result-Code from HSS.', 'Verify E-UTRAN RAT enablement and ODB flags in HSS.', 'Verify roaming IMSI-prefix policies on MME.'],
+          'nas_eps.emm.cause == 7', ['5GMM #7', 'Diameter 5001'],
+          [{ code: '5GMM #7', protocol: '5GMM', domain: 'PACO', shortMeaning: '5GS services not allowed (5G SA)' }],
+          ['emm 7', 'emm7']),
+
+        entry('EMM #11', 'EMM (NAS-EPS)', 'PACO', 'PLMN not allowed', 'Permanent', '3GPP TS 24.301 §9.9.3.9',
+          'The UE is not permitted to operate in the requested PLMN.',
+          ['No inbound LTE roaming agreement between VPLMN and HPLMN', 'HSS returned S6a 5004 (ROAMING_NOT_ALLOWED)'],
+          ['UE camped on non-partner national/international PLMN'],
+          'MME → UE (S1-MME / NAS Attach Reject or TAU Reject)',
+          ['Inspect S6a ULA from HPLMN HSS for 5004.', 'Check Steering of Roaming (SoR) and IR.21/IR.88 tables.'],
+          'nas_eps.emm.cause == 11', ['5GMM #11', 'EMM #14'],
+          [{ code: '5GMM #11', protocol: '5GMM', domain: 'PACO', shortMeaning: 'PLMN not allowed (5G SA)' }],
+          ['emm 11', 'emm11']),
+
+        entry('EMM #14', 'EMM (NAS-EPS)', 'PACO', 'EPS services not allowed in this PLMN', 'Permanent', '3GPP TS 24.301 §9.9.3.9',
+          'EPS (LTE data) is not allowed in this PLMN, though CS (2G/3G) roaming may still be permitted.',
+          ['HSS bars LTE roaming in VPLMN while allowing 2G/3G CS roaming', 'MME PLMN-specific EPS restriction'],
+          ['Roamer UE attempting LTE attach without LTE roaming agreement'],
+          'MME → UE (S1-MME / NAS Attach Reject or TAU Reject)',
+          ['Check S6a ULA for RAT-Not-Allowed / Roaming-Not-Allowed.', 'Verify LTE roaming bilateral activation in HSS/DEA.'],
+          'nas_eps.emm.cause == 14', ['EMM #11', 'EMM #7'], [], ['emm 14', 'emm14']),
+
+        entry('EMM #15', 'EMM (NAS-EPS)', 'PACO', 'No suitable cells in tracking area', 'Warning', '3GPP TS 24.301 §9.9.3.9',
+          'UE is not allowed to camp in the current Tracking Area (TA), though other TAs in the PLMN may be allowed.',
+          ['TAC missing or barred in MME TA database', 'HSS Regional-Subscription-Zone-Code restriction'],
+          ['Public UE attempting to attach to a restricted private/campus LTE TAC'],
+          'MME → UE (S1-MME / NAS Attach Reject or TAU Reject)',
+          ['Verify TAC in S1AP InitialUEMessage is configured on MME.', 'Check HSS Regional Subscription Zone Codes.'],
+          'nas_eps.emm.cause == 15', ['EMM #11'], [], ['emm 15', 'emm15']),
+
+        entry('EMM #17', 'EMM (NAS-EPS)', 'PACO', 'Network failure', 'Critical', '3GPP TS 24.301 §9.9.3.9',
+          'An internal core network error prevented the MME from completing the EMM procedure.',
+          ['Diameter S6a timeout/failure to HSS or DRA (3002/3004)', 'MME internal database or S10/S11 communication failure'],
+          ['Rarely client-side; UE retries after T3402 if persistent'],
+          'MME → UE (S1-MME / NAS Attach Reject or TAU Reject)',
+          ['Check S6a Diameter link health and timeouts to HSS/DRA.', 'Inspect MME alarms for S10/S11 peer outages.'],
+          'nas_eps.emm.cause == 17', ['ESM #38', 'Diameter 3002'],
+          [{ code: 'Q.850 #17', protocol: 'Q.850', domain: 'CS/RAN', shortMeaning: 'User busy' }],
+          ['emm 17', 'emm17']),
+
+        entry('EMM #19', 'EMM (NAS-EPS)', 'PACO', 'ESM failure', 'Critical', '3GPP TS 24.301 §9.9.3.9',
+          'Attach failed because the piggybacked ESM (PDN Connectivity) procedure failed.',
+          ['Default APN PDN connectivity failed (e.g., ESM #27, #33, #38)', 'SGW/PGW rejected GTPv2-C Create Session Request (e.g., #73, #72)'],
+          ['Invalid default APN configured on UE/IoT device'],
+          'MME → UE (S1-MME / Attach Reject with embedded ESM Message Container)',
+          ['Expand the embedded ESM Message Container to read the true ESM cause.', 'Trace S11 (MME↔SGW) and S5/S8 (SGW↔PGW) Create Session Response.'],
+          'nas_eps.emm.cause == 19', ['ESM #27', 'ESM #38', 'GTPv2 73'],
+          [{ code: 'Q.850 #19', protocol: 'Q.850', domain: 'CS/RAN', shortMeaning: 'No answer from user' }],
+          ['emm 19', 'emm19']),
+
+        entry('EMM #22', 'EMM (NAS-EPS)', 'PACO', 'Congestion', 'Critical', '3GPP TS 24.301 §9.9.3.9',
+          'MME or core signaling plane is overloaded; often carries backoff timer T3346.',
+          ['MME CPU/signaling storm after RAN outage recovery', 'HSS/DRA Diameter overload throttling'],
+          ['Aggressive UE/IoT retry loops amplifying signaling storm'],
+          'MME → UE (S1-MME / Attach Reject, TAU Reject, Service Reject)',
+          ['Check MME CPU, S1-MME TPS, and overload control alarms.', 'Verify T3346 backoff timer value in Reject message.'],
+          'nas_eps.emm.cause == 22', ['ESM #26'], [], ['emm 22', 'emm22']),
+
+        // ==================== PACO: ESM (3GPP TS 24.301) ====================
+        entry('ESM #26', 'ESM (NAS-EPS)', 'PACO', 'Insufficient resources', 'Critical', '3GPP TS 24.301 §9.9.4.4',
+          'Network lacks resources (IP pool, bearers, license, or UPF capacity) to establish the PDN connection.',
+          ['PGW IPv4/IPv6 pool exhaustion for the APN', 'GTPv2-C #73 (No resources available) from SGW/PGW'],
+          ['UE exceeding max simultaneous PDN connections allowed'],
+          'MME → UE (NAS PDN Connectivity Reject)',
+          ['Check PGW IP pool utilization and CGNAT port exhaustion.', 'Check S11/S5 Create Session Response for GTPv2 #73.'],
+          'nas_eps.esm.cause == 26', ['GTPv2 73', '5GSM #26'],
+          [{ code: '5GSM #26', protocol: '5GSM', domain: 'PACO', shortMeaning: 'Insufficient resources (5G SA)' }],
+          ['esm 26', 'esm26']),
+
+        entry('ESM #27', 'ESM (NAS-EPS)', 'PACO', 'Missing or unknown APN', 'Warning', '3GPP TS 24.301 §9.9.4.4',
+          'The requested Access Point Name (APN) is not recognized by MME, DNS, HSS, or PGW.',
+          ['DNS failed to resolve APN FQDN (NXDOMAIN)', 'APN not provisioned in HSS profile (and wildcard `*` disallowed)'],
+          ['Typo or wrong APN configured on handset/IoT modem'],
+          'MME → UE (NAS PDN Connectivity Reject)',
+          ['Verify requested APN string in PDN Connectivity Request.', 'Check HSS APN-Configuration-Profile and MME DNS NAPTR/A lookup.'],
+          'nas_eps.esm.cause == 27', ['EMM #19', '5GSM #27'],
+          [
+            { code: '5GMM #27', protocol: '5GMM', domain: 'PACO', shortMeaning: 'N1 mode not allowed' },
+            { code: '5GSM #27', protocol: '5GSM', domain: 'PACO', shortMeaning: 'Missing or unknown DNN' },
+            { code: 'MAP 27', protocol: 'MAP', domain: 'IN/OCS', shortMeaning: 'Absent Subscriber' }
+          ],
+          ['esm 27', 'esm27', '27']),
+
+        entry('ESM #29', 'ESM (NAS-EPS)', 'PACO', 'User authentication failed', 'Warning', '3GPP TS 24.301 §9.9.4.4',
+          'External AAA (RADIUS/Diameter SGi) authentication failed for the requested APN.',
+          ['RADIUS/AAA server returned Access-Reject or shared secret mismatch', 'Mapped from GTPv2-C #87 (User authentication failed)'],
+          ['Incorrect PAP/CHAP username or password in UE APN profile'],
+          'PGW → SGW → MME → UE (NAS PDN Connectivity Reject)',
+          ['Check PGW RADIUS/AAA logs for Access-Reject reason.', 'Verify PAP/CHAP credentials in UE Protocol Configuration Options (PCO).'],
+          'nas_eps.esm.cause == 29', ['GTPv2 72'], [], ['esm 29', 'esm29']),
+
+        entry('ESM #32', 'ESM (NAS-EPS)', 'PACO', 'Service option not supported', 'Warning', '3GPP TS 24.301 §9.9.4.4',
+          'The requested service option (e.g., PDN type, APN, or QoS) is not supported by the PLMN.',
+          ['PGW/MME does not support requested PDN type or Emergency/IMS APN on this node'],
+          ['UE requesting unsupported feature or non-standard PDN type'],
+          'MME → UE (NAS PDN Connectivity Reject)',
+          ['Inspect PDN Type and APN in PDN Connectivity Request.', 'Verify MME/PGW feature support for the requested service.'],
+          'nas_eps.esm.cause == 32', ['ESM #33'], [], ['esm 32', 'esm32']),
+
+        entry('ESM #33', 'ESM (NAS-EPS)', 'PACO', 'Requested service option not subscribed', 'Warning', '3GPP TS 24.301 §9.9.4.4',
+          'Subscriber does not have a subscription for the requested APN or service.',
+          ['IMS or enterprise APN missing from HSS subscriber profile', 'VPLMN-Dynamic-Address-Allowed not set for local breakout roamer'],
+          ['Non-VoLTE SIM attempting to attach to `ims` APN'],
+          'MME → UE (NAS PDN Connectivity Reject)',
+          ['Compare requested APN against HSS S6a ULA subscribed APNs.', 'Verify VoLTE/IMS provisioning if APN is `ims`.'],
+          'nas_eps.esm.cause == 33', ['ESM #27', 'EMM #19'], [], ['esm 33', 'esm33']),
+
+        entry('ESM #38', 'ESM (NAS-EPS)', 'PACO', 'Network failure', 'Critical', '3GPP TS 24.301 §9.9.4.4',
+          'General core network failure during PDN session setup or modification.',
+          ['S11/S5 GTPv2-C Create Session Request timeout or GTPv2 #72/#73', 'PGW Gx (PCRF) or Gy (OCS) Diameter failure with fail-close policy'],
+          ['Rarely client-side; UE retries on next attach/service request'],
+          'MME → UE (NAS PDN Connectivity Reject / Deactivate Bearer)',
+          ['Trace S11 and S5/S8 GTPv2-C for timeouts or non-16 causes.', 'Check PGW Gx/Gy Diameter links and PFCP/Sx health in CUPS.'],
+          'nas_eps.esm.cause == 38', ['EMM #19', 'GTPv2 72', '5GSM #38'],
+          [
+            { code: '5GSM #38', protocol: '5GSM', domain: 'PACO', shortMeaning: 'Network failure (5G SA)' },
+            { code: 'Q.850 #38', protocol: 'Q.850', domain: 'CS/RAN', shortMeaning: 'Network out of order' }
+          ],
+          ['esm 38', 'esm38', '38']),
+
+        entry('ESM #50', 'ESM (NAS-EPS)', 'PACO', 'PDN type IPv4 only allowed', 'Info', '3GPP TS 24.301 §9.9.4.4',
+          'UE requested IPv4v6 dual-stack, but network/subscription only allows IPv4.',
+          ['HSS or PGW APN configured for IPv4-only (normal in IPv4-only networks)'],
+          ['Dual-stack UE requested IPv4v6'],
+          'MME → UE (Activate Default EPS Bearer Context Request — Informational)',
+          ['No fault if IPv4-only is intended.', 'If IPv6 is expected, check HSS PDN-Type AVP and PGW IPv6 pool.'],
+          'nas_eps.esm.cause == 50', ['ESM #51'], [], ['esm 50', 'esm50']),
+
+        entry('ESM #51', 'ESM (NAS-EPS)', 'PACO', 'PDN type IPv6 only allowed', 'Info', '3GPP TS 24.301 §9.9.4.4',
+          'UE requested IPv4v6 dual-stack, but network/subscription only allows IPv6.',
+          ['HSS or PGW APN configured for IPv6-only (common for IMS APN)'],
+          ['Dual-stack UE requested IPv4v6 on IPv6-only APN'],
+          'MME → UE (Activate Default EPS Bearer Context Request — Informational)',
+          ['Normal for IPv6-only IMS/data APNs; ensure CLAT/NAT64 is active if IPv4 apps need access.'],
+          'nas_eps.esm.cause == 51', ['ESM #50'], [], ['esm 51', 'esm51']),
+
+        // ==================== PACO: 5GMM / 5GSM (3GPP TS 24.501) ====================
+        entry('5GMM #3', '5GMM (NAS-5GS)', 'PACO', 'Illegal UE', 'Permanent', '3GPP TS 24.501 §9.11.3.2',
+          '5G Core (AMF/AUSF/UDM) rejected the UE as illegal/unauthenticated.',
+          ['SUPI/IMSI unknown in UDM (404 USER_UNKNOWN)', 'EIR check returned PEI/IMEI blacklisted'],
+          ['Unprovisioned/deactivated SIM or stolen/blacklisted handset'],
+          'AMF → UE (N1 / 5G Registration Reject)',
+          ['Check Nausf_UEAuthentication and Nudm_UECM HTTP/2 responses.', 'Check N5g-eir PEI blacklist status.'],
+          'nas-5gs.mm.5gmm_cause == 3', ['5GMM #7', 'EMM #7'], [], ['5gmm 3', '5gmm3']),
+
+        entry('5GMM #7', '5GMM (NAS-5GS)', 'PACO', '5GS services not allowed', 'Permanent', '3GPP TS 24.501 §9.11.3.2',
+          'UE is not allowed to obtain 5G Standalone (5GS) services in this network.',
+          ['UDM subscriber profile lacks 5GS subscription or NR RAT is barred'],
+          ['4G-only SIM attempting 5G SA registration'],
+          'AMF → UE (N1 / 5G Registration Reject)',
+          ['Verify 5GS subscription and RAT restrictions in UDM.', 'Check Nudm_SDM_Get response on AMF.'],
+          'nas-5gs.mm.5gmm_cause == 7', ['5GMM #27', 'EMM #7'],
+          [{ code: 'EMM #7', protocol: 'EMM', domain: 'PACO', shortMeaning: 'EPS services not allowed (4G LTE)' }],
+          ['5gmm 7', '5gmm7']),
+
+        entry('5GMM #11', '5GMM (NAS-5GS)', 'PACO', 'PLMN not allowed', 'Permanent', '3GPP TS 24.501 §9.11.3.2',
+          'AMF rejects UE because it is not permitted to access 5GS in this PLMN.',
+          ['No 5G SA roaming agreement; UDM/SEPP returned ROAMING_NOT_ALLOWED'],
+          ['UE attempting 5G SA registration on non-partner PLMN'],
+          'AMF → UE (N1 / 5G Registration Reject)',
+          ['Check Nudm_UECM_Registration HTTP/2 403 error from UDM/SEPP.', 'Verify 5G SA roaming agreements.'],
+          'nas-5gs.mm.5gmm_cause == 11', ['EMM #11'], [], ['5gmm 11', '5gmm11']),
+
+        entry('5GMM #27', '5GMM (NAS-5GS)', 'PACO', 'N1 mode not allowed', 'Permanent', '3GPP TS 24.501 §9.11.3.2',
+          'UE is not allowed to use 5G Standalone (N1 NAS mode) in this PLMN and must fall back to 4G.',
+          ['Subscriber provisioned for 4G/5G NSA only', 'UDM Access & Mobility data restricts N1 mode'],
+          ['5G SA capable handset on a non-SA provisioned SIM'],
+          'AMF → UE (N1 / 5G Registration Reject or Deregistration Request)',
+          ['Check UDM subscriber profile for 5G SA / N1 enablement.', 'Confirm UE gracefully falls back to E-UTRA (4G LTE).'],
+          'nas-5gs.mm.5gmm_cause == 27', ['5GMM #7', '5GSM #27'],
+          [
+            { code: 'ESM #27', protocol: 'ESM', domain: 'PACO', shortMeaning: 'Missing or unknown APN (4G)' },
+            { code: '5GSM #27', protocol: '5GSM', domain: 'PACO', shortMeaning: 'Missing or unknown DNN (5G)' }
+          ],
+          ['5gmm 27', '5gmm27']),
+
+        entry('5GMM #72', '5GMM (NAS-5GS)', 'PACO', 'Non-3GPP access to 5GCN not allowed', 'Permanent', '3GPP TS 24.501 §9.11.3.2',
+          'Subscriber is not authorized to connect to 5G Core via Non-3GPP access (e.g., untrusted Wi-Fi / N3IWF).',
+          ['UDM subscription does not allow Non-3GPP access type'],
+          ['UE attempting Wi-Fi Calling / N3IWF registration without subscription'],
+          'AMF → N3IWF → UE (N1 / 5G Registration Reject)',
+          ['Verify Non-3GPP access authorization in UDM subscriber profile.', 'Check N3IWF-to-AMF N2 signaling.'],
+          'nas-5gs.mm.5gmm_cause == 72', ['5GMM #7'], [], ['5gmm 72', '5gmm72']),
+
+        entry('5GSM #26', '5GSM (NAS-5GS)', 'PACO', 'Insufficient resources', 'Critical', '3GPP TS 24.501 §9.11.4.2',
+          'SMF/UPF lacks resources (IP pool, N4/PFCP sessions, or slice capacity) for the PDU Session.',
+          ['SMF IP pool exhaustion or UPF PFCP #73 (No resources available)', 'Slice (S-NSSAI) session quota reached'],
+          ['UE exceeding max PDU sessions'],
+          'SMF → AMF → UE (N11 / N1 PDU Session Establishment Reject)',
+          ['Check SMF IP pools and N4 PFCP Session Establishment Response from UPF.', 'Check S-NSSAI capacity limits.'],
+          'nas-5gs.sm.5gsm_cause == 26', ['PFCP 73', 'ESM #26'], [], ['5gsm 26', '5gsm26']),
+
+        entry('5GSM #27', '5GSM (NAS-5GS)', 'PACO', 'Missing or unknown DNN', 'Warning', '3GPP TS 24.501 §9.11.4.2',
+          'The requested Data Network Name (DNN — 5G equivalent of APN) is unknown or unsubscribed.',
+          ['DNN not configured on SMF/NRF or missing in UDM Session Management Subscription Data'],
+          ['Misconfigured DNN/APN on 5G UE'],
+          'SMF → AMF → UE (N1 PDU Session Establishment Reject)',
+          ['Verify requested DNN in PDU Session Establishment Request.', 'Check UDM SM subscription data and NRF SMF discovery for the DNN/S-NSSAI.'],
+          'nas-5gs.sm.5gsm_cause == 27', ['ESM #27', '5GMM #27'],
+          [{ code: 'ESM #27', protocol: 'ESM', domain: 'PACO', shortMeaning: 'Missing or unknown APN (4G)' }],
+          ['5gsm 27', '5gsm27']),
+
+        entry('5GSM #38', '5GSM (NAS-5GS)', 'PACO', 'Network failure', 'Critical', '3GPP TS 24.501 §9.11.4.2',
+          'Core network failure during 5G PDU Session establishment or modification.',
+          ['N4 PFCP timeout/failure between SMF and UPF', 'N7 (PCF) or N40 (CHF) HTTP/2 SBI failure'],
+          ['Rarely client-side'],
+          'SMF → AMF → UE (N1 PDU Session Establishment Reject)',
+          ['Check SMF N4 (PFCP) association to UPF.', 'Inspect N7 (PCF) and N40 (CHF) HTTP/2 response codes on SMF.'],
+          'nas-5gs.sm.5gsm_cause == 38', ['PFCP 65', 'ESM #38'],
+          [{ code: 'ESM #38', protocol: 'ESM', domain: 'PACO', shortMeaning: 'Network failure (4G LTE)' }],
+          ['5gsm 38', '5gsm38']),
+
+        // ==================== PACO: GTPv2-C & PFCP ====================
+        entry('GTPv2 64', 'GTPv2-C', 'PACO', 'Context Not Found', 'Warning', '3GPP TS 29.274 §8.4',
+          'Receiving GTPv2-C node (SGW/PGW/MME) cannot find the session context for the given TEID.',
+          ['Peer node restarted (Restart Counter incremented)', 'Session already torn down locally (idle timeout / PCRF/OCS release)'],
+          ['Stale TEID during inter-MME/SGW handover'],
+          'SGW / PGW / MME (S11 / S5 / S8 / S10)',
+          ['Check GTPv2-C Echo Recovery IE for peer restarts.', 'Correlate TEID with earlier Delete Session or Release Access Bearers.'],
+          'gtpv2.cause == 64', ['PFCP 65'],
+          [{ code: 'PFCP 64', protocol: 'PFCP', domain: 'PACO', shortMeaning: 'Request rejected (reason not specified)' }],
+          ['gtp 64', 'gtpv2 #64', '64']),
+
+        entry('GTPv2 72', 'GTPv2-C', 'PACO', 'System failure', 'Critical', '3GPP TS 29.274 §8.4',
+          'Internal or downstream system error prevented the GTPv2-C node from fulfilling the request.',
+          ['PGW Diameter Gx (PCRF) or Gy (OCS) failure/timeout', 'CUPS PFCP/Sx failure between CP and UP'],
+          ['None (purely core network fault)'],
+          'PGW / SGW → MME (S5/S8 / S11 Create/Modify Session Response)',
+          ['Check PGW/SGW error logs at exact timestamp.', 'Verify Gx/Gy Diameter peers and PFCP/Sx associations.'],
+          'gtpv2.cause == 72', ['ESM #38', 'PFCP 64'], [], ['gtp 72', 'gtpv2 #72']),
+
+        entry('GTPv2 73', 'GTPv2-C', 'PACO', 'No resources available', 'Critical', '3GPP TS 29.274 §8.4',
+          'SGW/PGW lacks IP pool addresses, TEIDs, license capacity, or UPF resources.',
+          ['UE IPv4/IPv6 pool exhaustion on PGW', 'Session license or CGNAT port limit reached'],
+          ['None'],
+          'PGW / SGW → MME (S5/S8 / S11 Create Session Response)',
+          ['Check PGW IP pool utilization immediately.', 'Verify active sessions vs. license cap and UPF health.'],
+          'gtpv2.cause == 73', ['ESM #26', 'PFCP 73'],
+          [{ code: 'PFCP 73', protocol: 'PFCP', domain: 'PACO', shortMeaning: 'No resources available (UPF/PGW-U)' }],
+          ['gtp 73', 'gtpv2 #73']),
+
+        entry('GTPv2 94', 'GTPv2-C', 'PACO', 'Request rejected (reason not specified)', 'Warning', '3GPP TS 29.274 §8.4',
+          'Generic rejection by PGW/SGW without a more specific GTPv2 cause.',
+          ['PGW policy/ACL or PCRF Gx rulebase rejected session', 'Vendor-specific internal validation failure'],
+          ['Invalid PCO or unsupported bearer QoS'],
+          'PGW / SGW → Peer (S5/S8 / S11)',
+          ['Inspect PGW/SGW debug logs for the specific internal rejection reason.', 'Check Gx CCA-I from PCRF.'],
+          'gtpv2.cause == 94', ['GTPv2 72'], [], ['gtp 94', 'gtpv2 #94']),
+
+        entry('GTPv2 100', 'GTPv2-C', 'PACO', 'Remote peer not responding', 'Critical', '3GPP TS 29.274 §8.4',
+          'An intermediate node (e.g., SGW) did not receive a response from the next-hop peer (e.g., PGW).',
+          ['S5/S8 IP transport outage or firewall blocking UDP 2123', 'Target PGW overloaded or down'],
+          ['None'],
+          'SGW → MME (S11 Create/Modify Session Response)',
+          ['Check S5/S8 GTPv2-C Echo path between SGW and PGW.', 'Verify MPBN routing and firewall rules for UDP port 2123.'],
+          'gtpv2.cause == 100', ['ESM #38', 'BGP Code 4'], [], ['gtp 100', 'gtpv2 #100']),
+
+        entry('PFCP 64', 'PFCP', 'PACO', 'Request rejected (reason not specified)', 'Warning', '3GPP TS 29.244 §8.2.1',
+          'UPF / PGW-U / SGW-U rejected the PFCP request from SMF / CP without a specific cause.',
+          ['Invalid PDR/FAR/QER/URR rule combination sent by SMF/CP', 'UPF internal policy or feature mismatch'],
+          ['None'],
+          'UPF / PGW-U → SMF / PGW-C (N4 / Sx UDP 8805)',
+          ['Check Offending IE in PFCP Response.', 'Inspect UPF logs for PDR/FAR rule validation errors.'],
+          'pfcp.cause == 64', ['GTPv2 72'],
+          [{ code: 'GTPv2 64', protocol: 'GTPv2-C', domain: 'PACO', shortMeaning: 'Context Not Found' }],
+          ['pfcp #64']),
+
+        entry('PFCP 65', 'PFCP', 'PACO', 'Session context not found', 'Warning', '3GPP TS 29.244 §8.2.1',
+          'UPF / PGW-U cannot find the PFCP session identified by the SEID.',
+          ['UPF restarted and lost volatile session state', 'Race condition: session already deleted on UPF'],
+          ['None'],
+          'UPF / PGW-U → SMF / PGW-C (N4 / Sx Modification/Deletion Response)',
+          ['Check PFCP Heartbeat Recovery Time Stamp for UPF reboot.', 'Verify SMF cleanup of stale SEIDs.'],
+          'pfcp.cause == 65', ['GTPv2 64', '5GSM #38'], [], ['pfcp #65']),
+
+        entry('PFCP 73', 'PFCP', 'PACO', 'No resources available', 'Critical', '3GPP TS 29.244 §8.2.1',
+          'UPF / PGW-U has exhausted memory, TEIDs, NAT ports, or session table capacity.',
+          ['UPF session/rule table full or CGNAT port exhaustion', 'UPF CPU/memory overload'],
+          ['None'],
+          'UPF / PGW-U → SMF / PGW-C (N4 / Sx Session Establishment Response)',
+          ['Check UPF session utilization, NAT pools, and memory alarms.', 'Verify SMF UPF selection load balancing.'],
+          'pfcp.cause == 73', ['GTPv2 73', '5GSM #26'], [], ['pfcp #73']),
+
+        // ==================== IMS: SIP (RFC 3261 / TS 24.229) ====================
+        entry('SIP 403', 'SIP', 'IMS', 'Forbidden', 'Permanent', 'RFC 3261 §21.4.4 / 3GPP TS 24.229',
+          'IMS server understood the SIP request but refuses to authorize it.',
+          ['HSS Cx returned 5001 (USER_UNKNOWN)', 'Call barring (ODB) or VoLTE roaming policy rejection'],
+          ['Invalid AKA auth response or spoofed From/P-Asserted-Identity'],
+          'P-CSCF / I-CSCF / S-CSCF / TAS → UE (Gm / Mw / ISC)',
+          ['Read SIP Warning (399) and Reason headers in the 403.', 'Check Diameter Cx UAA/MAA/SAA between CSCF and HSS.'],
+          'sip.Status-Code == 403', ['Diameter 5001', 'Q.850 21'],
+          [{ code: 'HTTP 403', protocol: '5GC SBI', domain: 'PACO', shortMeaning: 'Forbidden (NF authorization error)' }],
+          ['403', '403 forbidden']),
+
+        entry('SIP 404', 'SIP', 'IMS', 'Not Found', 'Warning', 'RFC 3261 §21.4.5',
+          'The called URI / user does not exist in the IMS domain or ENUM/BGCF routing.',
+          ['ENUM/DNS lookup failed for called MSISDN', 'HSS Cx LIA returned USER_UNKNOWN (5001) and no breakout route exists'],
+          ['User dialed an unassigned or malformed phone number'],
+          'I-CSCF / S-CSCF / TAS → Originating side',
+          ['Check ENUM/DNS query for the B-number.', 'Verify HSS Cx LIR/LIA and BGCF breakout routing tables.'],
+          'sip.Status-Code == 404', ['Q.850 1', 'Diameter 5001'], [], ['404', '404 not found']),
+
+        entry('SIP 408', 'SIP', 'IMS', 'Request Timeout', 'Transient', 'RFC 3261 §21.4.8',
+          'No final response was received within SIP Timer B (32s) or Timer F.',
+          ['Downstream SIP peer (UE, TAS, IBCF) unreachable or packet loss', 'Paging failure / UE lost RF coverage during VoLTE call setup'],
+          ['UE dropped out of coverage or IPSec SA silently died'],
+          'P-CSCF / S-CSCF / IBCF → Originator',
+          ['Check where SIP INVITE retransmissions stop in the ladder diagram.', 'Verify LTE/5G paging success and IPSec SA health on P-CSCF.'],
+          'sip.Status-Code == 408', ['Q.850 102', 'SIP 504'], [], ['408', '408 request timeout']),
+
+        entry('SIP 480', 'SIP', 'IMS', 'Temporarily Unavailable', 'Transient', 'RFC 3261 §21.4.18',
+          'Called party is currently unreachable, unregistered in IMS, or did not answer.',
+          ['Terminating UE not registered in IMS and CSFB/voicemail not triggered', 'Interworked from Q.850 #18, #19, or #20'],
+          ['Called phone is powered off, out of coverage, or did not answer'],
+          'S-CSCF / TAS / MGCF → Originating CSCF/UE',
+          ['Inspect SIP Reason header (Q.850) to distinguish absent vs. no-answer.', 'Check terminating registration on S-CSCF/HSS.'],
+          'sip.Status-Code == 480', ['Q.850 18', 'Q.850 20'], [], ['480', '480 temporarily unavailable']),
+
+        entry('SIP 486', 'SIP', 'IMS', 'Busy Here', 'Info', 'RFC 3261 §21.4.24',
+          'Called party is busy on another call or explicitly declined the call.',
+          ['Normal call state; interworked from Q.850 #17 (User busy)'],
+          ['Called user on active call (no Call Waiting) or pressed Decline'],
+          'Terminating UE / TAS / MGCF → Originator',
+          ['Normal behavior; verify Call Forwarding on Busy (CFB) if voicemail was expected.'],
+          'sip.Status-Code == 486', ['Q.850 17', 'SIP 603'], [], ['486', '486 busy here']),
+
+        entry('SIP 487', 'SIP', 'IMS', 'Request Terminated', 'Info', 'RFC 3261 §21.4.25',
+          'The pending SIP INVITE was terminated by a CANCEL from the caller.',
+          ['Normal call flow when caller hangs up before answer', 'If unexpectedly fast, check PDD (Post-Dial Delay)'],
+          ['Calling party abandoned the call before answer'],
+          'Terminating side / CSCF → Originating side',
+          ['Normal if preceded by SIP CANCEL from A-party.', 'If high abandon rate, investigate slow call setup / PDD.'],
+          'sip.Status-Code == 487', ['Q.850 16'], [], ['487', '487 request terminated']),
+
+        entry('SIP 488', 'SIP', 'IMS', 'Not Acceptable Here', 'Warning', 'RFC 3261 §21.4.26',
+          'SDP media parameters (codec, bandwidth, QoS preconditions, or IP family) are not acceptable.',
+          ['Codec mismatch (e.g., EVS/AMR-WB vs G.711) without IBCF/TrGW transcoding', 'QoS Precondition (RFC 3312) or QCI-1 bearer setup failure'],
+          ['UE rejected incompatible SDP offer'],
+          'Terminating UE / IBCF / MGCF / P-CSCF → Originator',
+          ['Compare SDP offer (m=audio, rtpmap, fmtp) with 488 Warning header.', 'Verify Rx AAR/AAA (P-CSCF↔PCRF) and TrGW transcoding pool.'],
+          'sip.Status-Code == 488', ['Q.850 47', 'Q.850 63'], [], ['488', '488 not acceptable here']),
+
+        entry('SIP 500', 'SIP', 'IMS', 'Server Internal Error', 'Critical', 'RFC 3261 §21.5.1',
+          'IMS node encountered an unexpected internal error or CSeq out-of-order condition.',
+          ['CSCF/TAS software exception or database failure', 'Out-of-order CSeq / race condition in re-INVITE/UPDATE'],
+          ['UE sent duplicate/out-of-order CSeq'],
+          'P-CSCF / S-CSCF / TAS / IBCF → Peer',
+          ['Check SIP Warning header and CSeq sequence numbers.', 'Inspect IMS node internal error logs for the Call-ID.'],
+          'sip.Status-Code == 500', ['SIP 503'], [], ['500', '500 server internal error']),
+
+        entry('SIP 503', 'SIP', 'IMS', 'Service Unavailable', 'Critical', 'RFC 3261 §21.5.4',
+          'IMS node is temporarily unable to process the request due to overload, Rx failure, or trunk congestion.',
+          ['QCI-1 dedicated bearer setup failure or Rx Diameter timeout at P-CSCF', 'Mapped from Q.850 #34 (No circuit) or #41 (Temporary failure)'],
+          ['None (network/interconnect fault)'],
+          'P-CSCF / S-CSCF / IBCF / MGCF → Peer',
+          ['Read SIP Reason (Q.850) and Warning headers to pinpoint failing node.', 'Check P-CSCF↔PCRF Rx link and IBCF/MGCF trunk utilization.'],
+          'sip.Status-Code == 503', ['Q.850 41', 'Q.850 34', 'Diameter 3002'], [], ['503', '503 service unavailable']),
+
+        entry('SIP 504', 'SIP', 'IMS', 'Server Time-out', 'Critical', 'RFC 3261 §21.5.5',
+          'IMS server did not receive a timely response from an external server (HSS, PCRF, ENUM, or interconnect) it queried.',
+          ['Diameter Cx/Rx/Sh timeout or ENUM/DNS timeout', 'Interconnect SBC/carrier unresponsive'],
+          ['None'],
+          'I-CSCF / S-CSCF / P-CSCF / IBCF → Peer',
+          ['Check Diameter peer health (Cx/Rx/Sh) on the node generating 504.', 'Verify ENUM/DNS latency and interconnect SIP OPTIONS pings.'],
+          'sip.Status-Code == 504', ['SIP 408', 'Diameter 3002'], [], ['504', '504 server time-out']),
+
+        entry('SIP 603', 'SIP', 'IMS', 'Decline', 'Info', 'RFC 3261 §21.6.2',
+          'Called party explicitly declined the call, or anti-fraud/DND policy globally rejected it.',
+          ['Carrier spam/robocall analytics or STIR/SHAKEN rejection', 'Mapped from Q.850 #21 (Call rejected)'],
+          ['Called user pressed Decline/Reject or enabled Do Not Disturb'],
+          'Terminating UE / TAS / SBC → Originator',
+          ['Check Reason header and whether rejection came from UE or terminating carrier SBC.'],
+          'sip.Status-Code == 603', ['Q.850 21', 'SIP 486'], [], ['603', '603 decline']),
+
+        // ==================== CS/RAN & IMS: ITU-T Q.850 ====================
+        entry('Q.850 16', 'Q.850 / ISUP', 'CS/RAN', 'Normal call clearing', 'Info', 'ITU-T Q.850 §2.2.5',
+          'Call cleared normally because either the calling or called party hung up.',
+          ['Normal termination; if immediate after answer, check one-way audio'],
+          ['User ended the call'],
+          'MSC / MGCF / SBC (ISUP REL / SIP Reason header)',
+          ['Verify call duration and which side sent REL/BYE first.'],
+          'q931.cause_value == 16 || isup.cause_indicator == 16', ['SIP 487'], [], ['q.850 #16', 'q850 16', 'isup 16']),
+
+        entry('Q.850 17', 'Q.850 / ISUP', 'CS/RAN', 'User busy', 'Info', 'ITU-T Q.850 §2.2.5',
+          'Called party is busy on another call and cannot accept a new one.',
+          ['Normal user condition; maps to SIP 486'],
+          ['Called user busy or rejected call'],
+          'Terminating MSC / TAS → Originator (ISUP REL)',
+          ['Normal; verify CFB (Call Forwarding Busy) if voicemail is expected.'],
+          'q931.cause_value == 17 || isup.cause_indicator == 17', ['SIP 486'],
+          [{ code: 'EMM #17', protocol: 'EMM', domain: 'PACO', shortMeaning: 'Network failure (4G LTE)' }],
+          ['q.850 #17', 'q850 17', 'isup 17']),
+
+        entry('Q.850 18', 'Q.850 / ISUP', 'CS/RAN', 'No user responding', 'Warning', 'ITU-T Q.850 §2.2.5',
+          'Called party did not respond to call setup/paging within timer expiry.',
+          ['RAN paging failure or lost RF coverage', 'Maps to SIP 480'],
+          ['Phone out of coverage or battery died without detach'],
+          'Terminating MSC / VLR → Originator',
+          ['Check RAN paging success rate and VLR/HLR location accuracy.'],
+          'q931.cause_value == 18 || isup.cause_indicator == 18', ['SIP 480'], [], ['q.850 #18', 'q850 18', 'isup 18']),
+
+        entry('Q.850 21', 'Q.850 / ISUP', 'CS/RAN', 'Call rejected', 'Warning', 'ITU-T Q.850 §2.2.5',
+          'Equipment sending this cause refuses to accept the call due to policy, barring, or CLI screening.',
+          ['CLI (A-number) screening/fraud filter or interconnect ACL rejection', 'Maps to SIP 403 or 603'],
+          ['User DND / blocklist'],
+          'MSC / SBC / Terminating Carrier → Originator',
+          ['Check ISUP Location indicator (User vs Network).', 'Verify A-number CLI format and interconnect trunk ACLs.'],
+          'q931.cause_value == 21 || isup.cause_indicator == 21', ['SIP 403', 'SIP 603'], [], ['q.850 #21', 'q850 21', 'isup 21']),
+
+        entry('Q.850 31', 'Q.850 / ISUP', 'CS/RAN', 'Normal, unspecified', 'Info', 'ITU-T Q.850 §2.2.5',
+          'Normal class release event when no other specific normal cause applies.',
+          ['Generic release from VoIP/SBC interworking or mid-call handover cleanup'],
+          ['Normal termination'],
+          'MSC / MGCF / SBC (ISUP REL)',
+          ['Correlate with SIP response or RAN release cause if unexpected drops occur.'],
+          'q931.cause_value == 31 || isup.cause_indicator == 31', ['Q.850 16'], [], ['q.850 #31', 'q850 31']),
+
+        entry('Q.850 34', 'Q.850 / ISUP', 'CS/RAN', 'No circuit/channel available', 'Critical', 'ITU-T Q.850 §2.2.5',
+          'No trunk circuit, SIP channel, or radio channel is available to complete the call.',
+          ['Interconnect trunk group at 100% capacity', 'RAN TCH/RAB radio congestion or MGW DSP exhaustion'],
+          ['None'],
+          'MSC / MGW / SBC → Originator (maps to SIP 503)',
+          ['Check trunk group utilization and overflow routing.', 'Check MGW media resources and RAN cell congestion.'],
+          'q931.cause_value == 34 || isup.cause_indicator == 34', ['SIP 503', 'Q.850 41'], [], ['q.850 #34', 'q850 34', 'isup 34']),
+
+        entry('Q.850 38', 'Q.850 / ISUP', 'CS/RAN', 'Network out of order', 'Critical', 'ITU-T Q.850 §2.2.5',
+          'Network is not functioning properly and the outage is expected to last a relatively long period.',
+          ['Downstream switch/trunk group down or SIGTRAN/ISUP linkset unavailable'],
+          ['None'],
+          'Transit Switch / MSC / SBC → Originator',
+          ['Check SIGTRAN/M3UA linksets, SIP trunk OPTIONS status, and carrier outage notices.'],
+          'q931.cause_value == 38 || isup.cause_indicator == 38', ['Q.850 41', 'SIP 503'],
+          [{ code: 'ESM #38', protocol: 'ESM', domain: 'PACO', shortMeaning: 'Network failure (4G LTE)' }],
+          ['q.850 #38', 'q850 38', 'isup 38']),
+
+        entry('Q.850 41', 'Q.850 / ISUP', 'CS/RAN', 'Temporary failure', 'Critical', 'ITU-T Q.850 §2.2.5',
+          'Transient network failure occurred; user may immediately retry.',
+          ['SIGTRAN/SIP glitch, H.248 MGW hiccup, or failed SRVCC/CSFB handover', 'Frequently carried inside SIP 503 Reason header'],
+          ['Radio link drop during setup'],
+          'MSC / MGCF / SBC (ISUP REL / SIP 503 Reason)',
+          ['Correlate with SIGTRAN, H.248, and SIP trunk alarms.', 'Check if isolated to one MGW, RNC/eNodeB, or destination prefix.'],
+          'q931.cause_value == 41 || isup.cause_indicator == 41', ['SIP 503', 'Q.850 34'], [], ['q.850 #41', 'q850 41', 'isup 41']),
+
+        entry('Q.850 47', 'Q.850 / ISUP', 'CS/RAN', 'Resource unavailable, unspecified', 'Critical', 'ITU-T Q.850 §2.2.5',
+          'Network resource unavailable (codec transcoder, DSP, or bearer) and no more specific cause applies.',
+          ['MGW/TrGW transcoding pool exhausted', 'Dedicated bearer (QCI-1) allocation failed'],
+          ['None'],
+          'MGW / MGCF / MSC / SBC',
+          ['Check MGW/TrGW DSP/transcoder utilization.', 'Verify codec negotiation (AMR-WB/EVS/G.711) on interconnect.'],
+          'q931.cause_value == 47 || isup.cause_indicator == 47', ['SIP 488', 'Q.850 34'], [], ['q.850 #47', 'q850 47']),
+
+        entry('Q.850 63', 'Q.850 / ISUP', 'CS/RAN', 'Service or option not available, unspecified', 'Warning', 'ITU-T Q.850 §2.2.5',
+          'Requested bearer capability, codec, or supplementary service is not available.',
+          ['Codec/media capability mismatch or unsupported supplementary service on interconnect'],
+          ['UE requested unsupported bearer service'],
+          'MSC / MGCF / SBC',
+          ['Compare ISUP TMR/USI or SIP SDP capabilities across the interconnect.'],
+          'q931.cause_value == 63 || isup.cause_indicator == 63', ['SIP 488'], [], ['q.850 #63', 'q850 63']),
+
+        entry('Q.850 102', 'Q.850 / ISUP', 'CS/RAN', 'Recovery on timer expiry', 'Critical', 'ITU-T Q.850 §2.2.5',
+          'A protocol timer (e.g., ISUP T7, T9, or SIP Timer B) expired waiting for a peer response.',
+          ['Downstream carrier/switch did not send ACM/ANM in time', 'Signaling latency or blackholed packets'],
+          ['None'],
+          'MSC / SBC / MGCF (maps to SIP 408 / 504)',
+          ['Check which timer expired (T7 waiting for ACM, T9 waiting for ANM).', 'Trace signaling hops to find where response stalled.'],
+          'q931.cause_value == 102 || isup.cause_indicator == 102', ['SIP 408', 'SIP 504'], [], ['q.850 #102', 'q850 102', 'isup 102']),
+
+        // ==================== IMS & CORE: DIAMETER (Cx/Rx/Sh/Base) ====================
+        entry('Diameter 3002', 'Diameter (Cx/Rx/Sh/Ro/S6a)', 'IMS', 'DIAMETER_UNABLE_TO_DELIVER', 'Critical', 'RFC 6733 §7.1.3',
+          'Diameter agent (DRA/DEA) cannot route the message to the Destination-Host or Destination-Realm.',
+          ['Target HSS/PCRF/OCS SCTP/TCP peer is down', 'Missing realm/host route in DRA'],
+          ['None'],
+          'DRA / DEA → Client (P-CSCF, S-CSCF, PGW, MME)',
+          ['Check Origin-Host of 3002 to find rejecting DRA.', 'Verify Diameter peer DWR/DWA state and realm routing table.'],
+          'diameter.Result-Code == 3002', ['Diameter 3004', 'SIP 503'], [], ['3002']),
+
+        entry('Diameter 3004', 'Diameter (Cx/Rx/Sh/Ro/S6a)', 'IMS', 'DIAMETER_TOO_BUSY', 'Critical', 'RFC 6733 §7.1.3',
+          'Target Diameter server (HSS/PCRF/OCS) is overloaded and unable to process the request.',
+          ['Server CPU/TPS overload or DOIC throttling active'],
+          ['None'],
+          'HSS / PCRF / OCS / DRA → Client',
+          ['Check server CPU/TPS alarms and Diameter Overload Indication Conveyance (DOIC).', 'Fail over traffic to secondary server/site.'],
+          'diameter.Result-Code == 3004', ['Diameter 3002', 'EMM #22'], [], ['3004']),
+
+        entry('Diameter 5001', 'Diameter (Base vs 3GPP Exp)', 'IMS', 'AVP_UNSUPPORTED (Base) / USER_UNKNOWN (3GPP Exp)', 'Permanent', 'RFC 6733 §7.1.5 / 3GPP TS 29.229 & 29.272',
+          'DISAMBIGUATION: In Base Result-Code (AVP 268) = DIAMETER_AVP_UNSUPPORTED. In 3GPP Experimental-Result-Code (AVP 298, Vendor 10415) = DIAMETER_ERROR_USER_UNKNOWN.',
+          ['Exp 5001: IMPU/IMPI/IMSI not provisioned in HSS', 'Base 5001: Mandatory (M-bit) AVP unsupported by peer'],
+          ['Unprovisioned SIM/IMS user'],
+          'HSS → I-CSCF / S-CSCF (Cx) or MME (S6a)',
+          ['Check AVP 268 vs AVP 298.', 'For Exp 5001: verify HSS subscriber provisioning. For Base 5001: inspect Failed-AVP.'],
+          'diameter.Result-Code == 5001 || diameter.Experimental-Result-Code == 5001', ['SIP 403', 'EMM #7'], [], ['5001']),
+
+        entry('Diameter 5012', 'Diameter (Base)', 'IMS', 'DIAMETER_UNABLE_TO_COMPLY', 'Critical', 'RFC 6733 §7.1.5',
+          'Generic permanent error: Diameter server rejected the request due to internal/business-logic failure.',
+          ['PCRF/OCS/HSS database error, missing tariff/policy rule, or inconsistent AVPs'],
+          ['None'],
+          'PCRF / OCS / HSS → Client (Rx/Gx/Gy/Cx)',
+          ['Check Error-Message AVP (281) in Answer.', 'Inspect server logs for the Session-Id.'],
+          'diameter.Result-Code == 5012', ['Diameter 3002'], [], ['5012']),
+
+        entry('Diameter 5065', 'Diameter Rx (IMS)', 'IMS', 'INVALID_SERVICE_INFORMATION / IP-CAN_SESSION_NOT_AVAILABLE', 'Critical', '3GPP TS 29.214 §5.1.4',
+          'PCRF cannot bind the IMS Rx AAR to an active LTE/5G IP-CAN (Gx) session or service info is invalid.',
+          ['UE IP address in Framed-IP-Address/Framed-IPv6-Prefix has no matching Gx session on PCRF', 'DRA routed Rx AAR to a different PCRF than the one holding the Gx session'],
+          ['UE IP changed or IMS bearer dropped'],
+          'PCRF → P-CSCF (Rx AAA)',
+          ['Verify DRA session binding (Gx and Rx for same UE IP must hit the same PCRF).', 'Check Framed-IP-Address in Rx AAR vs Gx CCR-I.'],
+          'diameter.Experimental-Result-Code == 5065', ['SIP 503', 'SIP 488'], [], ['5065', 'rx 5065']),
+
+        // ==================== IN / OCS: DIAMETER Ro/Gy, AIR/UCIP, MAP/CAP ====================
+        entry('Diameter 4010', 'Diameter Ro/Gy', 'IN/OCS', 'DIAMETER_END_USER_SERVICE_DENIED', 'Warning', 'RFC 4006 §9.1',
+          'OCS denies the requested service due to subscriber account state, barring, or service restriction.',
+          ['Subscriber account suspended/expired/barred in OCS', 'Service not allowed for subscriber tariff class'],
+          ['Prepaid account inactive or in grace period'],
+          'OCS → PGW / TAS / SMSC (Gy/Ro CCA)',
+          ['Check subscriber lifecycle state (Active/Grace/Suspended) in OCS.', 'Inspect Service-Context-Id and Rating-Group in CCR.'],
+          'diameter.Result-Code == 4010', ['Diameter 4012', 'AIR 104'], [], ['4010']),
+
+        entry('Diameter 4011', 'Diameter Ro/Gy', 'IN/OCS', 'DIAMETER_CREDIT_CONTROL_NOT_APPLICABLE', 'Info', 'RFC 4006 §9.1',
+          'OCS instructs the gateway that online credit control is not required for this service/session.',
+          ['Zero-rated/free service or postpaid subscriber routed to OCS'],
+          ['None'],
+          'OCS → PGW / TAS (Gy/Ro CCA)',
+          ['Gateway should allow service without further credit control (pass-through).'],
+          'diameter.Result-Code == 4011', ['Diameter 4012'], [], ['4011']),
+
+        entry('Diameter 4012', 'Diameter Ro/Gy', 'IN/OCS', 'DIAMETER_CREDIT_LIMIT_REACHED', 'Warning', 'RFC 4006 §9.1 / 3GPP TS 32.299',
+          'Subscriber has exhausted their prepaid balance or data bundle quota.',
+          ['Zero balance/quota or concurrent reservations holding all credit'],
+          ['Subscriber needs to recharge / buy data bundle'],
+          'OCS → PGW / TAS / SMSC (Gy/Ro CCA / MSCC)',
+          ['Check if 4012 is session-level or inside MSCC (Rating-Group).', 'Inspect Final-Unit-Indication (TERMINATE vs REDIRECT to captive portal).'],
+          'diameter.Result-Code == 4012 || diameter.cc.Result-Code == 4012', ['AIR 124', 'Diameter 4010'], [], ['4012']),
+
+        entry('Diameter 5030', 'Diameter Ro/Gy', 'IN/OCS', 'DIAMETER_USER_UNKNOWN', 'Permanent', 'RFC 4006 §9.1',
+          'End user (MSISDN/IMSI in Subscription-Id) is unknown to the OCS.',
+          ['Subscriber not provisioned in OCS or wrong Subscription-Id format (E.164 vs IMSI)', 'Postpaid user erroneously routed to Prepaid OCS'],
+          ['Deactivated or ported-out SIM'],
+          'OCS → PGW / TAS (Gy/Ro CCA)',
+          ['Inspect Subscription-Id-Data & Type in CCR-I.', 'Verify HLR/HSS Charging Characteristics (CC) profile routing.'],
+          'diameter.Result-Code == 5030', ['AIR 102', 'Diameter 5001'],
+          [{ code: 'Diameter 5001', protocol: 'S6a/Cx Exp', domain: 'IMS', shortMeaning: 'USER_UNKNOWN in HSS' }],
+          ['5030']),
+
+        entry('Diameter 5031', 'Diameter Ro/Gy', 'IN/OCS', 'DIAMETER_RATING_FAILED', 'Critical', 'RFC 4006 §9.1',
+          'OCS could not rate the service because required rating parameters or tariff configuration are missing.',
+          ['Missing Rating-Group / Service-Identifier in OCS tariff table', 'Invalid or missing Location/Roaming AVPs required for rating'],
+          ['None'],
+          'OCS → PGW / TAS (Gy/Ro CCA)',
+          ['Check Rating-Group, Service-Identifier, and 3GPP-SGSN-MCC-MNC in CCR.', 'Verify product/tariff configuration on OCS/SDP.'],
+          'diameter.Result-Code == 5031', ['Diameter 5012'], [], ['5031']),
+
+        entry('AIR 100', 'Ericsson AIR / UCIP / SDP', 'IN/OCS', 'Other Error (General AIR/SDP Failure)', 'Critical', 'Ericsson Charging System UCIP Spec',
+          'Generic unspecified error returned by Ericsson AIR/SDP during UCIP/ACIP XML-RPC transaction.',
+          ['SDP internal timeout, database lock, or malformed XML-RPC parameter', 'Downstream link failure between AIR and SDP'],
+          ['None'],
+          'Ericsson AIR / SDP → Client (Portal / USSD / Gateway over HTTP/XML-RPC)',
+          ['Check AIR server logs and SDP FD/CIP link health for the originTransactionID.', 'Verify XML-RPC payload syntax.'],
+          'http.response.code == 200 && xml contains "100"', ['AIR 102', 'AIR 124'], [], ['ucip 100', 'sdp 100']),
+
+        entry('AIR 102', 'Ericsson AIR / UCIP / SDP', 'IN/OCS', 'Subscriber Not Found', 'Permanent', 'Ericsson Charging System UCIP Spec',
+          'The subscriberNumber (MSISDN) does not exist in Ericsson SDP/AIR.',
+          ['Subscriber not provisioned on SDP or wrong MSISDN numbering format (NAI/prefix)', 'AIR subscriber routing table points to wrong SDP'],
+          ['Unregistered or deactivated prepaid MSISDN'],
+          'Ericsson AIR / SDP → Client (UCIP Response)',
+          ['Verify subscriberNumber format (with/without country code).', 'Check AIR-to-SDP number series routing table.'],
+          'xml contains "102"', ['Diameter 5030'], [], ['ucip 102', 'sdp 102']),
+
+        entry('AIR 104', 'Ericsson AIR / UCIP / SDP', 'IN/OCS', 'Temporary Blocked', 'Warning', 'Ericsson Charging System UCIP Spec',
+          'Subscriber account is temporarily blocked in SDP (e.g., voucher fraud lock or concurrent update lock).',
+          ['Too many failed voucher refill attempts triggered auto-barring', 'Manual temporary block on SDP'],
+          ['User entered invalid recharge PIN multiple times'],
+          'Ericsson AIR / SDP → Client (UCIP Response)',
+          ['Check GetAccountDetails temporaryBlockedFlag on SDP.', 'Clear refill barring if verified legitimate.'],
+          'xml contains "104"', ['Diameter 4010', 'AIR 126'], [], ['ucip 104', 'sdp 104']),
+
+        entry('AIR 124', 'Ericsson AIR / UCIP / SDP', 'IN/OCS', 'Below Minimum Balance', 'Warning', 'Ericsson Charging System UCIP Spec',
+          'Account deduction failed because the requested adjustment would drop the balance below the minimum threshold (typically 0).',
+          ['Insufficient main account or dedicated account balance for bundle purchase/deduction'],
+          ['Subscriber has insufficient prepaid credit'],
+          'Ericsson AIR / SDP → Client (UCIP UpdateBalanceAndDate)',
+          ['Check GetBalanceAndDate main/dedicated account balances.', 'Verify adjustmentAmountRelative sign and currency decimals.'],
+          'xml contains "124"', ['Diameter 4012'], [], ['ucip 124', 'sdp 124']),
+
+        entry('AIR 126', 'Ericsson AIR / UCIP / SDP', 'IN/OCS', 'Account Not Active', 'Warning', 'Ericsson Charging System UCIP Spec',
+          'Subscriber account is in Installed, Grace, or Expired state and cannot perform the requested operation.',
+          ['Supervision or Service Fee expiry date passed in SDP'],
+          ['Subscriber SIM not yet activated or expired'],
+          'Ericsson AIR / SDP → Client (UCIP Response)',
+          ['Check GetAccountDetails supervisionExpiryDate and accountFlags.', 'Perform refill or lifecycle update if required.'],
+          'xml contains "126"', ['AIR 104', 'Diameter 4010'], [], ['ucip 126', 'sdp 126']),
+
+        entry('MAP 27', 'MAP / SS7', 'IN/OCS', 'Absent Subscriber', 'Warning', '3GPP TS 29.002 §7.6.1',
+          'HLR/VLR indicates the subscriber is currently unreachable (IMSI detached, purged, or no paging response).',
+          ['Subscriber detached or purged in HLR/VLR', 'SMSC MT-ForwardSM or MSC SRI failed'],
+          ['Handset powered off or out of RF coverage'],
+          'HLR / VLR → MSC / SMSC (MAP ReturnError over TCAP/SIGTRAN)',
+          ['Check absentSubscriberDiagnosticSM / Reason (IMSI detached vs No paging response).', 'Verify HLR/VLR location update status.'],
+          'gsm_map.errorCode == 27', ['Q.850 18', 'SIP 480'],
+          [{ code: 'ESM #27', protocol: 'ESM', domain: 'PACO', shortMeaning: 'Missing or unknown APN' }],
+          ['map #27', 'absent subscriber']),
+
+        entry('CAP 34', 'CAP / INAP', 'IN/OCS', 'System Failure', 'Critical', '3GPP TS 29.078 / ITU-T Q.1218',
+          'SCP (gsmSCF) or MSC (gsmSSF) failed to complete the CAMEL/INAP dialogue due to an internal system error.',
+          ['SCP rating engine/database outage or overload', 'UnavailableResource between SCP and SRP'],
+          ['None'],
+          'SCP ↔ MSC / SGSN (CAP/INAP TCAP ReturnError)',
+          ['Check UnavailableNetworkResource parameter.', 'Inspect SCP alarms and verify Default Call Handling (DCH: Continue vs Release).'],
+          'camel.errorCode == 34 || inap.errorCode == 34', ['Diameter 5012'], [], ['cap #34', 'inap 34', 'systemfailure']),
+
+        // ==================== MPBN: BGP, OSPF, BFD, ICMP, IKEv2 ====================
+        entry('BGP Code 2', 'BGP-4', 'MPBN', 'OPEN Message Error', 'Critical', 'RFC 4271 §4.5 & §6.2',
+          'BGP session setup failed during OPEN negotiation (Subcodes: 2/2 Bad Peer AS, 2/3 Bad BGP ID, 2/7 Unsupported Capability).',
+          ['Remote-AS mismatch (2/2), duplicate Router-ID (2/3), or address-family capability mismatch'],
+          ['Misconfigured peer router'],
+          'MPBN PE / CE Router ↔ Peer (TCP 179 BGP NOTIFICATION)',
+          ['Check BGP NOTIFICATION Subcode (e.g., 2/2 Bad Peer AS).', 'Compare `remote-as`, `local-as`, and negotiated AFI/SAFI capabilities.'],
+          'bgp.notify.major_error == 2', ['BGP Code 4', 'BGP Code 6'], [], ['bgp 2', 'bgp 2/2']),
+
+        entry('BGP Code 3', 'BGP-4', 'MPBN', 'UPDATE Message Error', 'Critical', 'RFC 4271 §4.5 & §6.3',
+          'A malformed or invalid BGP UPDATE message was received, causing session reset.',
+          ['Corrupted path attribute, invalid NEXT_HOP, or AS_PATH loop/malformed attribute'],
+          ['Peer router software bug or misconfigured route-policy'],
+          'MPBN Router ↔ Peer (TCP 179 BGP NOTIFICATION)',
+          ['Check Subcode (e.g., 3/1 Malformed Attribute List, 3/11 Malformed AS_PATH).', 'Check RFC 7606 treat-as-withdraw / error-handling logs.'],
+          'bgp.notify.major_error == 3', ['BGP Code 2'], [], ['bgp 3']),
+
+        entry('BGP Code 4', 'BGP-4', 'MPBN', 'Hold Timer Expired', 'Critical', 'RFC 4271 §4.5 & §6.5',
+          'No BGP KEEPALIVE or UPDATE received before the negotiated Hold Timer expired.',
+          ['Link degradation, MTU blackhole, or high packet loss on MPBN transport', 'CoPP dropping TCP 179 or high router CPU'],
+          ['None'],
+          'MPBN Router → Peer (TCP 179 BGP NOTIFICATION)',
+          ['Check interface CRC/errors, optical power, and path MTU.', 'Check CoPP drop counters for TCP/179 and router CPU.'],
+          'bgp.notify.major_error == 4', ['BFD Diag 1', 'ICMP 3/4'], [], ['bgp 4', 'bgp 4/0']),
+
+        entry('BGP Code 6', 'BGP-4', 'MPBN', 'Cease (Admin Shutdown / Reset / Max Prefix)', 'Warning', 'RFC 4486 §3',
+          'BGP session terminated intentionally (Subcodes: 6/1 Max Prefix, 6/2 Admin Shutdown, 6/4 Admin Reset).',
+          ['6/1: Peer exceeded configured maximum-prefix limit', '6/2 or 6/4: Operator shut down or hard-cleared BGP neighbor'],
+          ['None'],
+          'MPBN Router ↔ Peer (TCP 179 BGP NOTIFICATION)',
+          ['Inspect Subcode: for 6/1 check received prefix count; for 6/2 & 6/4 check TACACS+/syslog audit logs.'],
+          'bgp.notify.major_error == 6', ['BGP Code 4'], [], ['bgp 6', 'bgp 6/4', 'bgp 6/2']),
+
+        entry('OSPF EXSTART', 'OSPF', 'MPBN', 'Stuck in EXSTART / EXCHANGE (MTU Mismatch)', 'Critical', 'RFC 2328 §10.6',
+          'OSPF neighbors cannot complete Database Description (DBD) exchange and remain stuck in EXSTART/EXCHANGE.',
+          ['Interface IP MTU mismatch between MPBN routers (most common)', 'Duplicate Router-ID or unicast packet drop on L2/MPLS link'],
+          ['None'],
+          'MPBN Router ↔ Neighbor (IP Protocol 89)',
+          ['Compare `show interface` MTU on both ends of the link.', 'Verify unique OSPF Router-IDs and check for L2/MPLS MTU truncation.'],
+          'ospf.msg == 2', ['ICMP 3/4', 'OSPF INIT'], [], ['ospf exchange', 'ospf mtu']),
+
+        entry('OSPF INIT', 'OSPF', 'MPBN', 'Stuck in INIT State (One-Way Hello)', 'Critical', 'RFC 2328 §10.5',
+          'Router receives OSPF Hellos from neighbor, but does not see its own Router-ID listed in them.',
+          ['Asymmetric L2/optical failure (Tx/Rx fiber swap or unidirectional link)', 'ACL/firewall blocking multicast 224.0.0.5 or authentication mismatch'],
+          ['None'],
+          'MPBN Router ↔ Neighbor (IP Protocol 89)',
+          ['Check unidirectional link / optical Tx-Rx levels.', 'Verify OSPF area, hello/dead timers, authentication, and ACLs.'],
+          'ospf.msg == 1', ['OSPF EXSTART', 'BFD Diag 1'], [], ['ospf 1-way']),
+
+        entry('BFD Diag 1', 'BFD', 'MPBN', 'Control Detection Time Expired', 'Critical', 'RFC 5880 §4.1',
+          'BFD session went Down because no control packets arrived within Detection Time (Interval × Multiplier).',
+          ['Fiber cut, microwave fade, or L2 port flap', 'QoS microburst drop or CoPP throttling UDP 3784/4784'],
+          ['None'],
+          'MPBN Router ↔ Peer (UDP 3784 / 4784)',
+          ['Check physical interface errors and optical power.', 'Verify CS6/EF QoS priority for BFD and check timer aggressiveness.'],
+          'bfd.diag == 1', ['BGP Code 4', 'BFD Diag 3'], [], ['bfd 1', 'bfd diagnostic 1']),
+
+        entry('BFD Diag 3', 'BFD', 'MPBN', 'Neighbor Signaled Session Down', 'Critical', 'RFC 5880 §4.1',
+          'Local router received a BFD packet from its peer with State=Down, tearing down the session.',
+          ['Remote peer experienced local link/interface down, reboot, or BFD timeout'],
+          ['None'],
+          'MPBN Router ↔ Peer (UDP 3784 / 4784)',
+          ['Log into the remote peer to inspect its BFD diagnostic code and interface alarms.'],
+          'bfd.diag == 3', ['BFD Diag 1'], [], ['bfd 3', 'bfd diagnostic 3']),
+
+        entry('ICMP 3/4', 'ICMP', 'MPBN', 'Destination Unreachable — Fragmentation Needed & DF Set', 'Warning', 'RFC 792 / RFC 1191',
+          'A packet with Don’t Fragment (DF) bit set exceeded the outgoing link MTU along the MPBN/IPSec/GTP path.',
+          ['MTU mismatch across MPLS/GRE/IPSec/GTP-U tunnel (causing Path MTU blackhole if ICMP 3/4 is blocked)'],
+          ['Large TCP MSS or jumbo frames without PMTUD'],
+          'Intermediate MPBN Router → Sender (ICMP Type 3 Code 4)',
+          ['Test path with `ping -M do -s <size>`.', 'Adjust interface MTU or TCP MSS clamping on IPSec/SGi/MPLS interfaces.'],
+          'icmp.type == 3 && icmp.code == 4', ['OSPF EXSTART', 'BGP Code 4'], [], ['icmp type 3 code 4', 'mtu']),
+
+        entry('IKEv2 NO_PROPOSAL_CHOSEN', 'IKEv2 / IPSec', 'MPBN', 'NO_PROPOSAL_CHOSEN (Notify Type 14)', 'Critical', 'RFC 7296 §3.10.1',
+          'IPSec/SecGW peers could not agree on a common IKE_SA or CHILD_SA cryptographic proposal.',
+          ['Mismatch in Encryption (AES-256 vs AES-128), Integrity (SHA256), PRF, or DH Group', 'Traffic Selector (TSi/TSr) subnet mismatch'],
+          ['eNodeB/gNodeB or remote VPN gateway configured with different crypto profile'],
+          'SecGW ↔ eNodeB / gNodeB / Remote Peer (UDP 500 / 4500)',
+          ['Compare IKEv2 SA_INIT / CREATE_CHILD_SA proposals on both SecGW and peer.', 'Check DH Group and PFS settings.'],
+          'isakmp.notify.msgtype == 14', ['ICMP 3/4'], [], ['no_proposal_chosen', 'ikev2 14'])
+      ];
+
+      /**
+       * ============================================================================
+       * 3. APPLICATION STATE & HELPERS
+       * ============================================================================
+       */
+      function safeReadStorage(key, fallback = []) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      const state = {
+        activeDomain: 'All',
+        searchMode: 'code',
+        currentResult: null,
+        libDomainFilter: 'All',
+        recentSearches: safeReadStorage('telco_recent_v2', []),
+        bookmarks: safeReadStorage('telco_bookmarks_v2', [])
+      };
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMessage').textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2400);
+      }
+
+      function copyToClipboard(text, successMsg = 'Copied to clipboard') {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(successMsg))
+            .catch(() => fallbackCopy(text, successMsg));
+          return;
+        }
+        fallbackCopy(text, successMsg);
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch {
+          showToast('Copy failed — please copy manually');
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function saveRecentSearch(query, domain) {
+        const clean = query.trim();
+        if (!clean) return;
+        state.recentSearches = [
+          { query: clean, domain, ts: Date.now() },
+          ...state.recentSearches.filter(r => r.query.toLowerCase() !== clean.toLowerCase())
+        ].slice(0, 15);
+        try {
+          localStorage.setItem('telco_recent_v2', JSON.stringify(state.recentSearches));
+        } catch (_) {}
+        renderHistoryLists();
+      }
+
+      function isBookmarked(item) {
+        const key = `${item.code}|${item.protocol}`;
+        return state.bookmarks.some(b => `${b.code}|${b.protocol}` === key);
+      }
+
+      function toggleBookmark(item) {
+        const key = `${item.code}|${item.protocol}`;
+        if (isBookmarked(item)) {
+          state.bookmarks = state.bookmarks.filter(b => `${b.code}|${b.protocol}` !== key);
+          showToast('Removed from bookmarks');
+        } else {
+          state.bookmarks.unshift({
+            code: item.code,
+            officialName: item.officialName,
+            domain: item.domain,
+            protocol: item.protocol
+          });
+          state.bookmarks = state.bookmarks.slice(0, 30);
+          showToast('Bookmarked code');
+        }
+        try {
+          localStorage.setItem('telco_bookmarks_v2', JSON.stringify(state.bookmarks));
+        } catch (_) {}
+        renderHistoryLists();
+        if (state.currentResult) renderResultCard(state.currentResult);
+      }
+
+      /**
+       * ============================================================================
+       * 4. LOCAL DB EXACT & FUZZY MATCHING
+       * ============================================================================
+       */
+      function findExactLocalMatch(query, domainFilter, protocolFilter) {
+        const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (!q) return null;
+
+        return VERIFIED_DB.find(item => {
+          if (domainFilter !== 'All' && item.domain !== domainFilter) return false;
+          if (protocolFilter && protocolFilter !== 'Auto') {
+            const pKey = protocolFilter.split(' ')[0].toLowerCase();
+            if (!item.protocol.toLowerCase().includes(pKey) && !item.code.toLowerCase().includes(pKey)) return false;
+          }
+          return item.aliases.includes(q);
+        }) || null;
+      }
+
+      function findFuzzyLocalMatch(query) {
+        const tokens = query.toLowerCase().replace(/[^a-z0-9.#/ ]/g, ' ').split(/\s+/).filter(Boolean);
+        if (tokens.length === 0) return null;
+
+        let best = null;
+        let bestScore = 0;
+        for (const item of VERIFIED_DB) {
+          const hay = `${item.code} ${item.officialName} ${item.protocol} ${item.domain} ${item.meaning}`.toLowerCase();
+          let score = 0;
+          for (const t of tokens) {
+            if (item.code.toLowerCase().includes(t)) score += 3;
+            else if (hay.includes(t)) score += 1;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            best = item;
+          }
+        }
+        return bestScore >= 2 ? best : null;
+      }
+
+      /**
+       * ============================================================================
+       * 5. TIER 2 (BUILT-IN GEMINI) + TIER 3 (KEYLESS PUTER.JS FALLBACK)
+       * ============================================================================
+       */
+      const AI_SYSTEM_PROMPT = `You are a Principal Telecommunications Core Network & NOC Engineer specializing in PACO (4G EPC/5G SA), IMS (VoLTE/VoNR/SIP/Q.850/Diameter), IN/OCS (Diameter Ro/Gy, Ericsson AIR/UCIP/SDP, CAP/MAP), MPBN (BGP/OSPF/BFD/MPLS/IPSec/ICMP), and CS/RAN.
+
+STRICT ACCURACY RULES:
+1. Never hallucinate 3GPP TS, IETF RFC, or ITU-T specification numbers.
+2. If a code is vendor-specific or ambiguous across protocols, state this explicitly and populate disambiguation.
+3. Return ONLY valid JSON matching the exact requested structure.`;
+
+      const GEMINI_SCHEMA = {
+        type: 'OBJECT',
+        properties: {
+          code: { type: 'STRING' },
+          protocol: { type: 'STRING' },
+          domain: { type: 'STRING', enum: ['PACO', 'IMS', 'IN/OCS', 'MPBN', 'CS/RAN'] },
+          officialName: { type: 'STRING' },
+          severity: { type: 'STRING', enum: ['Info', 'Warning', 'Transient', 'Critical', 'Permanent'] },
+          specRef: { type: 'STRING' },
+          meaning: { type: 'STRING' },
+          rootCauses: {
+            type: 'OBJECT',
+            properties: {
+              networkSide: { type: 'ARRAY', items: { type: 'STRING' } },
+              clientSide: { type: 'ARRAY', items: { type: 'STRING' } }
+            },
+            required: ['networkSide', 'clientSide']
+          },
+          nodesAndInterfaces: { type: 'STRING' },
+          troubleshootingSteps: { type: 'ARRAY', items: { type: 'STRING' } },
+          wiresharkFilter: { type: 'STRING' },
+          relatedCodes: { type: 'ARRAY', items: { type: 'STRING' } },
+          multiLayerBreakdown: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                layer: { type: 'STRING' },
+                code: { type: 'STRING' },
+                meaning: { type: 'STRING' }
+              },
+              required: ['layer', 'code', 'meaning']
+            }
+          },
+          disambiguation: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                code: { type: 'STRING' },
+                protocol: { type: 'STRING' },
+                domain: { type: 'STRING' },
+                shortMeaning: { type: 'STRING' }
+              },
+              required: ['code', 'protocol', 'domain', 'shortMeaning']
+            }
+          }
+        },
+        required: [
+          'code', 'protocol', 'domain', 'officialName', 'severity', 'specRef',
+          'meaning', 'rootCauses', 'nodesAndInterfaces', 'troubleshootingSteps',
+          'wiresharkFilter', 'relatedCodes', 'disambiguation'
+        ]
+      };
+
+      function parseJsonSafely(text) {
+        const cleaned = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        return JSON.parse(cleaned);
+      }
+
+      async function callBuiltInGemini(userPrompt) {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: GEMINI_SCHEMA,
+            temperature: 0.1
+          }
+        };
+
+        const delays = [1000, 2000];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!raw) throw new Error('Empty Gemini response');
+            return parseJsonSafely(raw);
+          }
+          if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          throw new Error(`Gemini HTTP ${res.status}`);
+        }
+      }
+
+      async function callPuterFallback(userPrompt) {
+        if (!window.puter || !window.puter.ai || typeof window.puter.ai.chat !== 'function') {
+          throw new Error('Puter.js unavailable');
+        }
+        const fullPrompt = `${AI_SYSTEM_PROMPT}
+
+Return ONLY a raw JSON object (no markdown commentary) with keys:
+code, protocol, domain ("PACO"|"IMS"|"IN/OCS"|"MPBN"|"CS/RAN"), officialName, severity ("Info"|"Warning"|"Transient"|"Critical"|"Permanent"), specRef, meaning, rootCauses ({networkSide: string[], clientSide: string[]}), nodesAndInterfaces, troubleshootingSteps (string[]), wiresharkFilter, relatedCodes (string[]), multiLayerBreakdown ([{layer, code, meaning}]), disambiguation ([{code, protocol, domain, shortMeaning}]).
+
+Task: ${userPrompt}`;
+
+        const response = await window.puter.ai.chat(fullPrompt, { normalize: true });
+        const text = typeof response === 'string'
+          ? response
+          : (response?.message?.content || response?.text || JSON.stringify(response));
+        return parseJsonSafely(text);
+      }
+
+      async function runZeroConfigAI(userPrompt) {
+        try {
+          const data = await callBuiltInGemini(userPrompt);
+          return { data, engine: 'AI Decoded' };
+        } catch {
+          document.getElementById('loadingStatusText').textContent = 'Switching to keyless fallback AI engine...';
+          const data = await callPuterFallback(userPrompt);
+          return { data, engine: 'AI Decoded' };
+        }
+      }
+
+      /**
+       * ============================================================================
+       * 6. SEARCH ORCHESTRATOR
+       * ============================================================================
+       */
+      async function executeLookup(query, { isRawLog = false, forceAI = false } = {}) {
+        const trimmed = query.trim();
+        if (!trimmed) {
+          showToast('Enter a cause code or paste a signaling trace.');
+          return;
+        }
+
+        document.getElementById('welcomeGrid').classList.add('hidden');
+        const resultSection = document.getElementById('resultSection');
+        const loadingSkeleton = document.getElementById('loadingSkeleton');
+        const statusBanner = document.getElementById('statusBanner');
+        const resultCard = document.getElementById('resultCard');
+
+        resultSection.classList.remove('hidden');
+        statusBanner.classList.add('hidden');
+        saveRecentSearch(trimmed, state.activeDomain);
+
+        const protocolFilter = document.getElementById('protocolSelect').value;
+
+        // Tier 1: Instant Standards-Verified DB
+        if (!isRawLog && !forceAI) {
+          const localMatch = findExactLocalMatch(trimmed, state.activeDomain, protocolFilter);
+          if (localMatch) {
+            loadingSkeleton.classList.add('hidden');
+            const res = { ...localMatch, source: 'verified' };
+            state.currentResult = res;
+            renderResultCard(res);
+            resultCard.classList.remove('hidden');
+            return;
+          }
+        }
+
+        // Tier 2 & 3: Zero-Config AI
+        resultCard.classList.add('hidden');
+        loadingSkeleton.classList.remove('hidden');
+        document.getElementById('loadingStatusText').textContent = isRawLog
+          ? 'Correlating multi-layer trace causes with built-in AI...'
+          : `Decoding "${trimmed}" against 3GPP / IETF / ITU-T standards...`;
+
+        const prompt = isRawLog
+          ? `Analyze this raw telecom signaling log/trace (Domain hint: ${state.activeDomain}). Extract every layer's cause code into multiLayerBreakdown and provide root-cause diagnostics for the primary failure:\n\n${trimmed}`
+          : `Decode telecom cause/error code "${trimmed}". Domain filter: ${state.activeDomain}. Protocol filter: ${protocolFilter}. ${forceAI ? 'Provide an in-depth NOC engineering deep dive including vendor-specific nuances (Ericsson/Huawei/Nokia/Cisco).' : ''}`;
+
+        try {
+          const { data } = await runZeroConfigAI(prompt);
+          const res = { ...data, source: 'ai' };
+          state.currentResult = res;
+          loadingSkeleton.classList.add('hidden');
+          renderResultCard(res);
+          resultCard.classList.remove('hidden');
+        } catch {
+          loadingSkeleton.classList.add('hidden');
+          const fuzzy = findFuzzyLocalMatch(trimmed);
+          if (fuzzy) {
+            document.getElementById('statusBannerTitle').textContent = 'Offline Mode — Showing Closest Standards-Verified Match';
+            document.getElementById('statusBannerMsg').textContent = `Online AI engines are currently unreachable. Displaying the closest verified entry from the built-in 3GPP/IETF/ITU-T library for "${trimmed}".`;
+            statusBanner.classList.remove('hidden');
+            const res = { ...fuzzy, source: 'verified' };
+            state.currentResult = res;
+            renderResultCard(res);
+            resultCard.classList.remove('hidden');
+          } else {
+            document.getElementById('statusBannerTitle').textContent = 'No Offline Match Found';
+            document.getElementById('statusBannerMsg').textContent = `Online AI engines are currently unreachable and "${trimmed}" was not found in the offline library. Click "Reference Library" above to browse all ${VERIFIED_DB.length} built-in verified codes.`;
+            statusBanner.classList.remove('hidden');
+          }
+        }
+      }
+
+      /**
+       * ============================================================================
+       * 7. UI RENDERERS
+       * ============================================================================
+       */
+      function renderDomainPills() {
+        const container = document.getElementById('domainPills');
+        container.innerHTML = DOMAINS.map(d => {
+          const active = state.activeDomain === d.id;
+          return `
+            <button type="button" data-domain="${d.id}" class="domain-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition cursor-pointer ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
+            }">${d.label}</button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.domain-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeDomain = btn.dataset.domain;
+            renderDomainPills();
+            renderQuickChips();
+          });
+        });
+      }
+
+      function renderQuickChips() {
+        const container = document.getElementById('quickChipsContainer');
+        const chips = QUICK_CHIPS[state.activeDomain] || QUICK_CHIPS['All'];
+        container.innerHTML = chips.map(chip => `
+          <button type="button" data-chip="${escapeHtml(chip)}" class="quick-chip px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 font-mono text-[11px] font-medium text-slate-700 transition cursor-pointer">
+            ${escapeHtml(chip)}
+          </button>
+        `).join('');
+
+        container.querySelectorAll('.quick-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setSearchMode('code');
+            document.getElementById('codeInput').value = btn.dataset.chip;
+            document.getElementById('protocolSelect').value = 'Auto';
+            executeLookup(btn.dataset.chip);
+          });
+        });
+      }
+
+      function buildTicketMarkdown(d) {
+        const net = (d.rootCauses?.networkSide || []).map(x => `  - ${x}`).join('\n');
+        const cli = (d.rootCauses?.clientSide || []).map(x => `  - ${x}`).join('\n');
+        const steps = (d.troubleshootingSteps || []).map((s, i) => `${i + 1}. ${s}`).join('\n');
+        return `### Telecom Diagnostic: ${d.code} — ${d.officialName}
+- **Domain / Protocol:** ${d.domain} | ${d.protocol}
+- **Specification:** ${d.specRef} | **Severity:** ${d.severity}
+- **Nodes / Interfaces:** ${d.nodesAndInterfaces}
+
+**Meaning:** ${d.meaning}
+
+**Root Causes:**
+- *Network Side:*
+${net}
+- *UE / Subscriber Side:*
+${cli}
+
+**NOC Troubleshooting Steps:**
+${steps}
+
+**Wireshark Filter:** \`${d.wiresharkFilter}\``;
+      }
+
+      function renderResultCard(data) {
+        const card = document.getElementById('resultCard');
+        const dStyle = DOMAIN_STYLES[data.domain] || DOMAIN_STYLES['PACO'];
+        const sStyle = SEVERITY_STYLES[data.severity] || SEVERITY_STYLES['Warning'];
+        const bookmarked = isBookmarked(data);
+
+        const sourceBadge = data.source === 'verified'
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+               Standards-Verified DB
+             </span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+               AI Decoded
+             </span>`;
+
+        const disambigHtml = (data.disambiguation && data.disambiguation.length > 0)
+          ? `<div class="px-5 sm:px-6 py-3 bg-amber-50/70 border-b border-slate-200 flex flex-wrap items-center gap-2">
+               <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mr-1">Protocol Disambiguation:</span>
+               ${data.disambiguation.map(d => `
+                 <button type="button" data-disambig="${escapeHtml(d.code)}" class="disambig-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-amber-200 hover:border-indigo-400 text-xs transition cursor-pointer shadow-2xs">
+                   <span class="font-mono font-bold text-indigo-700">${escapeHtml(d.code)}</span>
+                   <span class="text-slate-600">(${escapeHtml(d.protocol)}) — ${escapeHtml(d.shortMeaning)}</span>
+                 </button>
+               `).join('')}
+             </div>`
+          : '';
+
+        const multiLayerHtml = (data.multiLayerBreakdown && data.multiLayerBreakdown.length > 0)
+          ? `<div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-2.5">
+               <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Multi-Layer Root-Cause Correlation</h4>
+               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                 ${data.multiLayerBreakdown.map(l => `
+                   <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                     <div class="flex items-center justify-between gap-2 mb-1">
+                       <span class="text-[10px] font-bold uppercase text-slate-500">${escapeHtml(l.layer)}</span>
+                       <span class="font-mono text-xs font-bold text-indigo-700">${escapeHtml(l.code)}</span>
+                     </div>
+                     <p class="text-xs text-slate-600">${escapeHtml(l.meaning)}</p>
+                   </div>
+                 `).join('')}
+               </div>
+             </div>`
+          : '';
+
+        const relatedHtml = (data.relatedCodes && data.relatedCodes.length > 0)
+          ? `<div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-700/80">
+               <span class="text-[11px] text-slate-400 mr-1">Related codes:</span>
+               ${data.relatedCodes.map(rc => `
+                 <button type="button" data-related="${escapeHtml(rc)}" class="related-btn px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 hover:border-cyan-400 font-mono text-[11px] text-slate-200 hover:text-cyan-300 transition cursor-pointer">${escapeHtml(rc)}</button>
+               `).join('')}
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <!-- Header -->
+          <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                ${sourceBadge}
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${dStyle}">${escapeHtml(data.domain)}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-slate-200/80 text-slate-700">${escapeHtml(data.protocol)}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono text-slate-600 bg-white border border-slate-200">${escapeHtml(data.specRef)}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${sStyle}">${escapeHtml(data.severity)}</span>
+              </div>
+              <div class="flex flex-wrap items-baseline gap-2.5">
+                <h2 class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900">${escapeHtml(data.code)}</h2>
+                <span class="text-lg sm:text-xl font-bold text-slate-700">— ${escapeHtml(data.officialName)}</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${data.source === 'verified' ? `
+                <button id="btnAiDeepDive" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                  AI Deep Dive
+                </button>
+              ` : ''}
+              <button id="btnBookmarkResult" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border ${bookmarked ? 'bg-amber-50 border-amber-300 text-amber-800' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'} transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 ${bookmarked ? 'text-amber-500' : 'text-slate-500'}" fill="${bookmarked ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+                ${bookmarked ? 'Bookmarked' : 'Bookmark'}
+              </button>
+              <button id="btnCopyTicket" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                Copy Ticket Summary
+              </button>
+            </div>
+          </div>
+
+          ${disambigHtml}
+
+          <!-- Body -->
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- Meaning & Nodes -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200/90">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Plain-English Meaning</h3>
+                <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(data.meaning)}</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Signaling Flow / Nodes &amp; Interfaces</h3>
+                <p class="text-xs sm:text-sm font-mono font-medium text-indigo-700 leading-relaxed">${escapeHtml(data.nodesAndInterfaces)}</p>
+              </div>
+            </div>
+
+            ${multiLayerHtml}
+
+            <!-- Network vs UE/Subscriber Root Causes -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-rose-50/40 border border-rose-200/80">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-2.5">Network-Side Root Causes</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-4">
+                  ${(data.rootCauses?.networkSide || []).map(c => `<li class="leading-relaxed">${escapeHtml(c)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="p-4 rounded-xl bg-amber-50/40 border border-amber-200/80">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2.5">UE / Subscriber / Peer Root Causes</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-4">
+                  ${(data.rootCauses?.clientSide || []).map(c => `<li class="leading-relaxed">${escapeHtml(c)}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <!-- Troubleshooting Checklist & Wireshark Filter -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-2 p-4 rounded-xl bg-emerald-50/40 border border-emerald-200/80">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2.5">NOC Troubleshooting Checklist</h3>
+                <ol class="space-y-2 text-xs sm:text-sm text-slate-800 list-decimal pl-4">
+                  ${(data.troubleshootingSteps || []).map(s => `<li class="leading-relaxed">${escapeHtml(s)}</li>`).join('')}
+                </ol>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-3 text-white shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Wireshark Display Filter</span>
+                  <button id="btnCopyWireshark" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[11px] font-semibold transition cursor-pointer">Copy</button>
+                </div>
+                <code class="font-mono text-xs sm:text-sm text-emerald-400 break-all">${escapeHtml(data.wiresharkFilter || 'N/A')}</code>
+                ${relatedHtml}
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline Result Card Data Advisory -->
+          <div class="px-5 sm:px-6 py-3 border-t border-slate-200 ${data.source === 'ai' ? 'bg-amber-50/80 text-amber-900' : 'bg-slate-50 text-slate-600'} flex items-start gap-2.5 text-[11px] sm:text-xs">
+            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <p class="leading-relaxed">
+              <span class="font-bold text-slate-800">Data Advisory:</span>
+              Results are for diagnostic reference only and may be inaccurate. Verify against official specifications and vendor logs before executing network changes.
+            </p>
+          </div>
+        `;
+
+        // Bind card actions
+        document.getElementById('btnCopyTicket')?.addEventListener('click', () => copyToClipboard(buildTicketMarkdown(data), 'Ticket summary copied (Markdown)'));
+        document.getElementById('btnCopyWireshark')?.addEventListener('click', () => copyToClipboard(data.wiresharkFilter || '', 'Wireshark filter copied'));
+        document.getElementById('btnBookmarkResult')?.addEventListener('click', () => toggleBookmark(data));
+        document.getElementById('btnAiDeepDive')?.addEventListener('click', () => executeLookup(`${data.code} (${data.protocol})`, { forceAI: true }));
+
+        card.querySelectorAll('.disambig-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setSearchMode('code');
+            document.getElementById('codeInput').value = btn.dataset.disambig;
+            executeLookup(btn.dataset.disambig);
+          });
+        });
+        card.querySelectorAll('.related-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setSearchMode('code');
+            document.getElementById('codeInput').value = btn.dataset.related;
+            executeLookup(btn.dataset.related);
+          });
+        });
+      }
+
+      function renderLibraryModal() {
+        document.getElementById('headerDbCount').textContent = VERIFIED_DB.length;
+        document.getElementById('modalLibCount').textContent = `${VERIFIED_DB.length} codes`;
+
+        const filterContainer = document.getElementById('libDomainFilters');
+        filterContainer.innerHTML = DOMAINS.map(d => {
+          const active = state.libDomainFilter === d.id;
+          return `<button type="button" data-ldom="${d.id}" class="lib-dom-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+            active ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }">${d.label}</button>`;
+        }).join('');
+
+        filterContainer.querySelectorAll('.lib-dom-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.libDomainFilter = btn.dataset.ldom;
+            renderLibraryModal();
+          });
+        });
+
+        const q = (document.getElementById('libSearchInput').value || '').toLowerCase();
+        const filtered = VERIFIED_DB.filter(item => {
+          if (state.libDomainFilter !== 'All' && item.domain !== state.libDomainFilter) return false;
+          if (!q) return true;
+          return `${item.code} ${item.officialName} ${item.protocol} ${item.specRef}`.toLowerCase().includes(q);
+        });
+
+        const grouped = {};
+        for (const item of filtered) {
+          if (!grouped[item.domain]) grouped[item.domain] = [];
+          grouped[item.domain].push(item);
+        }
+
+        const body = document.getElementById('libTableBody');
+        if (filtered.length === 0) {
+          body.innerHTML = `<p class="text-center text-sm text-slate-500 py-8">No matching codes in the offline library.</p>`;
+          return;
+        }
+
+        body.innerHTML = Object.entries(grouped).map(([dom, items]) => `
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full border ${DOMAIN_STYLES[dom] || ''}">${escapeHtml(dom)}</span>
+              <span>(${items.length})</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              ${items.map(item => `
+                <button type="button" data-lib-code="${escapeHtml(item.code)}" class="lib-item-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:shadow-xs transition flex items-start justify-between gap-3 cursor-pointer">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-slate-900">${escapeHtml(item.code)}</span>
+                      <span class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(item.protocol)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 truncate mt-0.5">${escapeHtml(item.officialName)}</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${SEVERITY_STYLES[item.severity] || ''}">${escapeHtml(item.severity)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        body.querySelectorAll('.lib-item-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeLibraryModal();
+            setSearchMode('code');
+            document.getElementById('codeInput').value = btn.dataset.libCode;
+            executeLookup(btn.dataset.libCode);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function renderHistoryLists() {
+        document.getElementById('savedCountBadge').textContent = state.bookmarks.length;
+
+        const bList = document.getElementById('bookmarksList');
+        bList.innerHTML = state.bookmarks.length === 0
+          ? `<p class="text-xs text-slate-400 italic">No bookmarked codes yet.</p>`
+          : state.bookmarks.map(b => `
+              <button type="button" data-q="${escapeHtml(b.code)}" class="hist-btn w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-indigo-300 transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold text-slate-900">${escapeHtml(b.code)}</span>
+                  <span class="text-[10px] font-bold text-indigo-600">${escapeHtml(b.domain)}</span>
+                </div>
+                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(b.officialName)}</p>
+              </button>
+            `).join('');
+
+        const rList = document.getElementById('recentList');
+        rList.innerHTML = state.recentSearches.length === 0
+          ? `<p class="text-xs text-slate-400 italic">No recent searches.</p>`
+          : state.recentSearches.map(r => `
+              <button type="button" data-q="${escapeHtml(r.query)}" class="hist-btn w-full text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-indigo-300 flex items-center justify-between gap-2 transition cursor-pointer">
+                <span class="font-mono text-xs text-slate-800 truncate">${escapeHtml(r.query)}</span>
+                <span class="text-[10px] font-medium text-slate-500 shrink-0">${escapeHtml(r.domain)}</span>
+              </button>
+            `).join('');
+
+        document.querySelectorAll('.hist-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeHistoryDrawer();
+            setSearchMode('code');
+            document.getElementById('codeInput').value = btn.dataset.q;
+            executeLookup(btn.dataset.q);
+          });
+        });
+      }
+
+      /**
+       * ============================================================================
+       * 8. FALLBACK NAVBAR (ONLY ACTIVE IF site-layout.js IS NOT LOADED)
+       * ============================================================================
+       */
+      function bindFallbackNavbar() {
+        if (window.TelecomSiteShell) return;
+
+        const toolsBtn = document.getElementById('fallbackToolsBtn');
+        const toolsMenu = document.getElementById('fallbackToolsMenu');
+        const toolsChevron = document.getElementById('fallbackToolsChevron');
+        const mobileBtn = document.getElementById('fallbackMobileBtn');
+        const mobileMenu = document.getElementById('fallbackMobileMenu');
+
+        if (toolsBtn && toolsMenu) {
+          toolsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = toolsMenu.classList.toggle('hidden');
+            toolsBtn.setAttribute('aria-expanded', String(!isHidden));
+            if (toolsChevron) toolsChevron.classList.toggle('rotate-180', !isHidden);
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!e.target.closest('#fallbackToolsWrap')) {
+              toolsMenu.classList.add('hidden');
+              toolsBtn.setAttribute('aria-expanded', 'false');
+              if (toolsChevron) toolsChevron.classList.remove('rotate-180');
+            }
+          });
+        }
+
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+          });
+        }
+      }
+
+      /**
+       * ============================================================================
+       * 9. UI CONTROLS & INITIALIZATION
+       * ============================================================================
+       */
+      function setSearchMode(mode) {
+        state.searchMode = mode;
+        const codeForm = document.getElementById('codeSearchForm');
+        const logForm = document.getElementById('rawLogForm');
+        const codeBtn = document.getElementById('modeCodeBtn');
+        const logBtn = document.getElementById('modeLogBtn');
+
+        const activeCls = ['bg-white', 'text-indigo-700', 'shadow-2xs'];
+        const inactiveCls = ['text-slate-600'];
+
+        if (mode === 'code') {
+          codeForm.classList.remove('hidden');
+          logForm.classList.add('hidden');
+          codeBtn.classList.add(...activeCls); codeBtn.classList.remove(...inactiveCls);
+          logBtn.classList.remove(...activeCls); logBtn.classList.add(...inactiveCls);
+        } else {
+          codeForm.classList.add('hidden');
+          logForm.classList.remove('hidden');
+          logBtn.classList.add(...activeCls); logBtn.classList.remove(...inactiveCls);
+          codeBtn.classList.remove(...activeCls); codeBtn.classList.add(...inactiveCls);
+        }
+      }
+
+      function openLibraryModal() {
+        renderLibraryModal();
+        const m = document.getElementById('libraryModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeLibraryModal() {
+        const m = document.getElementById('libraryModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      function openHistoryDrawer() {
+        document.getElementById('drawerBackdrop').classList.remove('hidden');
+        document.getElementById('historyDrawer').classList.remove('translate-x-full');
+      }
+      function closeHistoryDrawer() {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.getElementById('historyDrawer').classList.add('translate-x-full');
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        bindFallbackNavbar();
+
+        document.getElementById('modeCodeBtn').addEventListener('click', () => setSearchMode('code'));
+        document.getElementById('modeLogBtn').addEventListener('click', () => setSearchMode('log'));
+
+        document.getElementById('codeSearchForm').addEventListener('submit', e => {
+          e.preventDefault();
+          executeLookup(document.getElementById('codeInput').value);
+        });
+        document.getElementById('rawLogForm').addEventListener('submit', e => {
+          e.preventDefault();
+          executeLookup(document.getElementById('rawLogInput').value, { isRawLog: true });
+        });
+
+        document.querySelectorAll('.sample-log-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('rawLogInput').value = btn.dataset.log;
+            executeLookup(btn.dataset.log, { isRawLog: true });
+          });
+        });
+
+        document.getElementById('btnOpenLibrary').addEventListener('click', openLibraryModal);
+        document.getElementById('btnCloseLibrary').addEventListener('click', closeLibraryModal);
+        document.getElementById('libraryModal').addEventListener('click', (e) => {
+          if (e.target.id === 'libraryModal') closeLibraryModal();
+        });
+        document.getElementById('libSearchInput').addEventListener('input', renderLibraryModal);
+
+        document.getElementById('btnOpenHistory').addEventListener('click', openHistoryDrawer);
+        document.getElementById('btnCloseHistory').addEventListener('click', closeHistoryDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeHistoryDrawer);
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeLibraryModal();
+            closeHistoryDrawer();
+          }
+        });
+
+        document.getElementById('btnClearBookmarks').addEventListener('click', () => {
+          state.bookmarks = [];
+          try { localStorage.setItem('telco_bookmarks_v2', '[]'); } catch (_) {}
+          renderHistoryLists();
+          if (state.currentResult) renderResultCard(state.currentResult);
+        });
+        document.getElementById('btnClearRecent').addEventListener('click', () => {
+          state.recentSearches = [];
+          try { localStorage.setItem('telco_recent_v2', '[]'); } catch (_) {}
+          renderHistoryLists();
+        });
+
+        renderDomainPills();
+        renderQuickChips();
+        renderLibraryModal();
+        renderHistoryLists();
+      });
+    })();
+  </script>
+</body>
+</html>
