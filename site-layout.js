@@ -18,7 +18,7 @@
    * 1. CENTRAL SITE CONFIGURATION (EDIT THIS SECTION TO ADD NEW CONTENT)
    * ========================================================================== */
   const TELECOM_SITE_CONFIG = {
-    brandName: 'Telecom Hub',
+    brandName: 'My Telecom Hub',
     tagline: 'Telecom Tools & Learning',
     footerSubtitle: 'Telecom Tools & Learning Portal',
     copyrightYear: '2026',
@@ -62,6 +62,32 @@
         description:
           'Convert Excel CAB sheets into circle color-coded PNG tables and formatted text summaries with multi-select Domain, Circle, and Status filters.',
         tags: ['Excel to PNG & Text', 'Multi-Select Filters', 'Live Data Editor'],
+      },
+      {
+        id: 'cause-code-ai-decoder',
+        title: 'Telecom Cause & Error Code AI Decoder',
+        navLabel: 'Cause Code AI Decoder',
+        href: 'telecom-cause-code-decoder.html',
+        category: 'AI Diagnostics',
+        status: 'Active',
+        accent: 'indigo',
+        icon: 'bolt',
+        description:
+          'Decode 3GPP, IETF, ITU-T, and Ericsson cause codes across PACO, IMS, IN/OCS, MPBN, and CS/RAN using an offline verified library, multi-layer trace correlation, and AI Deep Dive.',
+        tags: ['3GPP / IETF / Q.850', 'Raw Trace Correlation', 'Built-in AI + DB'],
+      },
+      {
+        id: 'kpi-analysis-ai',
+        title: 'Telecom KPI Analysis & Troubleshooting AI',
+        navLabel: 'KPI Analysis AI',
+        href: 'telecom-kpi-analyzer.html',
+        category: 'AI KPI Analytics',
+        status: 'Active',
+        accent: 'emerald',
+        icon: 'chart',
+        description:
+          'Analyze 3GPP, GSMA, IETF, and ITU-T telecom KPIs across PACO, IMS, IN/OCS, MPBN, and RAN/CS with formulas, thresholds, counter checks, and AI degradation triage.',
+        tags: ['3GPP / GSMA KPIs', 'Degradation Triage', 'Built-in AI + DB'],
       },
       /* --- EXAMPLE TEMPLATE: Uncomment and customize to add a new tool ---
       {
