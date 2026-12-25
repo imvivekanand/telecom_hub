@@ -1,0 +1,2918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Telecom Hub — AI-assisted Telecommunications KPI Analysis & Troubleshooting Console covering PACO, IMS, IN/OCS, MPBN, and RAN/CS." />
+  <title>Telecom KPI Analysis &amp; Troubleshooting AI | Telecom Hub</title>
+
+  <!-- Inline SVG Favicon (matches Telecom Hub & prevents 404 console errors on static hosts) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ef4444'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 40a14 14 0 0120 0M15 33a24 24 0 0134 0M32 45a3 3 0 100 6 3 3 0 000-6z' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Keyless Fallback AI Engine for Standalone Static Hosting -->
+  <script src="https://js.puter.com/v2/" defer></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    /* Subtle scrollbars matching Telecom Hub */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Light-surface loading skeleton shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- ========================================================================= -->
+  <!-- SHARED GLOBAL NAVIGATION BAR (MOUNTED AUTOMATICALLY BY site-layout.js)    -->
+  <!-- ========================================================================= -->
+  <header id="shared-navbar" data-current-page="telecom-kpi-analyzer.html" class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 flex items-center justify-between gap-4">
+        <!-- Brand Logo -->
+        <a href="index.html" class="flex items-center gap-3 group shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-indigo-600 text-white flex items-center justify-center shadow-sm ring-1 ring-white/15 group-hover:scale-105 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+            </svg>
+          </div>
+          <div>
+            <span class="block text-base font-extrabold tracking-tight text-white leading-none">Telecom Hub</span>
+            <span class="block text-[11px] text-slate-400 font-medium mt-0.5">Telecom Tools &amp; Learning</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links (Fallback when previewed standalone; synced automatically by site-layout.js) -->
+        <nav aria-label="Main Navigation" class="hidden md:flex items-center gap-1.5">
+          <a href="index.html" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+            Home
+          </a>
+
+          <div class="relative" id="fallbackToolsWrap">
+            <button id="fallbackToolsBtn" type="button" aria-haspopup="true" aria-expanded="false"
+              class="px-3.5 py-2 rounded-xl text-sm font-semibold transition inline-flex items-center gap-1.5 cursor-pointer bg-red-600 text-white shadow-sm">
+              <span>Telecom Tools</span>
+              <svg id="fallbackToolsChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+
+            <div id="fallbackToolsMenu" class="hidden absolute right-0 md:left-0 mt-2 w-72 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-2 z-50">
+              <a href="index.html#telecom-tools" class="block px-3 py-2 rounded-xl hover:bg-slate-800 transition border-b border-slate-800 mb-1">
+                <span class="block text-xs font-bold text-white">All Telecom Tools</span>
+                <span class="block text-[11px] text-slate-400">Browse all tools on Home Page</span>
+              </a>
+              <div class="space-y-1">
+                <a href="IN_Network_Utilization_Slide_Generator.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition hover:bg-slate-800 text-slate-100">
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold truncate text-slate-100">IN Network Utilization Slide Generator</span>
+                    <span class="block text-[11px] text-slate-400 truncate">IN Analytics</span>
+                  </span>
+                </a>
+                <a href="cab-activity-report.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition hover:bg-slate-800 text-slate-100">
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold truncate text-slate-100">CAB Activity Report Generator</span>
+                    <span class="block text-[11px] text-slate-400 truncate">Change Operations</span>
+                  </span>
+                </a>
+                <a href="telecom-cause-code-decoder.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition hover:bg-slate-800 text-slate-100">
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold truncate text-slate-100">Telecom Cause &amp; Error Code AI Decoder</span>
+                    <span class="block text-[11px] text-slate-400 truncate">AI Diagnostics</span>
+                  </span>
+                </a>
+                <a href="telecom-kpi-analyzer.html" aria-current="page" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition bg-red-600/20 border border-red-500/40 text-white">
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold truncate text-red-300">Telecom KPI Analysis &amp; Troubleshooting AI</span>
+                    <span class="block text-[11px] text-slate-400 truncate">AI KPI Analytics</span>
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-red-500 shrink-0" title="Current Page"></span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <a href="index.html#telecom-learning" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+            Telecom Learning
+          </a>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="fallbackMobileBtn" type="button" aria-label="Toggle Navigation Menu" aria-expanded="false"
+          class="md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="fallbackMobileMenu" aria-label="Mobile Navigation" class="hidden md:hidden pb-4 pt-2 border-t border-slate-800 space-y-1">
+        <a href="index.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800">
+          Home
+        </a>
+        <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Telecom Tools
+        </div>
+        <a href="index.html#telecom-tools" class="block px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          All Tools Directory
+        </a>
+        <a href="IN_Network_Utilization_Slide_Generator.html" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          IN Network Slide Generator
+        </a>
+        <a href="cab-activity-report.html" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          CAB Activity Report
+        </a>
+        <a href="telecom-cause-code-decoder.html" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          Cause Code AI Decoder
+        </a>
+        <a href="telecom-kpi-analyzer.html" aria-current="page" class="block pl-6 pr-3.5 py-2 rounded-xl text-sm bg-red-600 text-white font-semibold">
+          KPI Analysis AI
+        </a>
+        <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Knowledge Base
+        </div>
+        <a href="index.html#telecom-learning" class="block px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          Telecom Learning
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN WORKSPACE                                                            -->
+  <!-- ========================================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== TOOL SUB-HEADER & QUICK CONTROLS ==================== -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shrink-0 mt-0.5 sm:mt-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-xs text-slate-500 mb-0.5">
+            <a href="index.html" class="hover:text-slate-800 font-medium transition">Home</a>
+            <span>/</span>
+            <a href="index.html#telecom-tools" class="hover:text-slate-800 font-medium transition">Telecom Tools</a>
+            <span>/</span>
+            <span class="text-emerald-700 font-semibold">KPI Analysis AI</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight">
+              Telecom KPI Analysis &amp; Troubleshooting AI
+            </h1>
+            <span class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Built-in AI + 3GPP/IETF KPI DB Ready
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">PACO &bull; IMS &bull; IN/OCS &bull; MPBN &bull; RAN/CS KPI Analysis &amp; Degradation Triage</p>
+        </div>
+      </div>
+
+      <!-- Quick Utility Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnOpenLibrary" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>KPI Library</span>
+          <span id="headerKpiCount" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-emerald-100 text-emerald-800">0</span>
+        </button>
+
+        <button id="btnOpenHistory" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>History &amp; Saved</span>
+          <span id="savedCountBadge" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-amber-100 text-amber-800">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TECHNICAL DISCLAIMER BANNER ==================== -->
+    <div role="note" aria-label="Technical Disclaimer" class="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 flex items-start gap-3 text-xs sm:text-sm text-amber-900 shadow-2xs">
+      <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <p class="leading-relaxed">
+        <span class="font-bold text-amber-950">Disclaimer:</span>
+        AI-generated responses are intended for informational and troubleshooting assistance only. Although reasonable efforts are made to ensure technical accuracy, results may contain errors or inaccuracies and should be independently verified against official vendor documentation and network-specific procedures before implementation.
+      </p>
+    </div>
+
+    <!-- ==================== SEARCH & DEGRADATION TRIAGE CONSOLE ==================== -->
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <!-- Top Bar: Domain Filter Pills + Mode Switcher -->
+      <div class="border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+        <!-- Domain Pills -->
+        <div id="domainPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200 shrink-0">
+          <button id="modeSearchBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-emerald-700 shadow-2xs cursor-pointer">
+            KPI Search
+          </button>
+          <button id="modeTriageBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+            Degraded KPI Triage (AI)
+          </button>
+        </div>
+      </div>
+
+      <!-- Console Body -->
+      <div class="p-4 sm:p-6 space-y-4">
+        <!-- MODE 1: KPI SEARCH -->
+        <form id="kpiSearchForm" class="space-y-3" novalidate>
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                id="kpiInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Search KPI name, abbreviation, or symptom (e.g., VoLTE CSSR, 5G PDU Session SR, EPS Attach SR, PDD, Diameter Ro SR, MPBN Packet Loss)..."
+                class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+              />
+            </div>
+
+            <!-- Technology / Generation Filter -->
+            <div class="md:w-56">
+              <select id="techSelect" class="w-full h-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                <option value="Auto">Tech: Auto-Detect</option>
+                <option value="5G Core / SA">5G Core (SA / SBA)</option>
+                <option value="4G LTE / EPC">4G LTE / EPC</option>
+                <option value="2G / 3G Packet Core">2G / 3G (SGSN / GGSN)</option>
+                <option value="IMS (VoLTE / VoNR / VoWiFi)">IMS (VoLTE / VoNR / VoWiFi)</option>
+                <option value="IN / OCS / Charging">IN / OCS / Diameter / CAP</option>
+                <option value="MPBN / IP-MPLS">MPBN / IP-MPLS / SecGW</option>
+                <option value="RAN / CS Interworking">RAN / CS Interworking</option>
+              </select>
+            </div>
+
+            <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition shrink-0 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Analyze KPI</span>
+            </button>
+          </div>
+          <p id="searchValidationMsg" class="hidden text-xs text-rose-600 font-semibold"></p>
+        </form>
+
+        <!-- MODE 2: DEGRADED KPI TRIAGE (AI SCENARIO ANALYZER) -->
+        <form id="kpiTriageForm" class="hidden space-y-3" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="triageKpiName" class="block text-xs font-semibold text-slate-600 mb-1">Degraded KPI Name <span class="text-rose-600">*</span></label>
+              <input id="triageKpiName" type="text" placeholder="e.g., VoLTE Call Setup Success Rate"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+            </div>
+            <div>
+              <label for="triageObservedVal" class="block text-xs font-semibold text-slate-600 mb-1">Observed vs Baseline Value</label>
+              <input id="triageObservedVal" type="text" placeholder="e.g., Dropped from 99.4% to 91.8%"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+            </div>
+            <div>
+              <label for="triageDirection" class="block text-xs font-semibold text-slate-600 mb-1">Trend / Behavior</label>
+              <select id="triageDirection" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                <option value="Sudden Drop / Degradation">Sudden Drop / Step Degradation</option>
+                <option value="Sudden Spike / Increase">Sudden Spike / Increase</option>
+                <option value="Gradual Drift Over Days">Gradual Drift / Busy-Hour Peak</option>
+                <option value="Intermittent / Flapping">Intermittent / Flapping</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="triageContext" class="block text-xs font-semibold text-slate-600 mb-1">Incident Context, Alarms, or Observed Cause Codes (Optional)</label>
+            <textarea id="triageContext" rows="3" placeholder="e.g., Started after PCRF software patch at 02:00 UTC. Seeing elevated SIP 503 with Q.850 #41 and Rx Diameter 5065 errors on P-CSCF..."
+              class="w-full p-3.5 rounded-xl border border-slate-700 bg-slate-900 text-cyan-100 font-mono text-xs sm:text-sm placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"></textarea>
+          </div>
+          <p id="triageValidationMsg" class="hidden text-xs text-rose-600 font-semibold"></p>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="text-slate-500 font-medium">Sample incidents:</span>
+              <button type="button" class="sample-triage-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 font-mono text-[11px] border border-slate-200 hover:border-emerald-300 transition cursor-pointer"
+                data-name="VoLTE Call Setup Success Rate (CSSR)"
+                data-val="Dropped 99.3% -> 92.1%"
+                data-dir="Sudden Drop / Degradation"
+                data-ctx="Spiked at 18:00 busy hour. P-CSCF reports SIP 503 Service Unavailable with Q.850 #41 and Rx AAA Diameter 5065 / 3004 from PCRF.">
+                VoLTE CSSR Drop (Rx/PCRF)
+              </button>
+              <button type="button" class="sample-triage-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 font-mono text-[11px] border border-slate-200 hover:border-emerald-300 transition cursor-pointer"
+                data-name="5G PDU Session Establishment Success Rate"
+                data-val="Dropped 99.6% -> 88.4%"
+                data-dir="Sudden Drop / Degradation"
+                data-ctx="Occurs specifically for DNN=internet in Region-West. SMF logs show N4 PFCP Cause #73 (No resources available) from UPF-02 and 5GSM #26 to UEs.">
+                5G PDU Session SR Drop
+              </button>
+              <button type="button" class="sample-triage-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 font-mono text-[11px] border border-slate-200 hover:border-emerald-300 transition cursor-pointer"
+                data-name="Diameter Ro/Gy Credit-Control Success Rate"
+                data-val="Dropped 99.9% -> 94.5%"
+                data-dir="Gradual Drift Over Days"
+                data-ctx="PGW Gy CCR-U timeout rate increased during evening peak; OCS latency rose from 25ms to 420ms with Diameter 3004 TOO_BUSY answers.">
+                OCS Gy Timeout Spike
+              </button>
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm flex items-center gap-2 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span>Run AI Degradation Triage</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- QUICK-ACCESS KPI CHIPS -->
+        <div class="pt-1 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">Popular KPIs:</span>
+          <div id="quickChipsContainer" class="flex flex-wrap items-center gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RESULT & DIAGNOSTIC OUTPUT SECTION ==================== -->
+    <section id="resultSection" class="hidden space-y-4">
+      <!-- Loading Skeleton -->
+      <div id="loadingSkeleton" class="hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-6 space-y-5">
+        <div class="flex items-center justify-between gap-4">
+          <div class="space-y-2.5 w-2/3">
+            <div class="h-4 w-44 rounded-md skeleton-shimmer"></div>
+            <div class="h-7 w-4/5 rounded-lg skeleton-shimmer"></div>
+          </div>
+          <div class="h-9 w-32 rounded-xl skeleton-shimmer"></div>
+        </div>
+        <div class="h-24 w-full rounded-xl skeleton-shimmer"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="h-40 rounded-xl skeleton-shimmer"></div>
+          <div class="h-40 rounded-xl skeleton-shimmer"></div>
+        </div>
+        <div class="flex items-center gap-2.5 text-xs text-emerald-700 font-mono font-medium">
+          <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span id="loadingStatusText">Analyzing KPI methodology, thresholds, and troubleshooting runbook...</span>
+        </div>
+      </div>
+
+      <!-- Error / Rate-Limit / Offline Notice Banner -->
+      <div id="statusBanner" class="hidden rounded-2xl border p-4 flex items-start gap-3">
+        <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="text-xs sm:text-sm space-y-1 flex-1">
+          <p class="font-bold" id="statusBannerTitle">Notice</p>
+          <p class="opacity-90 leading-relaxed" id="statusBannerMsg"></p>
+        </div>
+        <button id="btnRetryQuery" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shrink-0 cursor-pointer">
+          Retry AI
+        </button>
+      </div>
+
+      <!-- Main 11-Section KPI Report Card -->
+      <article id="resultCard" class="hidden rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <!-- Rendered dynamically -->
+      </article>
+    </section>
+
+    <!-- ==================== DOMAIN OVERVIEW CARDS (EMPTY STATE) ==================== -->
+    <section id="welcomeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <button type="button" data-domain-card="PACO" class="domain-overview-card text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-cyan-400 hover:shadow-sm transition space-y-2.5 cursor-pointer">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">PACO</span>
+        <h3 class="text-sm font-bold text-slate-900">2G/3G/4G EPC &amp; 5GC</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Attach SR, 5G Registration SR, PDU Session / PDN Setup SR, Paging SR, TAU &amp; GTP-U Packet Loss.</p>
+      </button>
+
+      <button type="button" data-domain-card="IMS" class="domain-overview-card text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-violet-400 hover:shadow-sm transition space-y-2.5 cursor-pointer">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200">IMS</span>
+        <h3 class="text-sm font-bold text-slate-900">VoLTE, VoNR &amp; VoWiFi</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">IMS Reg SR, VoLTE/VoNR CSSR &amp; DCR, Post-Dial Delay (PDD), SRVCC SR, and QCI-1/5QI-1 Setup SR.</p>
+      </button>
+
+      <button type="button" data-domain-card="IN/OCS" class="domain-overview-card text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-amber-400 hover:shadow-sm transition space-y-2.5 cursor-pointer">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">IN / OCS</span>
+        <h3 class="text-sm font-bold text-slate-900">Charging &amp; Prepaid</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Diameter Ro/Gy CCR SR, OCS Latency &amp; Timeouts, CAP IDP SR, Refill/UCIP SR, and SMS Delivery SR.</p>
+      </button>
+
+      <button type="button" data-domain-card="MPBN" class="domain-overview-card text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 hover:shadow-sm transition space-y-2.5 cursor-pointer">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">MPBN</span>
+        <h3 class="text-sm font-bold text-slate-900">IP/MPLS &amp; SecGW</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Interface Packet Loss/Discards, RTT &amp; Jitter (TWAMP), BGP/BFD Availability, and IPSec/IKEv2 SR.</p>
+      </button>
+
+      <button type="button" data-domain-card="RAN/CS" class="domain-overview-card text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-rose-400 hover:shadow-sm transition space-y-2.5 cursor-pointer">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">RAN / CS</span>
+        <h3 class="text-sm font-bold text-slate-900">Access &amp; Interworking</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">E-RAB / QoS Flow Setup SR, Intra-RAT Handover SR (X2/Xn/S1/N2), and CSFB Setup SR.</p>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- SHARED GLOBAL FOOTER (MOUNTED AUTOMATICALLY BY site-layout.js)            -->
+  <!-- ========================================================================= -->
+  <footer id="shared-footer" class="mt-auto bg-white border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-900">Telecom Hub</span>
+        <span class="text-slate-300">&bull;</span>
+        <span>Telecom Tools &amp; Learning Portal</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1.5">
+        <a href="index.html" class="hover:text-slate-900 font-medium transition">Home</a>
+        <a href="index.html#telecom-tools" class="hover:text-slate-900 font-medium transition">Telecom Tools</a>
+        <a href="index.html#telecom-learning" class="hover:text-slate-900 font-medium transition">Telecom Learning</a>
+        <span class="hidden sm:inline text-slate-300">|</span>
+        <span class="font-semibold text-slate-700">&copy; 2026 &middot; Designed and developed by <span class="text-red-600 font-bold">Vivek Anand</span>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: VERIFIED KPI LIBRARY ==================== -->
+  <div id="libraryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full max-w-5xl max-h-[88vh] rounded-2xl border border-slate-200 bg-white shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            Standards-Verified KPI Reference Library
+            <span id="modalLibCount" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">0 KPIs</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Built-in 3GPP, GSMA, IETF &amp; ITU-T reference KPIs — instant offline lookup</p>
+        </div>
+        <button id="btnCloseLibrary" type="button" aria-label="Close KPI Library" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 hover:text-slate-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-3 border-b border-slate-200 bg-white flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <input id="libSearchInput" type="text" placeholder="Filter KPIs by name, abbreviation, spec, or domain..."
+          class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 sm:w-80" />
+        <div id="libDomainFilters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="libTableBody" class="flex-1 overflow-y-auto p-4 sm:p-5 bg-slate-50/50 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER DRAWER: HISTORY & BOOKMARKS ==================== -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden"></div>
+  <aside id="historyDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-slate-200 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+      <h3 class="text-sm font-bold text-slate-900">Recent KPIs &amp; Bookmarks</h3>
+      <button id="btnCloseHistory" type="button" aria-label="Close History Drawer" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 hover:text-slate-800 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-700">Bookmarked KPIs</h4>
+          <button id="btnClearBookmarks" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">Clear all</button>
+        </div>
+        <div id="bookmarksList" class="space-y-2"></div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Recent Searches</h4>
+          <button id="btnClearRecent" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">Clear all</button>
+        </div>
+        <div id="recentList" class="space-y-2"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-2xl border border-slate-700">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+    <span id="toastMessage">Done</span>
+  </div>
+
+  <!-- Shared Navigation Bar & Footer across all webpages -->
+  <script src="site-layout.js"></script>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /**
+       * ============================================================================
+       * 1. DOMAIN CONFIGURATION & QUICK-TEST KPI CHIPS
+       * ============================================================================
+       */
+      const DOMAINS = [
+        { id: 'All',    label: 'All Domains' },
+        { id: 'PACO',   label: 'PACO' },
+        { id: 'IMS',    label: 'IMS' },
+        { id: 'IN/OCS', label: 'IN / OCS' },
+        { id: 'MPBN',   label: 'MPBN' },
+        { id: 'RAN/CS', label: 'RAN / CS' }
+      ];
+
+      const QUICK_CHIPS = {
+        'All':    ['VoLTE CSSR', '5G PDU Session SR', 'EPS Attach SR', 'Diameter Ro/Gy SR', 'MPBN Packet Loss', 'Post-Dial Delay (PDD)', 'SRVCC SR', 'E-RAB Setup SR'],
+        'PACO':   ['EPS Attach SR', '5G Registration SR', '5G PDU Session SR', 'PDN Connectivity SR', 'Paging Success Rate', 'GTP-U Packet Loss', 'TAU Success Rate'],
+        'IMS':    ['IMS Registration SR', 'VoLTE CSSR', 'VoLTE Call Drop Rate', 'Post-Dial Delay (PDD)', 'SRVCC SR', 'Dedicated Bearer QCI-1 SR'],
+        'IN/OCS': ['Diameter Ro/Gy SR', 'OCS Transaction Latency', 'CAP IDP Success Rate', 'Online Refill SR', 'SMS Delivery SR'],
+        'MPBN':   ['MPBN Packet Loss', 'MPBN RTT & Jitter', 'BGP & BFD Availability', 'IPSec/SecGW Tunnel SR'],
+        'RAN/CS': ['E-RAB Setup SR', 'Intra-RAT Handover SR', 'CSFB Success Rate']
+      };
+
+      const DOMAIN_STYLES = {
+        'PACO':   'bg-cyan-50 text-cyan-700 border-cyan-200',
+        'IMS':    'bg-violet-50 text-violet-700 border-violet-200',
+        'IN/OCS': 'bg-amber-50 text-amber-800 border-amber-200',
+        'MPBN':   'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'RAN/CS': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      /**
+       * ============================================================================
+       * 2. STANDARDS-VERIFIED OFFLINE KPI REFERENCE LIBRARY (25 CORE TELECOM KPIs)
+       * ============================================================================
+       */
+      function buildKpi(cfg) {
+        return {
+          ...cfg,
+          aliases: [
+            cfg.name.toLowerCase(),
+            cfg.abbreviation.toLowerCase(),
+            ...(cfg.aliases || []).map(a => a.toLowerCase())
+          ]
+        };
+      }
+
+      const VERIFIED_KPI_DB = [
+        // ==================== PACO (7 KPIs) ====================
+        buildKpi({
+          name: 'EPS Attach Success Rate',
+          abbreviation: 'EPS ASR',
+          domain: 'PACO',
+          technology: '4G LTE / EPC',
+          classification: 'Standardized (3GPP)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of UE-initiated 4G LTE EPS Attach procedures successfully completed by the MME (including authentication, HSS location update, and default EPS bearer setup).',
+          formula: {
+            expression: '(Successful EPS Attach Procedures / Attempted EPS Attach Procedures) × 100%',
+            numerator: 'Number of EPS Attach Complete (or Attach Accept sent, depending on vendor peg point) messages across MME',
+            denominator: 'Total number of EPS Attach Request messages received by MME (often excluding user-side rejects such as EMM #7/#11/#14 in operator "Network ASR" variants)',
+            varianceNote: '3GPP TS 32.450 / TS 32.426 defines raw attach counters, while vendors (Ericsson, Huawei, Nokia) commonly provide both "Total Attach SR" and "Network-Side Attach SR" (excluding subscriber/roaming rejections like EMM #7, #8, #11, #14, #15).'
+          },
+          significance: 'Primary accessibility KPI for 4G LTE Packet Core. A degraded Attach SR directly prevents subscribers from registering on LTE, causing "No Service" or fallback to 2G/3G.',
+          normalBehaviour: 'Typically ≥ 98.5% – 99.5% for Network-Side ASR (raw Total ASR may sit at 95% – 98% depending on roaming reject volume). Exact thresholds depend on operator SLA and exclusion rules.',
+          degradationSymptoms: {
+            whenDegraded: 'Decrease below baseline indicates UEs are failing to register on LTE, triggering repeated Attach Request storms and elevated EMM/ESM Reject counts.',
+            abnormalPattern: 'Sudden step-drop usually points to HSS/DRA Diameter S6a, SGW/PGW S11/S5, or DNS failures; localized drop in specific TACs points to S1-MME or eNodeB configuration issues.'
+          },
+          rootCauses: [
+            'HSS / DRA Diameter S6a timeouts, overload (Diameter 3002/3004), or authentication vector failures',
+            'Default PDN connectivity failure during piggybacked attach (EMM #19 with ESM #27/#33/#38 or GTPv2 #72/#73)',
+            'SGW/PGW IP pool exhaustion, Gx/Gy PCRF/OCS fail-close timeouts, or S11/S5 transport packet loss',
+            'MME DNS NAPTR/A resolution failure for APN or TAI FQDNs',
+            'Missing TAC configuration in MME or sudden roaming reject spike (EMM #11/#14) inflating denominator'
+          ],
+          troubleshootingProcedure: [
+            'Segment the drop by MME node, Tracking Area Code (TAC), and PLMN (Home vs. Inbound Roamers) to isolate scope.',
+            'Break down Attach Rejects by EMM Cause Code (e.g., EMM #17 Network Failure, #19 ESM Failure, #22 Congestion, #7/#11/#14 Subscriber/Roaming).',
+            'If EMM #19 dominates, inspect the embedded ESM cause (#26, #27, #33, #38) and check S11/S5 GTPv2-C Create Session Response causes.',
+            'If EMM #17 or authentication timeouts dominate, check S6a Diameter link status, AIR/AIA and ULR/ULA latency toward HSS/DRA.',
+            'Verify MME DNS query success rate for APN/SGW/PGW selection and confirm PGW IP pool utilization and Gx/Gy peer health.',
+            'Capture S1-MME + S6a + S11 traces for a failing IMSI to confirm the exact failing hop.'
+          ],
+          relevantElements: ['MME', 'HSS', 'DRA/DEA', 'SGW', 'PGW', 'eNodeB', 'DNS', 'S1-MME (S1AP/NAS)', 'S6a (Diameter)', 'S11/S5 (GTPv2-C)'],
+          correctiveActions: [
+            'Restore degraded S6a/Gx/Gy Diameter peer routes or fail over traffic to redundant HSS/DRA/PCRF instances.',
+            'Expand exhausted PGW UE IPv4/IPv6 pools or temporarily enable fail-open charging/policy only per operator change policy.',
+            'Correct missing TAC/APN entries in MME/DNS or reconcile HSS subscriber provisioning.',
+            'Enable MME overload control / T3346 backoff if signaling storms are saturating CPU.'
+          ],
+          relatedKPIs: ['PDN Connectivity SR', '5G Registration SR', 'Paging Success Rate', 'Diameter Ro/Gy SR'],
+          references: [
+            { title: '3GPP TS 32.450 — LTE Key Performance Indicators (KPI)', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 24.301 — EPS NAS Protocol (EMM/ESM Causes)', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['attach success rate', 'eps attach sr', 'lte attach sr', 'asr', 'mme attach success rate']
+        }),
+
+        buildKpi({
+          name: '5G Registration Success Rate',
+          abbreviation: '5G RSR',
+          domain: 'PACO',
+          technology: '5G Core / SA',
+          classification: 'Standardized (3GPP TS 28.554)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the ratio of successfully completed 5G Standalone (5GS) Initial, Mobility, and Periodic Registration procedures handled by the AMF.',
+          formula: {
+            expression: '(RM.RegInitSucc + RM.RegMobSucc + RM.RegPeriodSucc) / (RM.RegInitAtt + RM.RegMobAtt + RM.RegPeriodAtt) × 100%',
+            numerator: 'Total successful 5G Registration Complete / Accept procedures (often tracked separately for Initial vs. Mobility Registration)',
+            denominator: 'Total 5G Registration Request attempts received by AMF via N1/N2',
+            varianceNote: 'Defined in 3GPP TS 28.554 §6.2.1. Vendors often split Initial Registration SR from Mobility/Periodic Registration SR and offer an operator-filtered view excluding 5GMM #7/#11/#27.'
+          },
+          significance: 'Core accessibility KPI for 5G Standalone networks. Indicates whether 5G subscribers can successfully authenticate and register with the Service-Based Architecture (SBA).',
+          normalBehaviour: 'Typically ≥ 99.0% for Network-Side Initial Registration SR (raw total may vary if 4G-only SIMs attempt 5G SA and receive 5GMM #7 or #27).',
+          degradationSymptoms: {
+            whenDegraded: 'Drop below baseline causes 5G SA UEs to fail registration, fall back to 4G LTE, or loop on Registration Requests.',
+            abnormalPattern: 'Correlated spikes in HTTP/2 5xx on Nausf/Nudm/Npcf indicate SBA/NRF/SCP issues; high 5GMM #27/#7 points to UDM provisioning mismatch.'
+          },
+          rootCauses: [
+            'AUSF / UDM / ARPF authentication failure (Nausf_UEAuthentication HTTP 4xx/5xx or SUCI de-concealment key mismatch)',
+            'NRF / SCP service discovery or HTTP/2 TLS certificate/routing failure between AMF and UDM/PCF',
+            'UDM subscriber profile lacks 5GS subscription or N1 mode allowed flag (5GMM #7, #27)',
+            'N2 NGAP/SCTP instability between gNodeB and AMF or TAC/S-NSSAI slice mismatch'
+          ],
+          troubleshootingProcedure: [
+            'Separate Initial, Mobility, and Periodic Registration SRs on the AMF to determine which subtype degraded.',
+            'Inspect 5GMM Reject Cause distribution (#3 Illegal UE, #7 5GS not allowed, #11 PLMN not allowed, #27 N1 mode not allowed, #62 No network slices).',
+            'Review SBA HTTP/2 response codes on Nausf, Nudm (UECM/SDM), Npcf, and NRF discovery latency.',
+            'Verify SUCI Home Network Public Key ID alignment between USIMs and UDM.',
+            'Check N2 SCTP association stability and allowed S-NSSAI configuration between gNodeB and AMF.'
+          ],
+          relevantElements: ['AMF', 'AUSF', 'UDM/UDR', 'NRF', 'SCP', 'PCF', 'gNodeB', 'N1/N2 (NGAP/5G-NAS)', 'Nausf/Nudm (HTTP/2 SBA)'],
+          correctiveActions: [
+            'Restore degraded AUSF/UDM/SCP NF instances or renew expired SBA mTLS certificates.',
+            'Correct S-NSSAI / TAC mapping in AMF and gNodeB configurations.',
+            'Update UDM 5G SA subscription profiles or coordinate RAN barring if non-SA SIMs are camping on SA cells.'
+          ],
+          relatedKPIs: ['5G PDU Session SR', 'EPS Attach SR', 'Paging Success Rate', 'Intra-RAT Handover SR'],
+          references: [
+            { title: '3GPP TS 28.554 — 5G End-to-End Key Performance Indicators', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 24.501 — 5GS NAS Protocol (5GMM/5GSM)', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['5g registration sr', '5g rsr', 'amf registration success rate', 'rm.reginitsucc']
+        }),
+
+        buildKpi({
+          name: '5G PDU Session Establishment Success Rate',
+          abbreviation: '5G PDU Session SR',
+          domain: 'PACO',
+          technology: '5G Core / SA',
+          classification: 'Standardized (3GPP TS 28.554)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of 5G PDU Session Establishment requests that successfully allocate UE IP addressing, N4 UPF forwarding rules, and N2/N3 radio-user-plane tunnels.',
+          formula: {
+            expression: '(SM.PduSessionEstabSucc / SM.PduSessionEstabAtt) × 100%',
+            numerator: 'Number of successful PDU Session Establishment procedures completed by SMF (per S-NSSAI / DNN)',
+            denominator: 'Total number of PDU Session Establishment Request attempts received by SMF via N11 (Nsmf_PDUSession_CreateSMContext)',
+            varianceNote: 'Standardized in 3GPP TS 28.554 §6.2.3. Vendors report both SMF-level (before N2 radio setup) and End-to-End (including gNodeB PDU Session Resource Setup Response).'
+          },
+          significance: 'Determines whether registered 5G SA subscribers can establish data or IMS connectivity. Directly impacts mobile broadband, 5G FWA, private slices, and VoNR.',
+          normalBehaviour: 'Typically ≥ 99.0% – 99.5% per DNN/S-NSSAI under normal load; varies by DNN type (internet vs. ims vs. enterprise private DNN).',
+          degradationSymptoms: {
+            whenDegraded: 'Decrease indicates subscribers cannot open data/IMS sessions despite showing 5G signal bars.',
+            abnormalPattern: 'DNN-specific drops indicate IP pool, PCF policy, or CHF charging issues; slice-wide drops indicate UPF/N4 PFCP or gNodeB N2 failures.'
+          },
+          rootCauses: [
+            'N4 PFCP session establishment failure/timeout between SMF and UPF (PFCP #64, #73 No resources available)',
+            'SMF IPv4/IPv6 pool exhaustion or CGNAT port exhaustion for the specific DNN',
+            'N7 (PCF) session policy control or N40 (CHF) online charging HTTP/2 timeouts/5xx errors',
+            'Missing or unsubscribed DNN / S-NSSAI in UDM SM subscription data (5GSM #27, #33)',
+            'gNodeB rejecting PDU Session Resource Setup on N2 (radio admission failure or N3 GTP-U transport issue)'
+          ],
+          troubleshootingProcedure: [
+            'Filter PDU Session Establishment failures by DNN, S-NSSAI, SMF instance, and target UPF.',
+            'Inspect 5GSM Cause distribution (#26 Insufficient resources, #27 Unknown DNN, #38 Network failure, #43 Invalid PDU session identity).',
+            'Check N4 PFCP Heartbeat and Session Establishment Response causes between SMF and UPF.',
+            'Verify SMF UE IP pool utilization and check N7 (PCF) / N40 (CHF) HTTP/2 success rates and latencies.',
+            'Verify N2 PDU Session Resource Setup Failure causes returned by gNodeB.'
+          ],
+          relevantElements: ['SMF', 'UPF', 'AMF', 'PCF', 'CHF', 'UDM', 'gNodeB', 'N11 (HTTP/2)', 'N4 (PFCP)', 'N7/N40 (SBA)', 'N2/N3'],
+          correctiveActions: [
+            'Expand exhausted IP pools on SMF or rebalance DNN traffic across healthy UPFs.',
+            'Remediate N4 PFCP transport/firewall issues or restart/fail over overloaded UPF user-plane instances.',
+            'Fix missing DNN/S-NSSAI bindings in UDM, NRF, and SMF profiles.',
+            'Apply PCF/CHF fallback policies per operator guidelines if policy/charging NF is impaired.'
+          ],
+          relatedKPIs: ['5G Registration SR', 'PDN Connectivity SR', 'GTP-U Packet Loss', 'Dedicated Bearer QCI-1 SR'],
+          references: [
+            { title: '3GPP TS 28.554 — 5G End-to-End KPIs (SM.PduSessionEstab)', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 29.244 — Interface between Control & User Plane (PFCP)', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['pdu session establishment success rate', '5g pdu session sr', 'pdu session sr', 'sm.pdusessionestabsucc']
+        }),
+
+        buildKpi({
+          name: 'PDN Connectivity / Default Bearer Setup Success Rate',
+          abbreviation: 'PDN Connectivity SR',
+          domain: 'PACO',
+          technology: '4G LTE / EPC',
+          classification: 'Standardized (3GPP TS 32.450)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of 4G LTE PDN Connectivity Requests (for internet, IMS, or enterprise APNs) that successfully activate a Default EPS Bearer across MME, SGW, and PGW.',
+          formula: {
+            expression: '(Successful Default EPS Bearer Activations / Attempted PDN Connectivity Requests) × 100%',
+            numerator: 'Count of Activate Default EPS Bearer Context Accept messages (or S11/S5 Create Session Response with Cause #16 Request Accepted)',
+            denominator: 'Total PDN Connectivity Request (or Create Session Request) attempts per APN',
+            varianceNote: 'Can be measured on MME (NAS/S11 perspective) or on PGW/SGW (S5/S8 GTPv2-C perspective). Operator dashboards frequently track internet APN and IMS APN separately.'
+          },
+          significance: 'Critical for 4G data and VoLTE IMS APN activation. Degradation on the IMS APN immediately breaks VoLTE registration and voice calling.',
+          normalBehaviour: 'Typically ≥ 99.0% – 99.5% on primary internet and IMS APNs (excluding unsubscribed ESM #27/#33 rejects).',
+          degradationSymptoms: {
+            whenDegraded: 'Decline causes LTE users to lose mobile data or VoLTE registration while remaining attached to the radio network.',
+            abnormalPattern: 'If only IMS APN degrades while internet APN is healthy, suspect IMS PGW, PCRF Gx, or P-CSCF address allocation.'
+          },
+          rootCauses: [
+            'PGW IPv4/IPv6 address pool exhaustion returning GTPv2 #73 → ESM #26',
+            'PGW Diameter Gx (PCRF) or Gy (OCS) failure/timeout returning GTPv2 #72 → ESM #38',
+            'S11 or S5/S8 GTPv2-C peer unreachability (GTPv2 #100 Remote peer not responding)',
+            'CUPS Sx/PFCP failure between PGW-C and PGW-U',
+            'APN misconfiguration in HSS, MME DNS, or external RADIUS/AAA authentication failure (ESM #29)'
+          ],
+          troubleshootingProcedure: [
+            'Segregate failure counts by APN (internet vs. ims vs. corporate) and by SGW/PGW node.',
+            'Check ESM Cause codes (#26, #27, #29, #33, #38) and correlate with S11/S5 GTPv2-C Cause codes (#72, #73, #94, #100).',
+            'Audit PGW IP pool usage and CGNAT binding utilization for the affected APN.',
+            'Verify Gx (PCRF) and Gy (OCS) Diameter link availability, CCR-I success rates, and timeouts on the PGW.',
+            'Check S5/S8 GTPv2-C Echo path and CUPS Sx/PFCP health.'
+          ],
+          relevantElements: ['MME', 'SGW', 'PGW (PGW-C/PGW-U)', 'PCRF', 'OCS', 'HSS', 'DNS', 'S11/S5/S8 (GTPv2-C)', 'Gx/Gy (Diameter)'],
+          correctiveActions: [
+            'Add IP subnet blocks to exhausted PGW APN pools or reduce idle session timers cautiously.',
+            'Restore impaired Gx/Gy Diameter peers or route around failed DRA hops.',
+            'Fix DNS APN-to-PGW NAPTR/A records or reconcile HSS APN profiles.'
+          ],
+          relatedKPIs: ['EPS Attach SR', '5G PDU Session SR', 'IMS Registration SR', 'Diameter Ro/Gy SR'],
+          references: [
+            { title: '3GPP TS 29.274 — Evolved GTPv2-C Protocol', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 32.450 — EPC KPI Definitions', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['pdn connectivity sr', 'default bearer setup sr', 'create session success rate', 'gtpv2 create session sr']
+        }),
+
+        buildKpi({
+          name: 'Core Paging Success Rate',
+          abbreviation: 'Paging Success Rate',
+          domain: 'PACO',
+          technology: '4G LTE / 5G Core',
+          classification: 'Standardized (3GPP TS 32.450 / TS 28.554)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of Core-initiated Paging procedures (S1AP/NGAP Paging) for IDLE-mode UEs that receive a valid Service Request response from the subscriber.',
+          formula: {
+            expression: '(Successful Paging Responses [Service Request] / Total Core Paging Attempts) × 100%',
+            numerator: 'Number of UE Service Requests received in response to MME/AMF paging (often reported for 1st-attempt vs. Total after re-paging)',
+            denominator: 'Total number of Paging procedures initiated by MME/AMF (triggered by SGW/SMF Downlink Data Notification or MT voice/SMS)',
+            varianceNote: 'Significantly affected by paging strategy (Last-Visited eNB/gNB vs. TA-List vs. Full-TA) and vendor definition of 1st-page vs. overall multi-step paging success.'
+          },
+          significance: 'Essential for mobile-terminated (MT) VoLTE/VoNR calls, push notifications, and MT SMS. Low Paging SR directly causes missed calls and SIP 408/480 timeouts.',
+          normalBehaviour: 'Typically 90% – 96% overall (1st-attempt paging is often lower, ~82% – 90%), varying widely with mobility patterns, rural coverage, and implicit detach timer alignment.',
+          degradationSymptoms: {
+            whenDegraded: 'Decline leads to unanswered incoming calls (Q.850 #18/#20, SIP 480/408), delayed messaging, and elevated re-paging load on RAN.',
+            abnormalPattern: 'If 1st-attempt Paging SR drops sharply while overall Paging SR holds steady, check Tracking Area design or rapid UE mobility across TAs.'
+          },
+          rootCauses: [
+            'Implicit Detach Timer mismatch between MME/AMF and UE T3412/T3512 Periodic TAU/Registration timers (paging "ghost" UEs)',
+            'RAN paging channel (PCH/PO) congestion or eNodeB/gNodeB paging discard during busy hours',
+            'Tracking Area List (TAL) misconfiguration or missing S1/N2 mapping for eNodeBs/gNodeBs',
+            'Coverage holes, poor indoor RSRP/SINR, or VoLTE DRX/eDRX parameter mismatches',
+            'MME/AMF paging queue throttling or SGW/UPF DDN (Downlink Data Notification) storms'
+          ],
+          troubleshootingProcedure: [
+            'Compare 1st-Attempt vs. Overall Paging SR and break down by TAC, MME/AMF pool, and service type (Voice/QCI-5 vs. Data).',
+            'Audit MME/AMF Implicit Detach Timer vs. T3412/T3512 Periodic Update timers.',
+            'Check RAN-side Paging Discard / Paging Congestion counters on eNodeBs/gNodeBs in affected TACs.',
+            'Inspect S1-MME / N2 interfaces for Paging message drops or SCTP congestion.',
+            'Verify whether IoT/M2M devices using PSM/eDRX are skewing overall paging failure counts.'
+          ],
+          relevantElements: ['MME', 'AMF', 'SGW', 'SMF/UPF', 'eNodeB', 'gNodeB', 'S1AP/NGAP Paging', 'S11 DDN / N11'],
+          correctiveActions: [
+            'Optimize multi-step paging escalation (e.g., Last eNB → TA → TAL) and prioritize QCI-5/5QI-5 IMS paging.',
+            'Align MME/AMF implicit detach timers with T3412/T3512 to purge unreachable UEs promptly.',
+            'Expand RAN paging capacity (nB / pagingOccasion tuning) in congested Tracking Areas.'
+          ],
+          relatedKPIs: ['VoLTE CSSR', 'TAU Success Rate', 'EPS Attach SR', '5G Registration SR'],
+          references: [
+            { title: '3GPP TS 23.401 / TS 23.502 — Paging Procedures', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 28.554 — 5G Paging KPIs', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['paging success rate', 'psr', 'mme paging sr', 'amf paging sr']
+        }),
+
+        buildKpi({
+          name: 'GTP-U User Plane Packet Loss Rate',
+          abbreviation: 'GTP-U Packet Loss',
+          domain: 'PACO',
+          technology: '4G LTE / 5G Core',
+          classification: 'Industry-Standard / 3GPP TS 28.554',
+          unit: '%',
+          direction: 'Lower is Better',
+          description: 'Measures the percentage of user-plane GTP-U packets dropped or lost across S1-U, S5/S8-U, N3, or N9 interfaces between RAN and Packet Core gateways (SGW/PGW/UPF).',
+          formula: {
+            expression: '(Dropped or Lost GTP-U Packets / Total Transmitted or Received GTP-U Packets) × 100%',
+            numerator: 'Count of lost/discarded GTP-U packets (via sequence gap analysis, UPF/SGW drop counters, or active TWAMP/GTP-U echo probes)',
+            denominator: 'Total GTP-U user-plane packets transmitted/expected on S1-U/N3/N9/S5-U',
+            varianceNote: 'GTP-U sequence numbers are optional in normal 4G/5G bearers, so packet loss is often inferred via UPF/PGW buffer drop counters, router interface discards on N3/S1-U VRFs, or synthetic probes.'
+          },
+          significance: 'Directly controls TCP throughput, video buffering, gaming latency, and VoLTE/VoNR RTP voice quality (MOS). Even 0.5% – 1% loss severely degrades TCP throughput.',
+          normalBehaviour: 'Typically < 0.01% – 0.05% on fiber backhaul/core links; voice bearers (QCI-1/5QI-1) require < 0.1% end-to-end core/transport loss per ITU-T Y.1541.',
+          degradationSymptoms: {
+            whenDegraded: 'Increase causes sluggish data speeds despite strong RF signal, robotic/choppy VoLTE audio, and TCP retransmissions.',
+            abnormalPattern: 'Loss correlated with packet size > 1400 bytes indicates MTU fragmentation/blackholing; bursty loss during peak hours indicates QoS policing or link congestion.'
+          },
+          rootCauses: [
+            'MPBN/backhaul link congestion, microbursts, or QoS shaper/policer tail-drops on S1-U/N3/SGi/N6',
+            'Path MTU mismatch along GTP-U + IPSec/MPLS encapsulation causing silent fragmentation drops',
+            'UPF / PGW-U / SGW-U forwarding engine CPU/DPDK ring buffer saturation or hardware line-card fault',
+            'Optical transceiver degradation or CRC errors on core/backhaul transport ports',
+            'Missing/stale TEID causing GTP-U Error Indication floods'
+          ],
+          troubleshootingProcedure: [
+            'Identify whether drops occur on ingress or egress of UPF/SGW/PGW or on intermediate MPBN routers.',
+            'Check UPF/PGW-U drop reason counters (QoS policer, unknown TEID, MTU exceeded, forwarding buffer overflow).',
+            'Inspect MPBN/backhaul interfaces carrying S1-U/N3/N9 VRFs for output queue drops, CRC errors, and optical power alarms.',
+            'Run DF-bit ping tests across S1-U/N3 paths to rule out MTU mismatches (account for GTP-U + IP + IPSec overhead).',
+            'Verify DSCP-to-MPLS EXP QoS markings so QCI-1/5QI-1 voice traffic maps to EF/Expedited Forwarding queues.'
+          ],
+          relevantElements: ['UPF', 'SGW-U', 'PGW-U', 'eNodeB', 'gNodeB', 'MPBN PE/P Routers', 'SecGW', 'S1-U / N3 / N9 (GTP-U UDP 2152)'],
+          correctiveActions: [
+            'Upgrade congested backhaul/MPBN trunks or adjust QoS queue buffers and WRED profiles.',
+            'Standardize interface MTU (e.g., jumbo frames ≥ 1600–9000 bytes in transport) and apply TCP MSS clamping on SGi/N6.',
+            'Replace faulty SFPs/fibers causing CRC errors or rebalance sessions off overloaded UPF blades.'
+          ],
+          relatedKPIs: ['MPBN Packet Loss', 'MPBN RTT & Jitter', 'VoLTE Call Drop Rate', '5G PDU Session SR'],
+          references: [
+            { title: '3GPP TS 29.281 — GPRS Tunnelling Protocol User Plane (GTPv1-U)', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: 'ITU-T Y.1541 — Network Performance Objectives for IP-Based Services', url: 'https://www.itu.int/' }
+          ],
+          aliases: ['gtp-u packet loss', 'gtpu packet loss', 'user plane packet loss', 'n3 packet loss', 's1-u packet loss']
+        }),
+
+        buildKpi({
+          name: 'Tracking Area Update (TAU) Success Rate',
+          abbreviation: 'TAU Success Rate',
+          domain: 'PACO',
+          technology: '4G LTE / EPC',
+          classification: 'Standardized (3GPP TS 32.450)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of LTE Tracking Area Update procedures (Intra-MME, Inter-MME, Periodic, and Combined TA/LA) successfully accepted by the MME.',
+          formula: {
+            expression: '(Successful TAU Procedures / Attempted TAU Procedures) × 100%',
+            numerator: 'Count of TAU Accept (or TAU Complete when GUTI reallocated) messages across Intra-MME and Inter-MME TAUs',
+            denominator: 'Total TAU Request messages received by the MME',
+            varianceNote: 'Vendors split Periodic TAU, Intra-MME Normal TAU, and Inter-MME (S10) TAU. Inter-MME TAU failures are frequently masked if only combined TAU SR is monitored.'
+          },
+          significance: 'Key mobility KPI ensuring seamless movement across Tracking Areas and MME pools without dropping active sessions or losing reachability.',
+          normalBehaviour: 'Typically ≥ 99.0% for Intra-MME/Periodic TAU and ≥ 98.0% – 99.0% for Inter-MME (S10) TAU.',
+          degradationSymptoms: {
+            whenDegraded: 'Decrease leads to forced re-attaches, interrupted active data/VoLTE sessions during mobility, and elevated signaling load.',
+            abnormalPattern: 'Inter-MME TAU drop specifically points to S10 DNS/GTPv2 context transfer issues or SGW relocation failures.'
+          },
+          rootCauses: [
+            'S10 Context Request failures/timeouts between old MME and new MME (GTPv2 #64 Context Not Found)',
+            'DNS resolution failure for old-MME GUTI/TAI FQDN during Inter-MME mobility',
+            'SGW relocation S11 Create Session failure or SGs interface failure during Combined TA/LA update',
+            'Subscriber context purged in old MME before UE returned from coverage hole (EMM #9/#10 Implicitly Detached)'
+          ],
+          troubleshootingProcedure: [
+            'Split TAU SR into Periodic, Intra-MME, Inter-MME (with/without SGW change), and Combined TA/LA.',
+            'Review EMM Reject causes in TAU Reject (#9 UE identity cannot be derived, #10 Implicitly detached, #15 No suitable cells, #17 Network failure).',
+            'For Inter-MME drops, check S10 GTPv2-C Context Request/Response and MME DNS lookup success rates.',
+            'For Combined TA/LA drops, check SGsAP Location Update success rate between MME and MSC/VLR.'
+          ],
+          relevantElements: ['MME (Source/Target)', 'SGW', 'HSS', 'MSC/VLR', 'DNS', 'S10 (GTPv2-C)', 'S11', 'SGsAP'],
+          correctiveActions: [
+            'Correct missing S10 peer IP/DNS entries or firewall rules between MME pools.',
+            'Reconcile TAI/LAI mapping tables on MME and MSC for Combined TA/LA updates.',
+            'Tune Tracking Area borders away from major highways/railways to reduce ping-pong TAUs.'
+          ],
+          relatedKPIs: ['EPS Attach SR', 'Paging Success Rate', 'CSFB Success Rate', 'Intra-RAT Handover SR'],
+          references: [
+            { title: '3GPP TS 24.301 — Tracking Area Updating Procedure', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['tau success rate', 'tau sr', 'tracking area update sr', 'mobility registration update sr']
+        }),
+
+        // ==================== IMS (6 KPIs) ====================
+        buildKpi({
+          name: 'IMS Initial Registration Success Rate',
+          abbreviation: 'IMS Registration SR',
+          domain: 'IMS',
+          technology: 'IMS (VoLTE / VoNR / VoWiFi)',
+          classification: 'Standardized (3GPP TS 32.409 / GSMA IR.92)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of initial SIP REGISTER requests from UEs that successfully authenticate (via 401 Challenge + AKA) and complete IMS registration with a 200 OK.',
+          formula: {
+            expression: '(Initial SIP REGISTER 200 OK / [Initial SIP REGISTER Attempts − Expected 401 Auth Challenges]) × 100%',
+            numerator: 'Count of final SIP 200 OK responses to Initial REGISTER (2nd REGISTER carrying Authorization header)',
+            denominator: 'Count of Initial REGISTER attempts (excluding the normal initial 401 Unauthorized challenge step)',
+            varianceNote: 'Exact pegging differs between P-CSCF, I-CSCF, and S-CSCF counters. Be careful not to count the mandatory 401 AKA challenge as a failure.'
+          },
+          significance: 'Foundational availability KPI for VoLTE, VoNR, and VoWiFi. Unregistered UEs cannot place or receive IMS voice/video calls and fall back to CSFB or lose voice service entirely.',
+          normalBehaviour: 'Typically ≥ 99.0% – 99.5% for Network-Side Initial Registration SR (after excluding unprovisioned 403 USER_UNKNOWN UEs).',
+          degradationSymptoms: {
+            whenDegraded: 'Drop causes widespread loss of VoLTE/VoNR icon on handsets, increased CSFB traffic, and failed terminating VoLTE calls (SIP 480).',
+            abnormalPattern: 'Simultaneous drop in 3rd-party REGISTER to TAS indicates ISC/TAS issues rather than UE-to-CSCF access issues.'
+          },
+          rootCauses: [
+            'Diameter Cx (UAR/UAA, MAR/MAA, SAR/SAA) timeouts or failures between I-CSCF/S-CSCF and HSS (Diameter 3002/3004/5001)',
+            'P-CSCF IPSec Security Association (SA) negotiation failure or Gm port/MTU fragmentation issues',
+            'S-CSCF selection failure via DNS/ENUM or I-CSCF server assignment error',
+            'PCRF Rx signaling error or IMS APN default bearer (QCI-5/5QI-5) drops during registration',
+            'Subscriber missing IMS profile / IMPU / IMPI in HSS (SIP 403 Forbidden)'
+          ],
+          troubleshootingProcedure: [
+            'Break down failed REGISTER responses by SIP Status Code (403 Forbidden, 408 Timeout, 500 Server Error, 503 Service Unavailable, 504 Server Timeout).',
+            'Compare P-CSCF vs. I-CSCF vs. S-CSCF registration counters to isolate which CSCF layer is rejecting.',
+            'Inspect Diameter Cx (UAR/MAR/SAR) success rate, latency, and Experimental-Result-Codes toward HSS/DRA.',
+            'Check P-CSCF IPSec SA table utilization and Gm interface fragmentation/packet loss.',
+            'Verify 3rd-party REGISTER toward TAS/SCC-AS if IMS registration succeeds on S-CSCF but supplementary services fail.'
+          ],
+          relevantElements: ['P-CSCF (SBC)', 'I-CSCF', 'S-CSCF', 'HSS/UDM', 'DRA', 'TAS', 'Gm (SIP/IPSec)', 'Mw (SIP)', 'Cx (Diameter)'],
+          correctiveActions: [
+            'Restore Cx Diameter connectivity to HSS/DRA or fail over S-CSCF/HSS peers.',
+            'Reconcile HSS IMS subscription provisioning (IMPU/IMPI/iFC) for affected subscriber batches.',
+            'Fix P-CSCF IPSec crypto/MTU settings or scale P-CSCF session capacity.'
+          ],
+          relatedKPIs: ['VoLTE CSSR', 'PDN Connectivity SR', 'Dedicated Bearer QCI-1 SR', 'Post-Dial Delay (PDD)'],
+          references: [
+            { title: '3GPP TS 32.409 — IMS Performance Measurements', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 24.229 — IP Multimedia Call Control (SIP/SDP)', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['ims registration sr', 'ims initial registration success rate', 'volte registration sr', 'sip register sr']
+        }),
+
+        buildKpi({
+          name: 'VoLTE / VoNR Call Setup Success Rate',
+          abbreviation: 'VoLTE CSSR',
+          domain: 'IMS',
+          technology: 'IMS (VoLTE / VoNR / VoWiFi)',
+          classification: 'Industry-Standard (GSMA IR.92 / 3GPP TS 32.409)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of originating or terminating VoLTE/VoNR SIP INVITE call attempts that successfully reach ringing (SIP 180 Ringing) or answer (200 OK), excluding normal user-side rejections.',
+          formula: {
+            expression: '(Calls Reaching 180 Ringing / 183+Alerting or 200 OK) / (Total Valid SIP INVITE Attempts − Early Caller CANCEL) × 100%',
+            numerator: 'Count of SIP INVITE sessions that receive 180 Ringing (or 200 OK directly) — some operators also count valid user-busy 486/603 as network-successful attempts',
+            denominator: 'Total initial SIP INVITE requests (excluding retransmissions and optionally excluding early caller-abandoned 487)',
+            varianceNote: 'CRITICAL VARIANCE: Operators vary widely on whether SIP 480 (Unreachable), 486 (Busy), 487 (Cancel), and 603 (Decline) are excluded from the denominator ("Network CSSR") or included ("End-to-End CSSR"). Always verify your OSS formula.'
+          },
+          significance: 'The premier voice accessibility KPI for 4G/5G operators. Directly tracks whether subscribers can successfully establish voice calls.',
+          normalBehaviour: 'Typically ≥ 98.5% – 99.5% for Network CSSR (End-to-End CSSR including user-unreachable/busy is typically lower, ~85% – 92%).',
+          degradationSymptoms: {
+            whenDegraded: 'Decrease means subscribers hear silence, fast-busy, or immediate call failure before ringing.',
+            abnormalPattern: 'Split by On-Net vs. Off-Net (Interconnect/MGCF/IBCF): Off-Net-only drops point to IBCF/MGCF/carrier trunks; On-Net drops point to PCRF Rx, QCI-1 bearer, TAS, or paging.'
+          },
+          rootCauses: [
+            'Dedicated voice bearer (QCI-1 / 5QI-1) setup failure or PCRF/PCF Rx/N5 session binding error (Diameter 5065 / 3002 → SIP 503)',
+            'SDP codec/precondition mismatch (EVS/AMR-WB vs. G.711) without TrGW transcoding (SIP 488 Not Acceptable Here)',
+            'Terminating UE paging failure or stale IMS registration causing SIP 408 Timeout / 480 Temporarily Unavailable',
+            'OCS / TAS online charging Diameter Ro timeout or failure during call setup',
+            'Interconnect IBCF/MGCF trunk congestion (Q.850 #34 / #41 → SIP 503) or ENUM/DNS routing errors'
+          ],
+          troubleshootingProcedure: [
+            'Segment CSSR by Call Direction (MO vs. MT), Call Type (VoLTE-to-VoLTE, VoLTE-to-CS/PSTN, Interconnect), and IMS node (P-CSCF, S-CSCF, TAS, IBCF/MGCF).',
+            'Analyze top failing SIP 4xx/5xx/6xx codes AND their embedded Reason (Q.850) and Warning (399) headers.',
+            'If SIP 503 + Q.850 #41 spikes: check P-CSCF↔PCRF Rx AAR/AAA (look for 5065/3002/3004) and Dedicated Bearer (QCI-1) Setup SR.',
+            'If SIP 488 spikes: compare SDP media offers/answers and check IBCF/TrGW codec transcoding resources.',
+            'If SIP 408/504 spikes: trace SIP ladder to identify non-responding hop (UE paging, TAS, OCS Ro, or carrier SBC).'
+          ],
+          relevantElements: ['P-CSCF', 'S-CSCF', 'TAS/MMTel', 'IBCF/TrGW', 'MGCF/MGW', 'PCRF/PCF', 'OCS', 'PGW/SMF', 'eNodeB/gNodeB', 'Gm/Mw/ISC/Rx/Ro'],
+          correctiveActions: [
+            'Fix DRA Gx-to-Rx session binding so PCRF locates active IP-CAN sessions (resolves Diameter 5065).',
+            'Restore QCI-1/5QI-1 radio/core bearer capacity or adjust codec/transcoding profiles on IBCF/TrGW.',
+            'Reroute congested interconnect trunks (Q.850 #34) or mitigate OCS Ro latency.',
+            'Remediate RAN paging congestion if MT SIP 408/480 dominates.'
+          ],
+          relatedKPIs: ['Dedicated Bearer QCI-1 SR', 'Post-Dial Delay (PDD)', 'VoLTE Call Drop Rate', 'IMS Registration SR', 'Paging Success Rate'],
+          references: [
+            { title: 'GSMA IR.92 — IMS Profile for Voice and SMS', url: 'https://www.gsma.com/' },
+            { title: '3GPP TS 32.409 — IMS Performance Measurements', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['volte cssr', 'vonr cssr', 'volte call setup success rate', 'ims cssr', 'call setup success rate']
+        }),
+
+        buildKpi({
+          name: 'VoLTE / VoNR Call Drop Rate',
+          abbreviation: 'VoLTE Call Drop Rate',
+          domain: 'IMS',
+          technology: 'IMS (VoLTE / VoNR / VoWiFi)',
+          classification: 'Industry-Standard (3GPP TS 32.450 / GSMA IR.92)',
+          unit: '%',
+          direction: 'Lower is Better',
+          description: 'Measures the percentage of established VoLTE/VoNR voice calls (after 200 OK / ACK) that terminate abnormally before either party intentionally hangs up.',
+          formula: {
+            expression: '(Abnormal VoLTE/VoNR Call Releases / Total Established VoLTE/VoNR Calls) × 100%',
+            numerator: 'Count of abnormal QCI-1/5QI-1 E-RAB/QoS Flow releases (RAN perspective) OR abnormal SIP BYE with non-normal Reason / RTP timeout / PCRF Rx Abort-Session (IMS perspective)',
+            denominator: 'Total established QCI-1/5QI-1 calls (or total answered SIP 200 OK voice calls)',
+            varianceNote: 'Tracked at TWO layers: RAN VoLTE DCR (abnormal QCI-1 E-RAB release per 3GPP TS 32.450) and IMS Core VoLTE DCR (RTP inactivity BYE, P-CSCF Rx ASR, TAS/IBCF abnormal release). Correlating both is essential.'
+          },
+          significance: 'Primary voice retainability KPI. High drop rates directly cause severe customer complaints and regulatory SLA breaches.',
+          normalBehaviour: 'Typically < 0.2% – 0.5% for mature LTE/VoLTE networks (may be higher in early 5G VoNR deployments or poor-coverage rural clusters).',
+          degradationSymptoms: {
+            whenDegraded: 'Increase means established voice calls abruptly cut off mid-conversation, often preceded by silence (one-way/no-way audio) or failed handover/SRVCC.',
+            abnormalPattern: 'Drops at exact fixed intervals (e.g., 10s, 15s, or 30s) point to RTP inactivity timers or SIP Session-Timer (RFC 4028) re-INVITE/UPDATE failures.'
+          },
+          rootCauses: [
+            'Poor RF coverage (RSRP/SINR), interference, or failed Intra-LTE/NR handover / failed SRVCC to 3G/2G',
+            'RTP media timeout (no RTP packets for 10–20s) caused by S1-U/N3/Mb transport packet loss, firewall/NAT timeout, or TrGW/MGW failure',
+            'SIP Session-Timer (re-INVITE/UPDATE) expiry or IPSec SA mismatch on P-CSCF',
+            'Prepaid OCS mid-call quota exhaustion or Gy/Ro timeout terminating session (if misclassified as abnormal)',
+            'Core bearer drop (PGW/UPF crash or PCRF Rx Abort-Session-Request)'
+          ],
+          troubleshootingProcedure: [
+            'Compare RAN QCI-1/5QI-1 DCR vs. IMS Core (P-CSCF/TAS/IBCF) DCR to determine whether drops originate in RF/RAN or Core/Media plane.',
+            'Analyze release cause breakdown: Radio Link Failure (RLF), SRVCC failure, RTP Inactivity Timeout, SIP Session Timer Expiry, or Bearer Lost (Rx ASR).',
+            'Plot call duration histogram of dropped calls: spikes at 10–30s strongly indicate RTP media path / NAT / firewall issues; spikes at 15–30 min indicate SIP Session-Timer issues.',
+            'Check SRVCC Handover Success Rate and Intra-RAT Handover SR in affected cell clusters.',
+            'Inspect S1-U/N3/Mb transport packet loss and TrGW/BGW/SBC media alarms.'
+          ],
+          relevantElements: ['eNodeB/gNodeB', 'P-CSCF/ATCF', 'S-CSCF', 'TAS', 'TrGW/MRF', 'PGW/UPF', 'PCRF/PCF', 'Gm/Mb/S1-U/N3 (SIP & RTP)'],
+          correctiveActions: [
+            'Optimize RF coverage, neighbor relations, and SRVCC A2/B2 thresholds in high-drop clusters.',
+            'Fix asymmetric routing, firewall UDP timeouts, or MTU/QoS issues causing RTP inactivity drops.',
+            'Align SIP Session-Expires (RFC 4028) timers across P-CSCF, TAS, and interconnect SBCs.',
+            'Resolve UPF/SGW/TrGW media plane alarms or hardware faults.'
+          ],
+          relatedKPIs: ['SRVCC SR', 'Dedicated Bearer QCI-1 SR', 'GTP-U Packet Loss', 'Intra-RAT Handover SR', 'VoLTE CSSR'],
+          references: [
+            { title: '3GPP TS 32.450 — E-RAB Retainability (QCI-1)', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: 'GSMA IR.92 — VoLTE Media & Retainability', url: 'https://www.gsma.com/' }
+          ],
+          aliases: ['volte call drop rate', 'volte dcr', 'vonr dcr', 'call drop rate', 'qci-1 drop rate']
+        }),
+
+        buildKpi({
+          name: 'Post-Dial Delay',
+          abbreviation: 'Post-Dial Delay (PDD)',
+          domain: 'IMS',
+          technology: 'IMS / CS / Voice',
+          classification: 'Standardized (ITU-T E.721 / GSMA IR.92)',
+          unit: 's (or ms)',
+          direction: 'Lower is Better',
+          description: 'Measures the elapsed time from when the originating UE sends the initial SIP INVITE (call initiation) until it receives the first alerting response (SIP 180 Ringing or 183 Session Progress with early media).',
+          formula: {
+            expression: 'Mean / P95 [ Timestamp(SIP 180 Ringing or 183 Early Media) − Timestamp(Initial SIP INVITE) ]',
+            numerator: 'Sum of setup delays across all alerting calls (or 95th percentile distribution)',
+            denominator: 'Total number of calls reaching 180 Ringing / 183 Alerting',
+            varianceNote: 'Measured on P-CSCF (Gm), S-CSCF, or drive-test UE logs. VoLTE-to-VoLTE PDD is significantly lower than VoLTE-to-CS/PSTN or CSFB PDD.'
+          },
+          significance: 'Major voice QoE metric. Excessive PDD (> 5–6 seconds) causes callers to think the call failed and hang up early (driving up SIP 487 abandon rates).',
+          normalBehaviour: 'Typically 1.0 – 2.5 seconds for VoLTE-to-VoLTE on-net; 2.5 – 4.5 seconds for VoLTE-to-PSTN/3G; CSFB typically 4.5 – 7.0 seconds.',
+          degradationSymptoms: {
+            whenDegraded: 'Increase causes noticeable silence after pressing Dial and drives higher caller abandon rates (SIP 487).',
+            abnormalPattern: 'PDD spikes of exact multiples (e.g., +0.5s, +1.5s, +3.5s) strongly indicate SIP UDP retransmissions (Timer T1=500ms) or DNS/Diameter primary-peer timeouts failing over to secondary.'
+          },
+          rootCauses: [
+            'Slow terminating UE paging (multiple re-paging cycles across large Tracking Area Lists)',
+            'Delayed QCI-1/5QI-1 dedicated bearer setup or slow PCRF/PCF Rx/Gx negotiation',
+            'Slow OCS/IN Diameter Ro or CAP credit-control lookup during originating/terminating TAS execution',
+            'ENUM/DNS lookup timeouts or failed primary SIP peer requiring failover after Timer B/T1 retries',
+            'Excessive SIP precondition (RFC 3312) PRACK/UPDATE round-trips or slow interconnect carrier response'
+          ],
+          troubleshootingProcedure: [
+            'Segment PDD by call leg: MO-to-TAS, TAS-to-Terminating Paging, Terminating Bearer Setup, and Interconnect (IBCF/MGCF).',
+            'Inspect timestamp deltas between SIP INVITE → 100 Trying → 183 Session Progress → PRACK → UPDATE → 180 Ringing in ladder traces.',
+            'Check Diameter latency on Rx (PCRF), Ro (OCS), Sh (HSS), and ENUM/DNS response times.',
+            'Check 1st-attempt Paging Success Rate if delay occurs between terminating S-CSCF INVITE and UE 100/183.',
+            'Verify SIP transport (TCP/TLS vs. UDP fragmentation) and check for SIP Timer T1 retransmissions.'
+          ],
+          relevantElements: ['P-CSCF', 'S-CSCF', 'TAS', 'PCRF/PCF', 'OCS', 'ENUM/DNS', 'MME/AMF (Paging)', 'IBCF/MGCF'],
+          correctiveActions: [
+            'Remove unreachable primary DNS/ENUM/Diameter peers causing timeout-before-failover delays.',
+            'Optimize paging strategy (Last-eNB first) for QCI-5 IMS traffic.',
+            'Tune OCS/PCRF latency and optimize SDP precondition / codec negotiation flows.'
+          ],
+          relatedKPIs: ['VoLTE CSSR', 'Paging Success Rate', 'OCS Transaction Latency', 'Dedicated Bearer QCI-1 SR'],
+          references: [
+            { title: 'ITU-T E.721 — Network Grade of Service Parameters for Circuit-Switched Services', url: 'https://www.itu.int/' },
+            { title: 'GSMA IR.92 — VoLTE Call Setup Timing', url: 'https://www.gsma.com/' }
+          ],
+          aliases: ['pdd', 'post-dial delay', 'post dial delay', 'call setup time', 'cst']
+        }),
+
+        buildKpi({
+          name: 'SRVCC Handover Success Rate',
+          abbreviation: 'SRVCC SR',
+          domain: 'IMS',
+          technology: 'IMS / 4G EPC / CS',
+          classification: 'Standardized (3GPP TS 23.216 / TS 32.450)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of Single Radio Voice Call Continuity (SRVCC) handovers of an active VoLTE call from 4G LTE to 3G UMTS or 2G GSM that complete without dropping the voice call.',
+          formula: {
+            expression: '(Successful SRVCC Handovers / Attempted SRVCC Handovers) × 100%',
+            numerator: 'Number of completed SRVCC handovers (MME Sv PS-to-CS Complete Notification / eNB Handover Execution Success)',
+            denominator: 'Total SRVCC handover attempts triggered (S1AP Handover Required with SRVCC indicator)',
+            varianceNote: 'Can be split into SRVCC Preparation SR (MME ↔ eMSC Sv interface + Target RNC/BSC resource reservation) and SRVCC Execution SR (UE radio switch + ATCF/SCC-AS media anchoring).'
+          },
+          significance: 'Crucial for voice continuity at LTE coverage edges. Failed SRVCC almost always results in an immediate mid-call VoLTE drop.',
+          normalBehaviour: 'Typically ≥ 96.0% – 98.5% depending on 2G/3G target layer quality and eSRVCC (ATCF/ATGW) deployment.',
+          degradationSymptoms: {
+            whenDegraded: 'Decrease directly drives up VoLTE Call Drop Rate along LTE coverage borders, indoors, and highways.',
+            abnormalPattern: 'Low Preparation SR points to Sv/MSC/target-RAN configuration mismatch; low Execution SR points to late B2 RF threshold triggering or missing target neighbors.'
+          },
+          rootCauses: [
+            'Late SRVCC triggering (B2 RSRP threshold too low, causing UE to lose LTE before Handover Command arrives)',
+            'Missing or mismatched 3G/2G neighbor definitions (LAC/CI/RNC-ID) between eNodeB, MME, and eMSC',
+            'Sv interface (GTPv2) timeout/error between MME and SRVCC-enhanced MSC',
+            'ATCF / ATGW / SCC-AS session transfer failure (Mw/I2 SIP INVITE to STN-SR failing)',
+            'Target 3G/2G cell congestion or missing STN-SR / C-MSISDN in HSS subscriber profile'
+          ],
+          troubleshootingProcedure: [
+            'Split failures into SRVCC Preparation Failures vs. SRVCC Execution Failures.',
+            'For Preparation failures: check Sv interface (MME ↔ eMSC) GTPv2 causes, target LAC/RNC mapping, and target 2G/3G cell congestion.',
+            'Verify STN-SR and C-MSISDN attributes are present in HSS S6a ULA and sent to MME.',
+            'Check IMS ATCF/SCC-AS SIP INVITE (STN-SR) session transfer logs for SIP 4xx/5xx errors.',
+            'For Execution failures: audit LTE-to-3G/2G B2 measurement thresholds and verify target cell RF quality/neighbors.'
+          ],
+          relevantElements: ['eNodeB', 'MME', 'eMSC', 'ATCF/ATGW', 'SCC-AS', 'HSS', 'RNC/BSC', 'Sv (GTPv2)', 'I2/Mw (SIP)'],
+          correctiveActions: [
+            'Raise B2 RSRP threshold slightly so SRVCC initiates before LTE radio link fails.',
+            'Audit and reconcile LAC/RAC/RNC-ID tables across eNodeB, MME, and eMSC.',
+            'Fix STN-SR provisioning in HSS and verify eSRVCC ATCF/ATGW anchoring routes.'
+          ],
+          relatedKPIs: ['VoLTE Call Drop Rate', 'Intra-RAT Handover SR', 'CSFB Success Rate'],
+          references: [
+            { title: '3GPP TS 23.216 — Single Radio Voice Call Continuity (SRVCC)', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['srvcc sr', 'srvcc handover success rate', 'esrvcc sr', 'srvcc success rate']
+        }),
+
+        buildKpi({
+          name: 'Dedicated Bearer (QCI-1 / 5QI-1) Setup Success Rate',
+          abbreviation: 'Dedicated Bearer QCI-1 SR',
+          domain: 'IMS',
+          technology: 'IMS / 4G EPC / 5GC',
+          classification: 'Standardized (3GPP TS 32.450 / TS 28.554)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of network-initiated Dedicated Voice Bearer (4G QCI-1) or Conversational Voice QoS Flow (5G 5QI-1) activation attempts triggered by PCRF/PCF during VoLTE/VoNR call setup that succeed.',
+          formula: {
+            expression: '(Successful QCI-1 / 5QI-1 Dedicated Bearer Activations / Attempted QCI-1 / 5QI-1 Activations) × 100%',
+            numerator: 'Count of Activate Dedicated EPS Bearer Context Accept (or 5G PDU Session Modification Complete for 5QI-1)',
+            denominator: 'Total Create Bearer Requests (S5/S11) or Npcf_SMPolicyControl Update triggers for QCI-1/5QI-1',
+            varianceNote: 'Can be observed on PCRF (Rx/Gx), PGW/SMF (S5/N11), MME/AMF (S11/N2), or eNodeB/gNodeB (E-RAB/DRB QCI-1/5QI-1 Setup SR).'
+          },
+          significance: 'Essential bridge between IMS signaling and PACO/RAN voice media. Without QCI-1/5QI-1, VoLTE/VoNR calls fail precondition checks (SIP 503/488) or suffer severe audio distortion.',
+          normalBehaviour: 'Typically ≥ 99.0% – 99.5% across Core and RAN.',
+          degradationSymptoms: {
+            whenDegraded: 'Drop directly degrades VoLTE/VoNR CSSR with SIP 503 or 488 and causes call setup timeouts.',
+            abnormalPattern: 'If Core Create Bearer succeeds on PGW but fails on eNodeB/gNodeB, suspect RAN admission control or UE capability issues.'
+          },
+          rootCauses: [
+            'PCRF/PCF Gx RAR / N7 SmPolicyUpdate failure or timeout toward PGW/SMF',
+            'RAN Radio Admission Control rejecting QCI-1/5QI-1 due to cell PRB congestion or license limits',
+            'MME/AMF or UE rejecting bearer setup due to missing VoLTE/QCI-1 capability or simultaneous handover collision',
+            'PFCP/N4 QER rule installation failure on UPF/PGW-U'
+          ],
+          troubleshootingProcedure: [
+            'Compare Core-level Create Bearer SR (PGW/SMF/MME) against RAN-level QCI-1/5QI-1 Setup SR (eNodeB/gNodeB).',
+            'Inspect GTPv2 Create Bearer Response causes (e.g., #73 No resources, #110 Temporarily rejected due to handover in progress) and S1AP/NGAP failure causes.',
+            'Check Rx (P-CSCF↔PCRF) and Gx (PCRF↔PGW) Diameter RAR/RAA logs for mismatches or timeouts.',
+            'Check RAN cell load, VoLTE admission licenses, and GBR QoS parameters (ARP/MBR/GBR).'
+          ],
+          relevantElements: ['P-CSCF', 'PCRF/PCF', 'PGW/SMF', 'UPF', 'MME/AMF', 'eNodeB/gNodeB', 'Rx/Gx/N5/N7', 'S5/S11/N11'],
+          correctiveActions: [
+            'Tune RAN QCI-1/5QI-1 admission thresholds and ARP preemption policies to prioritize voice over best-effort data.',
+            'Resolve PCRF/PCF Gx/N7 Diameter or HTTP/2 timeouts and ensure valid GBR/MBR profiles.',
+            'Handle handover-collision retries cleanly on MME/PGW/SMF.'
+          ],
+          relatedKPIs: ['VoLTE CSSR', 'VoLTE Call Drop Rate', 'E-RAB Setup SR', '5G PDU Session SR'],
+          references: [
+            { title: '3GPP TS 29.214 — Policy and Charging Control over Rx', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 32.450 — QCI-Specific E-RAB Accessibility', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['dedicated bearer qci-1 sr', 'qci-1 setup sr', '5qi-1 setup sr', 'dedicated bearer setup success rate']
+        }),
+
+        // ==================== IN / OCS (5 KPIs) ====================
+        buildKpi({
+          name: 'Diameter Ro/Gy Credit-Control Success Rate',
+          abbreviation: 'Diameter Ro/Gy SR',
+          domain: 'IN/OCS',
+          technology: 'IN / OCS / Charging',
+          classification: 'Standardized (RFC 4006 / 3GPP TS 32.299)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of online charging Credit-Control Requests (CCR-Initial, CCR-Update, CCR-Terminate) sent by PGW, TAS, or SMSC that receive a valid CCA (2001 SUCCESS, or valid business response) from the OCS.',
+          formula: {
+            expression: '(Valid CCA Responses [Result-Code 2001, optionally business 4012] / Total CCR Requests Sent) × 100%',
+            numerator: 'Count of CCA messages with Result-Code 2001 (DIAMETER_SUCCESS) — "Technical SR" also treats legitimate business declines like 4012 (Credit Limit Reached) as technically successful transactions',
+            denominator: 'Total CCR-I, CCR-U, and CCR-T messages transmitted by CTF (PGW/TAS/SMSC)',
+            varianceNote: 'CRITICAL DISTINCTION: Always separate "Technical Diameter SR" (excluding 4012/4010 zero-balance declines) from "Quota Grant SR" (2001 only). Mixing them causes false alarms during end-of-month bundle expiries.'
+          },
+          significance: 'Directly protects operator prepaid revenue and customer data/voice continuity. Failures either block paying customers (fail-close) or cause unbilled revenue leakage (fail-open).',
+          normalBehaviour: 'Typically ≥ 99.8% – 99.95% for Technical Ro/Gy SR (excluding business 4012/4010).',
+          degradationSymptoms: {
+            whenDegraded: 'Decrease triggers PGW PDN rejections (ESM #38), VoLTE call failures, or fallback to fail-open/hot-billing depending on Credit-Control-Failure-Handling (CCFH).',
+            abnormalPattern: 'High 5031 RATING_FAILED points to tariff/Rating-Group config error; high 3002/3004/timeouts points to OCS overload or DRA routing issues.'
+          },
+          rootCauses: [
+            'OCS/SDP database lock contention, CPU overload, or GC pauses returning 3004 (DIAMETER_TOO_BUSY) or timeouts',
+            'Missing Rating-Group / Service-Identifier / roaming tariff configuration returning 5031 (DIAMETER_RATING_FAILED)',
+            'DRA SCTP/TCP peer flap or routing misconfiguration returning 3002 (UNABLE_TO_DELIVER)',
+            'Postpaid/unprovisioned subscribers misrouted to OCS returning 5030 (USER_UNKNOWN)',
+            'Unexpected traffic spike from CCR-U quota exhaustion (e.g., quota slice too small)'
+          ],
+          troubleshootingProcedure: [
+            'Separate CCR-I, CCR-U, and CCR-T success rates and filter by Result-Code / MSCC Result-Code (3002, 3004, 5012, 5030, 5031, timeouts).',
+            'Verify whether 4012 (Credit Limit Reached) is inadvertently excluded from numerator (false technical drop).',
+            'Check OCS/SDP CPU, memory, DB lock wait times, and DRA SCTP association alarms.',
+            'For 5031 spikes, inspect Rating-Group, Service-Context-Id, and 3GPP-SGSN-MCC-MNC AVPs in failing CCRs.',
+            'For 5030 spikes, verify HSS/HLR Charging Characteristics (CC) routing for postpaid vs. prepaid.'
+          ],
+          relevantElements: ['OCS / SDP', 'PGW / SMF (CHF)', 'TAS', 'SMSC', 'DRA', 'Gy / Ro (Diameter RFC 4006)', 'SCTP/TCP'],
+          correctiveActions: [
+            'Fix missing Rating-Group or roaming tariff mappings on OCS immediately.',
+            'Increase OCS cluster capacity, optimize DB locks, or tune granted quota slice sizes to reduce CCR-U TPS.',
+            'Restore DRA peer links and validate CCFH (CONTINUE vs. TERMINATE) policy per business risk rules.'
+          ],
+          relatedKPIs: ['OCS Transaction Latency', 'PDN Connectivity SR', 'VoLTE CSSR', 'Online Refill SR'],
+          references: [
+            { title: 'IETF RFC 4006 — Diameter Credit-Control Application', url: 'https://datatracker.ietf.org/doc/html/rfc4006' },
+            { title: '3GPP TS 32.299 — Diameter Charging Applications', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['diameter ro/gy sr', 'gy success rate', 'ro success rate', 'ccr success rate', 'ocs charging sr']
+        }),
+
+        buildKpi({
+          name: 'OCS Charging Transaction Latency & Timeout Rate',
+          abbreviation: 'OCS Transaction Latency',
+          domain: 'IN/OCS',
+          technology: 'IN / OCS / Charging',
+          classification: 'Industry-Standard / Vendor-Specific',
+          unit: 'ms / %',
+          direction: 'Lower is Better',
+          description: 'Measures the round-trip response time (mean and P95/P99) from sending a Diameter CCR or HTTP/2 Nchf charging request until receiving the answer, along with the percentage exceeding the client Tx timeout timer.',
+          formula: {
+            expression: 'Latency = Avg/P95 [ T(CCA) − T(CCR) ];  Timeout Rate = (Timed-Out CCRs / Total CCRs) × 100%',
+            numerator: 'Count of CCRs exceeding CTF Tx timer (typically 2s – 5s) for Timeout Rate; elapsed milliseconds for Latency',
+            denominator: 'Total CCRs transmitted by PGW, TAS, or SMSC',
+            varianceNote: 'Timeout timers (Tx) and SLA latency targets are operator- and vendor-configured (Ericsson OCS, Huawei CBS, Nokia SurePay, Oracle ECE).'
+          },
+          significance: 'High OCS latency directly inflates VoLTE Post-Dial Delay (PDD) and slows LTE/5G session setup; timeouts trigger failover or session drops.',
+          normalBehaviour: 'Typically < 30 – 80 ms average (P99 < 200 – 300 ms); Timeout Rate < 0.05%. Exact thresholds depend on geo-redundancy RTT and DB architecture.',
+          degradationSymptoms: {
+            whenDegraded: 'Rising latency precedes full OCS outages and causes PDD spikes, PGW pending-transaction queue buildup, and CCR retransmissions.',
+            abnormalPattern: 'Sawtooth latency spikes every hour or midnight indicate batch billing/CDR/bundle-expiry jobs contending with real-time charging DB.'
+          },
+          rootCauses: [
+            'OCS/SDP backend database contention, slow storage I/O, or scheduled batch expiry/refill jobs',
+            'Cross-site/geo-redundant MPBN WAN latency spike when traffic fails over to remote DR site',
+            'Signaling storm of tiny CCR-U requests due to misconfigured small volume/time quota grants',
+            'DRA queueing delay or SCTP packet retransmissions due to MPBN packet loss'
+          ],
+          troubleshootingProcedure: [
+            'Correlate latency trend across PGW/TAS client side, DRA hop latency, and OCS internal processing time to isolate network vs. application delay.',
+            'Check OCS TPS vs. baseline and inspect active batch jobs (midnight bundle resets, promo campaigns, mass SMS blasts).',
+            'Inspect OCS/SDP DB wait events, disk IOPS, JVM/process GC pauses, and CPU saturation.',
+            'Verify whether DRA routed traffic to a remote geo-redundant OCS site due to local peer flap.'
+          ],
+          relevantElements: ['OCS / SDP / CBS', 'DRA', 'PGW / SMF', 'TAS', 'MPBN WAN', 'Diameter Ro/Gy', 'N40/Nchf (5G)'],
+          correctiveActions: [
+            'Reschedule or throttle heavy batch/housekeeping jobs off peak hours.',
+            'Restore local-site OCS peers to eliminate cross-country WAN RTT.',
+            'Increase default granted data/time quota slices to lower CCR-U transaction rate.'
+          ],
+          relatedKPIs: ['Diameter Ro/Gy SR', 'Post-Dial Delay (PDD)', 'MPBN RTT & Jitter', 'Online Refill SR'],
+          references: [
+            { title: '3GPP TS 32.299 — Online Charging Performance & Timers', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['ocs latency', 'ocs transaction latency', 'gy timeout rate', 'diameter latency', 'ccr timeout']
+        }),
+
+        buildKpi({
+          name: 'CAP InitialDP (IDP) Call Control Success Rate',
+          abbreviation: 'CAP IDP Success Rate',
+          domain: 'IN/OCS',
+          technology: 'IN / CAMEL (2G/3G/CS)',
+          classification: 'Standardized (3GPP TS 29.078)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of CAMEL Application Part (CAP) InitialDP dialogues initiated by MSC/gsmSSF or SGSN/gprsSSF toward the SCP (gsmSCF) that complete successfully without TCAP abort, timeout, or SystemFailure.',
+          formula: {
+            expression: '(Successful CAP IDP Dialogues [Continue/Connect/ApplyCharging] / Total CAP IDP Attempts) × 100%',
+            numerator: 'Count of CAP IDP transactions answered with valid call-control instruction (Continue, Connect, ApplyCharging, or legitimate ReleaseCall for zero balance)',
+            denominator: 'Total CAP InitialDP messages sent from MSC/SSF to SCP/SCF',
+            varianceNote: 'Operators distinguish technical CAP failures (TCAP Abort, Tssf timer expiry, CAP Error #34 SystemFailure) from business ReleaseCall (e.g., insufficient prepaid balance).'
+          },
+          significance: 'Core availability KPI for legacy 2G/3G/CSFB prepaid voice and IN-triggered services (VPN, toll-free, roaming call control).',
+          normalBehaviour: 'Typically ≥ 99.5% – 99.9% for Technical CAP IDP SR.',
+          degradationSymptoms: {
+            whenDegraded: 'Degradation causes CS/CSFB prepaid call drops, silence, or Default Call Handling (DCH) triggers (free calls if Continue, call failure if Release).',
+            abnormalPattern: 'Spikes in TCAP Abort / SCCP UDTS (Subsystem Prohibited) point to SIGTRAN/STP routing or SCP overload.'
+          },
+          rootCauses: [
+            'SIGTRAN (M3UA/SCTP) linkset flap or STP Global Title Translation (GTT) routing error',
+            'SCP / rating engine overload or internal DB error returning CAP Error #34 (SystemFailure)',
+            'Invalid O-CSI / T-CSI CAMEL subscription data (wrong gsmSCF address or Service Key) from HLR',
+            'MSC Tssf timer expiry due to SCP latency or packet loss'
+          ],
+          troubleshootingProcedure: [
+            'Check MSC/SSF counters for CAP Tssf timeouts, TCAP P-Abort/U-Abort, SCCP Return Causes, and CAP ReturnError codes (#34 SystemFailure, #31 MissingParameter).',
+            'Verify SIGTRAN M3UA/SCTP association status between MSC, STP, and SCP.',
+            'Validate GTT routing tables on STP for the gsmSCF Global Title and SSN 146.',
+            'Inspect SCP load, rating engine health, and HLR O-CSI/T-CSI Service Key provisioning.'
+          ],
+          relevantElements: ['MSC / gsmSSF', 'SCP / gsmSCF', 'STP', 'HLR', 'SIGTRAN (SCTP/M3UA/SCCP/TCAP)', 'CAP (3GPP TS 29.078)'],
+          correctiveActions: [
+            'Restore degraded SIGTRAN/M3UA routes or reroute via redundant STP/SCP nodes.',
+            'Correct erroneous GTT or HLR CSI Service Key entries.',
+            'Mitigate SCP overload and verify Default Call Handling (DCH) policy.'
+          ],
+          relatedKPIs: ['CSFB Success Rate', 'Diameter Ro/Gy SR', 'OCS Transaction Latency'],
+          references: [
+            { title: '3GPP TS 29.078 — CAMEL Application Part (CAP) Specification', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['cap idp success rate', 'cap idp sr', 'camel idp sr', 'in idp success rate']
+        }),
+
+        buildKpi({
+          name: 'Online Refill / Voucher Recharge Success Rate',
+          abbreviation: 'Online Refill SR',
+          domain: 'IN/OCS',
+          technology: 'IN / OCS / Charging',
+          classification: 'Vendor-Specific (e.g., Ericsson AIR/UCIP, Huawei CBS)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of prepaid recharge / refill requests (via USSD, mobile app, e-topup, or voucher PIN) successfully processed and credited by the Charging System (e.g., AIR/VS/SDP or CBS).',
+          formula: {
+            expression: '(Successful Refill Transactions [responseCode 0] / Total Technical Refill Attempts) × 100%',
+            numerator: 'Count of refill transactions returning success (e.g., UCIP responseCode=0)',
+            denominator: 'Total refill attempts (for Technical SR, excluding user-error codes such as already-used voucher, invalid PIN, or barred subscriber)',
+            varianceNote: 'Strictly vendor- and operator-specific protocol (e.g., Ericsson UCIP/ACIP XML-RPC, Huawei CBS WebService/REST, Nokia). Response code semantics vary by vendor.'
+          },
+          significance: 'Direct revenue-collection KPI. Even brief refill degradation immediately impacts cash flow and triggers high call-center volume.',
+          normalBehaviour: 'Typically ≥ 99.5% – 99.9% for Technical Refill SR (Raw SR including mistyped PINs is substantially lower, ~80% – 92%).',
+          degradationSymptoms: {
+            whenDegraded: 'Decrease means subscribers cannot top up credit or purchase bundles; money may be debited at payment gateway without balance crediting.',
+            abnormalPattern: 'Sudden jump in AIR/UCIP 100 (Other Error) or HTTP 500/504 points to AIR↔SDP or Voucher Server backend failure.'
+          },
+          rootCauses: [
+            'Backend link failure or timeout between AIR/Gateway and SDP/Voucher Server (e.g., CIP/FD link down)',
+            'Database lock contention or voucher database exhaustion on Voucher Server (VS)',
+            'Misconfigured Refill Profile ID, Service Class, or promotion offer mapping',
+            'External payment gateway / bank API timeout or TLS certificate expiry'
+          ],
+          troubleshootingProcedure: [
+            'Separate Technical failures (HTTP 5xx, timeouts, vendor Other Error e.g., AIR 100) from User/Business errors (invalid/used voucher, AIR 102/104/126).',
+            'Segment failures by channel (USSD, Mobile App, Retailer E-Topup, Bank) and by SDP/VS instance.',
+            'Check AIR-to-SDP and AIR-to-Voucher-Server internal links, queue depths, and response latencies.',
+            'Inspect recent Refill Profile / Service Class / Offer ID configuration changes.'
+          ],
+          relevantElements: ['Charging Gateway (AIR / CBS)', 'SDP / Balance DB', 'Voucher Server (VS)', 'USSD GW', 'Payment GW', 'HTTP/XML-RPC/REST/SOAP'],
+          correctiveActions: [
+            'Fail over traffic away from impaired SDP/VS/AIR node and clear hung DB sessions.',
+            'Rollback faulty Refill Profile / promo configuration changes.',
+            'Trigger reconciliation jobs for timed-out payment transactions to prevent customer double-charging.'
+          ],
+          relatedKPIs: ['Diameter Ro/Gy SR', 'OCS Transaction Latency', 'SMS Delivery SR'],
+          references: [
+            { title: 'TM Forum / Vendor Charging System Refill Specifications', url: 'https://www.tmforum.org/' }
+          ],
+          aliases: ['online refill sr', 'recharge success rate', 'voucher refill sr', 'ucip refill sr', 'air refill sr']
+        }),
+
+        buildKpi({
+          name: 'SMS Delivery Success Rate (MT / MO)',
+          abbreviation: 'SMS Delivery SR',
+          domain: 'IN/OCS',
+          technology: 'Core / IMS / Messaging',
+          classification: 'Standardized (3GPP TS 23.040 / TS 29.002)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of Mobile Originated (MO) SMS submissions accepted by the SMSC and Mobile Terminated (MT) SMS deliveries successfully received by the destination handset (over MAP/SIGTRAN, SGs, or IMS IP-SM-GW).',
+          formula: {
+            expression: '(Successful MT/MO SMS Deliveries / Total Valid SMS Delivery Attempts) × 100%',
+            numerator: 'Count of successful MT-ForwardSM / SIP MESSAGE 200 OK deliveries (often tracked separately for 1st-attempt vs. Final delivery within validity period)',
+            denominator: 'Total MT/MO SMS submission or delivery attempts (Technical SR excludes Absent Subscriber MAP #27 / Memory Exceeded)',
+            varianceNote: 'Operators track 1st-Attempt MT Delivery SR (typically 80%–92% due to powered-off phones) separately from Final Delivery SR and Technical Delivery SR (≥ 98.5%).'
+          },
+          significance: 'Critical for OTP/banking 2FA authentication, A2P enterprise messaging, and regulatory alerts. OTP delivery delays or failures cause immediate customer impact.',
+          normalBehaviour: 'MO Submission SR typically ≥ 99.0%; Technical MT Delivery SR typically ≥ 98.5% – 99.5%.',
+          degradationSymptoms: {
+            whenDegraded: 'Causes delayed or missing banking OTPs, growing SMSC retry queues, and failed A2P/P2P messaging.',
+            abnormalPattern: 'If VoLTE users specifically fail MT SMS while 2G/3G users succeed, suspect IP-SM-GW, Diameter Sh/S6c, or SGsAP MME↔MSC links.'
+          },
+          rootCauses: [
+            'IP-SM-GW / IMS SIP MESSAGE routing failure or Diameter S6c/Sh error to HSS',
+            'SGsAP interface (MME ↔ MSC) link outage breaking SMS-over-SGs for LTE UEs',
+            'SIGTRAN/MAP SRI-for-SM or MT-ForwardSM timeout/error to HLR/VLR',
+            'SMSC queue saturation or OCS/IN Diameter Ro SMS charging timeout',
+            'A2P anti-spam/firewall false positive blocking legitimate OTP sender IDs'
+          ],
+          troubleshootingProcedure: [
+            'Split KPI by MO vs. MT, P2P vs. A2P, and delivery path (SMS-over-IP/IMS vs. SMS-over-SGs vs. 2G/3G MAP).',
+            'Inspect MAP error codes (e.g., #27 Absent Subscriber, #32 SM-DeliveryFailure, #34 SystemFailure) and SIP status codes on IP-SM-GW.',
+            'Check SMSC queue depth, TPS throttling, and OCS Diameter Ro charging latency.',
+            'Verify SGsAP association health on MME/MSC and Diameter S6c/Sh health on IP-SM-GW/HSS.'
+          ],
+          relevantElements: ['SMSC', 'IP-SM-GW', 'HLR/HSS', 'MSC/VLR', 'MME (SGs)', 'S-CSCF', 'OCS', 'MAP/SIGTRAN', 'SIP MESSAGE', 'Diameter S6c/Ro'],
+          correctiveActions: [
+            'Restore impaired SGsAP, SIGTRAN, or IP-SM-GW links and clear SMSC retry backlog.',
+            'Whitelist affected legitimate OTP routes if blocked by SMS firewall rules.',
+            'Mitigate OCS Ro charging latency or apply SMS charging failover rules.'
+          ],
+          relatedKPIs: ['Diameter Ro/Gy SR', 'IMS Registration SR', 'Paging Success Rate'],
+          references: [
+            { title: '3GPP TS 23.040 — Technical Realization of SMS', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 29.002 — Mobile Application Part (MAP)', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['sms delivery sr', 'sms success rate', 'mt sms sr', 'mo sms sr', 'smsc delivery sr']
+        }),
+
+        // ==================== MPBN (4 KPIs) ====================
+        buildKpi({
+          name: 'MPBN Interface Packet Loss & Discard Rate',
+          abbreviation: 'MPBN Packet Loss',
+          domain: 'MPBN',
+          technology: 'MPBN / IP-MPLS',
+          classification: 'Standardized (RFC 2863 IF-MIB / ITU-T Y.1541)',
+          unit: '%',
+          direction: 'Lower is Better',
+          description: 'Measures the percentage of IP/Ethernet packets dropped or discarded (input errors, CRC errors, or output QoS queue tail-drops) on Mobile Packet Backbone Network router and switch interfaces.',
+          formula: {
+            expression: '[(ifInDiscards + ifInErrors + ifOutDiscards + ifOutErrors) / (Total In + Out Packets)] × 100%',
+            numerator: 'Sum of SNMP IF-MIB / streaming telemetry interface error and discard counters (broken down by ingress errors vs. egress QoS class drops)',
+            denominator: 'Total unicast + multicast + broadcast packets processed on the interface during the polling interval',
+            varianceNote: 'Standardized via RFC 2863 IF-MIB; however, QoS per-class queue drops (EF/AF/BE) are reported via vendor-specific MIBs/telemetry (Cisco, Juniper, Nokia SR-OS, Huawei VRP).'
+          },
+          significance: 'Foundational transport health KPI for MPBN. Core/backhaul packet drops cascade simultaneously into PACO GTP-U loss, IMS RTP distortion, Diameter/SCTP retransmissions, and BGP flaps.',
+          normalBehaviour: '0% (zero CRC/input errors expected on healthy fiber); EF/Voice & Signaling QoS queues must have 0% output discards; Best-Effort queue drops < 0.05% – 0.1%.',
+          degradationSymptoms: {
+            whenDegraded: 'Increase degrades throughput across all VRFs traversing the link and causes SCTP/TCP stalls, BFD flaps, and VoLTE audio artifacts.',
+            abnormalPattern: 'Input CRC/FCS errors indicate physical fiber/SFP fault; Output discards with low average link utilization (< 60%) indicate microbursts or undersized QoS queue buffers.'
+          },
+          rootCauses: [
+            'Dirty fiber connectors, bent patch cords, or failing optical SFP/QSFP transceivers causing CRC/FCS errors',
+            'Link capacity exhaustion or traffic microbursts exceeding QoS egress buffer / policer limits',
+            'Asymmetric routing or MPLS TE / IGP metric change concentrating traffic onto a single lower-capacity path',
+            'Duplex/FEC (Forward Error Correction) mismatch on 25G/100G optical links',
+            'Control-Plane Policing (CoPP) dropping bursty signaling or routing traffic'
+          ],
+          troubleshootingProcedure: [
+            'Distinguish Ingress Errors (CRC, runts, giants, symbols) from Egress QoS Queue Discards per traffic class (EF, AF4, AF2, BE).',
+            'Check optical DOM diagnostics (Rx/Tx dBm power, temperature, bias current) and FEC corrected/uncorrected error counts on both link ends.',
+            'Check 5-minute vs. 1-second peak interface utilization and inspect QoS policy-map drop counters.',
+            'Verify whether an upstream link failure or IGP/BGP reroute shifted excess traffic onto this trunk.',
+            'Inspect CoPP drop counters if BGP/BFD/OSPF control packets are dropping while data queues look clean.'
+          ],
+          relevantElements: ['MPBN PE / P / CE Routers', 'Core Switches', 'DWDM / Optical Transport', 'IP/MPLS VRFs (S1/N3/SGi/IMS/SIGTRAN)', 'QoS / IF-MIB'],
+          correctiveActions: [
+            'Clean fiber connectors, replace degraded SFP/QSFP optics, or switch traffic to redundant LAG/MPLS path.',
+            'Adjust QoS queue allocations/WRED thresholds or expand LAG bundle / link bandwidth.',
+            'Correct IGP/MPLS-TE weights to balance load across redundant MPBN paths.'
+          ],
+          relatedKPIs: ['MPBN RTT & Jitter', 'BGP & BFD Availability', 'GTP-U Packet Loss', 'VoLTE Call Drop Rate'],
+          references: [
+            { title: 'IETF RFC 2863 — The Interfaces Group MIB (IF-MIB)', url: 'https://datatracker.ietf.org/doc/html/rfc2863' },
+            { title: 'ITU-T Y.1541 — IP Packet Loss Ratio Objectives', url: 'https://www.itu.int/' }
+          ],
+          aliases: ['mpbn packet loss', 'interface packet loss', 'interface discards', 'ifoutdiscards', 'crc error rate']
+        }),
+
+        buildKpi({
+          name: 'MPBN Round-Trip Latency & Jitter (TWAMP)',
+          abbreviation: 'MPBN RTT & Jitter',
+          domain: 'MPBN',
+          technology: 'MPBN / IP-MPLS',
+          classification: 'Standardized (RFC 5357 TWAMP / ITU-T Y.1541)',
+          unit: 'ms',
+          direction: 'Lower is Better',
+          description: 'Measures packet round-trip / one-way propagation and queueing delay (RTT) and inter-packet delay variation (Jitter) across MPBN IP/MPLS core and backhaul segments using TWAMP, IP SLA, or Y.1731.',
+          formula: {
+            expression: 'RTT = T4 − T1 − (T3 − T2);  Jitter = Mean |Delay(i) − Delay(i−1)|',
+            numerator: 'Elapsed hardware-timestamped probe transit time (RTT) or absolute inter-packet delay delta (Jitter)',
+            denominator: 'Number of completed TWAMP / IP-SLA / Y.1731 test probes in the measurement interval',
+            varianceNote: 'Baseline RTT is strictly bounded by physical fiber distance (~5 µs/km one-way, ~1 ms per 100 km round-trip). Thresholds depend on national vs. regional topology and QoS DSCP class.'
+          },
+          significance: 'High latency and jitter degrade VoLTE/VoNR voice quality (jitter buffer underruns), 5G URLLC/NSA X2/Xn split-bearer performance, and Diameter/SIP signaling responsiveness.',
+          normalBehaviour: 'Regional MPBN typically < 5 – 20 ms RTT, Jitter < 1 – 3 ms; National Core typically < 30 – 60 ms RTT, Jitter < 5 ms (per ITU-T Y.1541 Class 0/1 objectives).',
+          degradationSymptoms: {
+            whenDegraded: 'Step-increase in RTT with stable low jitter indicates fiber protection switch / longer MPLS reroute; high jitter with fluctuating RTT indicates queueing congestion.',
+            abnormalPattern: 'Asymmetric delay spikes only in one DSCP class point to QoS scheduling misconfiguration.'
+          },
+          rootCauses: [
+            'IGP / MPLS FRR / DWDM optical protection rerouting traffic over a geographically longer backup fiber path',
+            'Queueing delay (bufferbloat) on congested backhaul/microwave or core trunks',
+            'Microwave backhaul ACM (Adaptive Coding & Modulation) capacity drop during rain fade',
+            'Router CPU/software timestamping delay (when hardware TWAMP offloading is not used)'
+          ],
+          troubleshootingProcedure: [
+            'Compare current traceroute / MPLS LSP path against normal baseline path to check for suboptimal rerouting.',
+            'Inspect DWDM/optical protection switch alarms and IGP/BGP topology change logs.',
+            'Check hop-by-hop interface utilization and QoS queue depths along the active path.',
+            'Verify DSCP marking of TWAMP probes matches the production traffic class (EF vs. AF vs. BE).'
+          ],
+          relevantElements: ['MPBN PE/P Routers', 'Cell Site Gateways (CSG)', 'DWDM / Microwave Backhaul', 'TWAMP (RFC 5357)', 'ITU-T Y.1731', 'MPLS-TE'],
+          correctiveActions: [
+            'Restore primary shortest-path fiber/DWDM circuit and revert MPLS/IGP traffic after optical repair.',
+            'Ensure EF/CS6 strict-priority queueing for voice and signaling to isolate them from best-effort queueing jitter.',
+            'Upgrade congested microwave/fiber backhaul links.'
+          ],
+          relatedKPIs: ['MPBN Packet Loss', 'BGP & BFD Availability', 'GTP-U Packet Loss', 'OCS Transaction Latency'],
+          references: [
+            { title: 'IETF RFC 5357 — Two-Way Active Measurement Protocol (TWAMP)', url: 'https://datatracker.ietf.org/doc/html/rfc5357' },
+            { title: 'ITU-T Y.1541 — IP Delay & Delay Variation Objectives', url: 'https://www.itu.int/' }
+          ],
+          aliases: ['mpbn rtt & jitter', 'mpbn latency', 'mpbn jitter', 'twamp latency', 'backhaul latency']
+        }),
+
+        buildKpi({
+          name: 'BGP & BFD Session Availability / Flap Rate',
+          abbreviation: 'BGP & BFD Availability',
+          domain: 'MPBN',
+          technology: 'MPBN / IP-MPLS',
+          classification: 'Standardized (RFC 4271 / RFC 5880)',
+          unit: '% / Flaps per hr',
+          direction: 'Higher Availability / Zero Flaps',
+          description: 'Measures the uptime percentage and state-transition (flap) frequency of BGP-4/MP-BGP routing sessions and sub-second BFD liveliness sessions across MPBN PE, P, RR, and telecom core gateways.',
+          formula: {
+            expression: 'Availability = (Time in Established/Up State / Total Interval Time) × 100%;  Flap Rate = Count(State Transitions to Down/Idle)',
+            numerator: 'Total seconds BGP/BFD peers remain in Established/Up state (or count of Down transitions for Flap Rate)',
+            denominator: 'Total monitoring interval duration (seconds)',
+            varianceNote: 'BGP timers and BFD intervals (e.g., 50ms×3 vs. 300ms×3) vary per operator design. Overly aggressive BFD timers on software-punted platforms can cause false flaps.'
+          },
+          significance: 'Protects control-plane stability of all telecom VRFs (S1, S11, N2, N3, SGi/N6, IMS Gm/Mw, SIGTRAN). Flapping BGP/BFD triggers mass route reconvergence and service blackouts.',
+          normalBehaviour: 'Availability ≥ 99.99%; Flap Rate = 0 under steady-state operations.',
+          degradationSymptoms: {
+            whenDegraded: 'Triggers BGP NOTIFICATION (Code 4 Hold Timer Expired, Code 6 Cease) or BFD Diag 1/3, causing route withdrawal, traffic blackholing, and simultaneous PACO/IMS/IN alarms.',
+            abnormalPattern: 'Repeated BFD flaps without physical link down indicate CoPP throttling, QoS drops, or router CPU spikes.'
+          },
+          rootCauses: [
+            'Physical link degradation, fiber flap, or optical CRC errors triggering BFD Diag 1 (Control Detection Time Expired)',
+            'CoPP (Control Plane Policing) or QoS dropping UDP 3784/4784 (BFD) or TCP 179 (BGP) during congestion',
+            'MTU mismatch preventing large BGP UPDATE packets while small KEEPALIVEs pass (causing Hold Timer expiry)',
+            'Maximum-prefix limit exceeded (BGP Notification 6/1) or misconfigured AS/capabilities (2/2)',
+            'High router Route Processor CPU or software/line-card restart'
+          ],
+          troubleshootingProcedure: [
+            'Check last BGP NOTIFICATION Error Code/Subcode (e.g., 4/0 Hold Timer, 6/1 Max Prefix, 6/2 Admin Shutdown) and BFD Diagnostic Code (1 vs. 3).',
+            'Correlate BGP/BFD flap timestamps with physical interface down/CRC logs and router CPU/CoPP drop counters.',
+            'Verify whether BFD is hardware-offloaded or CPU-punted and validate detection intervals.',
+            'Run DF-bit ping test at interface MTU between BGP peers to rule out MTU blackholing of BGP UPDATEs.'
+          ],
+          relevantElements: ['MPBN PE / P / Route Reflectors', 'PGW/UPF/SBC/DRA Edge Routers', 'BGP-4 / MP-BGP (TCP 179)', 'BFD (UDP 3784/4784)'],
+          correctiveActions: [
+            'Repair flapping physical links/optics and verify BFD hardware offload or slightly relax overly aggressive timers.',
+            'Exclude/prioritize BGP (TCP 179) and BFD (UDP 3784/4784) in CoPP and CS6 QoS queues.',
+            'Fix MTU mismatches or adjust max-prefix thresholds after validating legitimate route growth.'
+          ],
+          relatedKPIs: ['MPBN Packet Loss', 'MPBN RTT & Jitter', 'IPSec/SecGW Tunnel SR'],
+          references: [
+            { title: 'IETF RFC 4271 — Border Gateway Protocol 4 (BGP-4)', url: 'https://datatracker.ietf.org/doc/html/rfc4271' },
+            { title: 'IETF RFC 5880 — Bidirectional Forwarding Detection (BFD)', url: 'https://datatracker.ietf.org/doc/html/rfc5880' }
+          ],
+          aliases: ['bgp & bfd availability', 'bgp availability', 'bgp flap rate', 'bfd availability', 'bfd flap']
+        }),
+
+        buildKpi({
+          name: 'IPSec / SecGW Tunnel Availability & IKEv2 Setup SR',
+          abbreviation: 'IPSec/SecGW Tunnel SR',
+          domain: 'MPBN',
+          technology: 'MPBN / Security (SecGW / ePDG)',
+          classification: 'Standardized (RFC 7296 / 3GPP TS 33.210)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the success rate of IKEv2/IPSec Security Association (SA) establishments and active tunnel availability between eNodeBs/gNodeBs and Security Gateways (SecGW), or VoWiFi UEs and ePDG.',
+          formula: {
+            expression: '(Successful IKEv2 SA_INIT + IKE_AUTH / Total IKEv2 Tunnel Setup Attempts) × 100%',
+            numerator: 'Count of successfully established IKEv2/IPSec CHILD_SAs on SecGW or ePDG',
+            denominator: 'Total IKEv2 tunnel setup or rekey attempts received by SecGW/ePDG',
+            varianceNote: 'Metrics are exposed via vendor-specific PM counters on SecGW/ePDG platforms (Cisco, Nokia, Ericsson, Juniper, Huawei).'
+          },
+          significance: 'All S1/N2/N3 backhaul traffic in untrusted transport and all VoWiFi traffic depend on IPSec tunnels. Tunnel drops immediately isolate entire cell sites or drop VoWiFi calls.',
+          normalBehaviour: 'Tunnel Availability ≥ 99.95%; IKEv2 Setup/Rekey SR ≥ 99.0% (for SecGW backhaul; ePDG VoWiFi may be slightly lower due to public Wi-Fi NAT/firewall blocking).',
+          degradationSymptoms: {
+            whenDegraded: 'Causes mass eNodeB/gNodeB S1/N2 outages, site isolation, or VoWiFi registration failures.',
+            abnormalPattern: 'Simultaneous failures across many sites at fixed intervals indicate PKI/CRL/OCSP certificate validation failures or IKEv2 rekey mismatch.'
+          },
+          rootCauses: [
+            'X.509 certificate expiry, clock/NTP skew, or unreachable OCSP/CRL revocation server on SecGW',
+            'IKEv2 cryptographic proposal or DH Group mismatch (NO_PROPOSAL_CHOSEN Notify 14)',
+            'UDP 500/4500 or ESP (IP Proto 50) blocked or fragmented by intermediate firewall/NAT',
+            'DPD (Dead Peer Detection) timeout caused by transport packet loss or SecGW crypto-blade overload',
+            'For ePDG VoWiFi: SWm AAA (Diameter) authentication failure to 3GPP AAA/HSS'
+          ],
+          troubleshootingProcedure: [
+            'Inspect IKEv2 Notify error breakdown on SecGW/ePDG (NO_PROPOSAL_CHOSEN, AUTHENTICATION_FAILED, TS_UNACCEPTABLE, INVALID_KE_PAYLOAD).',
+            'Verify SecGW/eNodeB certificate validity dates, CA trust chain, NTP time sync, and CRL/OCSP server reachability.',
+            'Check SecGW crypto engine CPU, active tunnel license utilization, and DPD timeout counters.',
+            'Check for UDP 500/4500 fragmentation (IKEv2 cert payloads often exceed 1500B — verify RFC 7383 IKEv2 fragmentation support).',
+            'For ePDG, verify SWm Diameter link health to 3GPP AAA Server.'
+          ],
+          relevantElements: ['SecGW', 'ePDG', 'eNodeB / gNodeB', 'PKI / CA / OCSP', '3GPP AAA', 'IKEv2 (UDP 500/4500)', 'ESP (IP 50)'],
+          correctiveActions: [
+            'Renew expired certificates, restore CRL/OCSP connectivity, and enforce NTP sync.',
+            'Align IKEv2 cipher/DH/Traffic-Selector profiles and enable RFC 7383 IKEv2 fragmentation.',
+            'Rebalance tunnels across redundant SecGW nodes and remediate underlying transport packet loss.'
+          ],
+          relatedKPIs: ['MPBN Packet Loss', 'BGP & BFD Availability', 'IMS Registration SR'],
+          references: [
+            { title: 'IETF RFC 7296 — Internet Key Exchange Protocol Version 2 (IKEv2)', url: 'https://datatracker.ietf.org/doc/html/rfc7296' },
+            { title: '3GPP TS 33.210 — Network Domain Security (NDS/IP)', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['ipsec/secgw tunnel sr', 'secgw tunnel sr', 'ikev2 setup sr', 'epdg tunnel sr', 'ipsec availability']
+        }),
+
+        // ==================== RAN / CS (3 KPIs) ====================
+        buildKpi({
+          name: 'E-RAB / 5G QoS Flow Setup Success Rate',
+          abbreviation: 'E-RAB Setup SR',
+          domain: 'RAN/CS',
+          technology: '4G LTE / 5G RAN',
+          classification: 'Standardized (3GPP TS 32.450 / TS 28.554)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of E-UTRAN Radio Access Bearer (4G E-RAB) or 5G NG-RAN DRB/QoS Flow setup requests initiated by the Core that are successfully established over the air interface by the eNodeB/gNodeB.',
+          formula: {
+            expression: '(ERAB.EstabAddSuccNbr + ERAB.EstabInitSuccNbr) / (ERAB.EstabAddAttNbr + ERAB.EstabInitAttNbr) × 100%',
+            numerator: 'Successful Initial + Additional E-RAB (or 5G QoS Flow) Setup responses sent by eNodeB/gNodeB to MME/AMF',
+            denominator: 'Total E-RAB / QoS Flow Setup attempts requested by MME/AMF (segmented by QCI / 5QI)',
+            varianceNote: 'Standardized in 3GPP TS 32.450 §6.1.1 (4G) and TS 28.554 §6.2.2 (5G). Always monitor QCI-1/5QI-1 (Voice) separately from QCI-8/9 (Best-Effort Data).'
+          },
+          significance: 'Core RAN accessibility KPI. Failures prevent data sessions and VoLTE/VoNR voice bearers from establishing even when Core signaling is healthy.',
+          normalBehaviour: 'Typically ≥ 99.0% – 99.5% across healthy LTE/5G cells.',
+          degradationSymptoms: {
+            whenDegraded: 'Decrease causes slow app loading, PDN/PDU session setup failures, and VoLTE CSSR degradation (if QCI-1 affected).',
+            abnormalPattern: 'Localized to specific cells/sectors points to RF interference, hardware/VSWR, or PRB congestion; cluster-wide drop points to S1-U/N3 transport or MME/AMF parameter mismatch.'
+          },
+          rootCauses: [
+            'Radio Admission Control (RAC) rejection due to PRB/CCE/RRC connected-user congestion',
+            'Poor radio conditions (high UL RSSI/interference, weak RSRP/SINR) causing RRC Reconfiguration timeout',
+            'S1-U/N3 GTP-U transport failure or missing transport bearer resource on eNodeB/gNodeB',
+            'Hardware/RRU fault, VSWR alarm, or license exhaustion on baseband unit (BBU)',
+            'Invalid QoS profile (QCI/5QI/ARP) requested by Core not configured on RAN'
+          ],
+          troubleshootingProcedure: [
+            'Filter E-RAB/QoS Flow failures by Cell ID, QCI/5QI, and S1AP/NGAP Failure Cause (Radio Network, Transport, Misc/Congestion).',
+            'Check cell-level alarms (VSWR, RRU, clock sync), UL interference (RSSI/NI), and PRB/CCE/RRC user utilization.',
+            'Inspect RRC Reconfiguration Failure / Security Mode Failure correlation.',
+            'Verify S1-U/N3 transport connectivity and confirm the requested QCI/5QI profile is enabled on the eNodeB/gNodeB.'
+          ],
+          relevantElements: ['eNodeB', 'gNodeB', 'MME', 'AMF', 'SGW/UPF', 'S1AP/NGAP', 'RRC (Uu)', 'S1-U/N3'],
+          correctiveActions: [
+            'Resolve cell hardware/VSWR/interference issues and offload congested sectors via load balancing or carrier expansion.',
+            'Add missing QCI/5QI parameter mappings or increase BBU user/bearer licenses.',
+            'Fix underlying S1-U/N3 backhaul transport errors.'
+          ],
+          relatedKPIs: ['Dedicated Bearer QCI-1 SR', 'Intra-RAT Handover SR', 'PDN Connectivity SR', '5G PDU Session SR'],
+          references: [
+            { title: '3GPP TS 32.450 — E-RAB Accessibility KPI', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 28.554 — 5G QoS Flow Accessibility KPI', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['e-rab setup sr', 'erab setup sr', 'qos flow setup sr', 'drb setup sr', 'rab setup success rate']
+        }),
+
+        buildKpi({
+          name: 'Intra-RAT Handover Success Rate (X2/Xn & S1/N2)',
+          abbreviation: 'Intra-RAT Handover SR',
+          domain: 'RAN/CS',
+          technology: '4G LTE / 5G RAN',
+          classification: 'Standardized (3GPP TS 32.450 / TS 28.554)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of active-mode Intra-LTE (X2/S1) or Intra-NR (Xn/N2) handovers between source and target cells that successfully complete without dropping the connection.',
+          formula: {
+            expression: '(Successful Handover Executions / Attempted Handover Preparations or Executions) × 100%',
+            numerator: 'Count of successful HO completions (UE Context Release / Path Switch Acknowledge received)',
+            denominator: 'Total Handover Preparation attempts (End-to-End HO SR) or Execution attempts (Execution HO SR)',
+            varianceNote: 'Standardized in 3GPP TS 32.450 §6.4 and TS 28.554 §6.5. Always separate Preparation SR from Execution SR and X2/Xn from S1/N2 handovers.'
+          },
+          significance: 'Primary mobility KPI. Degraded handover SR causes mid-call VoLTE/VoNR drops and stalled data sessions for moving users.',
+          normalBehaviour: 'Typically ≥ 98.5% – 99.5% for Intra-frequency X2/Xn HO; ≥ 97.5% – 99.0% for Inter-frequency / S1/N2 HO.',
+          degradationSymptoms: {
+            whenDegraded: 'Causes elevated call drops along roads/railways and increased RRC Re-establishment attempts.',
+            abnormalPattern: 'Failures concentrated on a single neighbor pair indicate PCI collision/confusion, sleeping cell, or X2/Xn SCTP link failure.'
+          },
+          rootCauses: [
+            'PCI (Physical Cell ID) collision/confusion or missing/incorrect neighbor cell relation (ANR issue)',
+            'Target cell congestion (RAC rejection during Preparation) or sleeping/alarmed target cell',
+            'Too-late or too-early A3 handover offset / Time-to-Trigger (TTT) RF tuning causing RLF during Execution',
+            'X2/Xn SCTP link down or S1/N2 Path Switch failure on MME/AMF/SGW/UPF',
+            'Overshooting cells or cross-feeder antenna swaps'
+          ],
+          troubleshootingProcedure: [
+            'Isolate top-offending Source→Target cell pairs and split into Preparation vs. Execution failures.',
+            'Check target cell alarms, PRB congestion, and PCI conflict audits.',
+            'Verify X2/Xn SCTP status and S1/N2 Path Switch Request/Failure logs on MME/AMF.',
+            'Inspect Too-Late HO, Too-Early HO, and Ping-Pong HO counters (SON/MRO metrics) to tune A3/TTT parameters.'
+          ],
+          relevantElements: ['Source/Target eNodeB or gNodeB', 'MME/AMF', 'SGW/UPF', 'X2AP/XnAP', 'S1AP/NGAP', 'RRC'],
+          correctiveActions: [
+            'Resolve PCI collisions, fix broken X2/Xn interfaces, and repair alarmed/sleeping target cells.',
+            'Optimize A3 offset, hysteresis, TTT, and antenna tilts to eliminate overshooting and late handovers.',
+            'Correct MME/AMF Path Switch or SGW/UPF relocation errors if S1/N2 failures dominate.'
+          ],
+          relatedKPIs: ['VoLTE Call Drop Rate', 'E-RAB Setup SR', 'SRVCC SR', 'TAU Success Rate'],
+          references: [
+            { title: '3GPP TS 32.450 — LTE Mobility (Handover) KPIs', url: 'https://www.3gpp.org/specifications-technologies' },
+            { title: '3GPP TS 28.554 — 5G Mobility KPIs', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['intra-rat handover sr', 'handover success rate', 'ho sr', 'x2 handover sr', 'xn handover sr']
+        }),
+
+        buildKpi({
+          name: 'CSFB (Circuit-Switched Fallback) Setup Success Rate',
+          abbreviation: 'CSFB Success Rate',
+          domain: 'RAN/CS',
+          technology: '4G LTE / 2G-3G CS Interworking',
+          classification: 'Industry-Standard (3GPP TS 23.272)',
+          unit: '%',
+          direction: 'Higher is Better',
+          description: 'Measures the percentage of Circuit-Switched Fallback (MO/MT) procedures for non-VoLTE LTE subscribers that successfully redirect/hand over the UE to 3G/2G and establish the CS voice call.',
+          formula: {
+            expression: '(Successful CSFB Procedures [Extended Service Req Accepted + Target CS Setup] / Total CSFB Extended Service Requests) × 100%',
+            numerator: 'Count of Extended Service Requests (CSFB) completing S1AP UE Context Modification/Release with Redirection and target CS call setup',
+            denominator: 'Total MO and MT Extended Service Requests (CSFB) received by MME',
+            varianceNote: 'Core-only CSFB SR (MME SGs/Extended Service Request) often looks high (>99%) even when End-to-End CSFB fails due to LAC-to-TAC mismatch or target 3G/2G LAU delays. Always correlate MME, eNodeB, and MSC metrics.'
+          },
+          significance: 'Essential voice accessibility KPI for networks or inbound roamers still relying on CSFB instead of VoLTE.',
+          normalBehaviour: 'Typically ≥ 98.5% – 99.5% for Core Extended Service Request SR; ≥ 96.5% – 98.5% End-to-End including target 3G/2G CS call setup.',
+          degradationSymptoms: {
+            whenDegraded: 'Causes non-VoLTE LTE users to experience failed outgoing calls or missed incoming calls with long PDD (> 7s).',
+            abnormalPattern: 'MT CSFB failing while MO CSFB works indicates SGsAP paging/VLR association or TAC-to-LAC mapping mismatch.'
+          },
+          rootCauses: [
+            'SGsAP interface (MME ↔ MSC/VLR) link outage or congestion',
+            'TAC-to-LAC mapping mismatch between LTE MME and underlying 3G/2G MSC/VLR (causing unnecessary LAU + Roaming Retry failures)',
+            'Missing or wrong target 3G UARFCN / 2G ARFCN frequencies in eNodeB RRC Release with Redirection',
+            'Target 3G/2G cell congestion or poor coverage beneath LTE footprint',
+            'MME rejecting Extended Service Request (EMM #18 CS domain not available)'
+          ],
+          troubleshootingProcedure: [
+            'Separate MO CSFB vs. MT CSFB and compare MME Extended Service Request SR against MSC CS Call Setup SR.',
+            'Audit SGsAP SCTP association health and SGsAP Paging / Location Update failure causes between MME and MSC.',
+            'Verify 1-to-1 TAC-to-LAC alignment so UEs fall back into the exact VLR/MSC holding their SGs association (or verify MTRR is enabled).',
+            'Check eNodeB redirection frequency lists and target 3G/2G radio accessibility.'
+          ],
+          relevantElements: ['MME', 'MSC/VLR', 'eNodeB', 'RNC/BSC', 'SGsAP (SCTP)', 'S1AP', 'RRC Redirection'],
+          correctiveActions: [
+            'Align TAC-to-LAC geographic mapping between MME and MSC/VLR or enable Mobile Terminating Roaming Retry (MTRR).',
+            'Restore SGsAP associations and verify valid 3G/2G redirection frequencies on eNodeBs.',
+            'Enable Fast Return to LTE and Flash CSFB (RIM/eNACC) to reduce CSFB PDD.'
+          ],
+          relatedKPIs: ['TAU Success Rate', 'SRVCC SR', 'CAP IDP Success Rate', 'Paging Success Rate'],
+          references: [
+            { title: '3GPP TS 23.272 — Circuit Switched (CS) Fallback in EPS', url: 'https://www.3gpp.org/specifications-technologies' }
+          ],
+          aliases: ['csfb success rate', 'csfb sr', 'cs fallback sr', 'extended service request sr']
+        })
+      ];
+
+      /**
+       * ============================================================================
+       * 3. APPLICATION STATE & STORAGE HELPERS
+       * ============================================================================
+       */
+      function safeReadStorage(key, fallback = []) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      const state = {
+        activeDomain: 'All',
+        mode: 'search',
+        currentKpi: null,
+        lastQueryPayload: null,
+        libDomainFilter: 'All',
+        recentSearches: safeReadStorage('telcokpi_recent_v1', []),
+        bookmarks: safeReadStorage('telcokpi_bookmarks_v1', [])
+      };
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMessage').textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2400);
+      }
+
+      function copyToClipboard(text, successMsg = 'Copied to clipboard') {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(successMsg))
+            .catch(() => fallbackCopy(text, successMsg));
+          return;
+        }
+        fallbackCopy(text, successMsg);
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch {
+          showToast('Copy failed — please copy manually');
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function saveRecentSearch(query, domain, mode = 'search') {
+        const clean = query.trim();
+        if (!clean) return;
+        state.recentSearches = [
+          { query: clean, domain, mode, ts: Date.now() },
+          ...state.recentSearches.filter(r => r.query.toLowerCase() !== clean.toLowerCase())
+        ].slice(0, 15);
+        try {
+          localStorage.setItem('telcokpi_recent_v1', JSON.stringify(state.recentSearches));
+        } catch (_) {}
+        renderHistoryLists();
+      }
+
+      function isBookmarked(kpi) {
+        const key = `${kpi.abbreviation}|${kpi.domain}`.toLowerCase();
+        return state.bookmarks.some(b => `${b.abbreviation}|${b.domain}`.toLowerCase() === key);
+      }
+
+      function toggleBookmark(kpi) {
+        const key = `${kpi.abbreviation}|${kpi.domain}`.toLowerCase();
+        if (isBookmarked(kpi)) {
+          state.bookmarks = state.bookmarks.filter(b => `${b.abbreviation}|${b.domain}`.toLowerCase() !== key);
+          showToast('Removed from bookmarks');
+        } else {
+          state.bookmarks.unshift({
+            name: kpi.name,
+            abbreviation: kpi.abbreviation,
+            domain: kpi.domain,
+            technology: kpi.technology
+          });
+          state.bookmarks = state.bookmarks.slice(0, 30);
+          showToast('KPI bookmarked');
+        }
+        try {
+          localStorage.setItem('telcokpi_bookmarks_v1', JSON.stringify(state.bookmarks));
+        } catch (_) {}
+        renderHistoryLists();
+        if (state.currentKpi) renderKpiReport(state.currentKpi);
+      }
+
+      /**
+       * ============================================================================
+       * 4. LOCAL VERIFIED KPI MATCHING (EXACT & FUZZY)
+       * ============================================================================
+       */
+      function findExactLocalKpi(query, domainFilter) {
+        const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (!q) return null;
+        return VERIFIED_KPI_DB.find(item => {
+          if (domainFilter !== 'All' && item.domain !== domainFilter) return false;
+          return item.aliases.includes(q);
+        }) || null;
+      }
+
+      function findFuzzyLocalKpi(query) {
+        const tokens = query.toLowerCase().replace(/[^a-z0-9/ ]/g, ' ').split(/\s+/).filter(t => t.length > 1);
+        if (tokens.length === 0) return null;
+        let best = null;
+        let bestScore = 0;
+        for (const item of VERIFIED_KPI_DB) {
+          const hay = `${item.name} ${item.abbreviation} ${item.domain} ${item.technology} ${item.description}`.toLowerCase();
+          let score = 0;
+          for (const t of tokens) {
+            if (item.abbreviation.toLowerCase().includes(t) || item.name.toLowerCase().includes(t)) score += 3;
+            else if (hay.includes(t)) score += 1;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            best = item;
+          }
+        }
+        return bestScore >= 3 ? best : null;
+      }
+
+      /**
+       * ============================================================================
+       * 5. ZERO-CONFIG AI ENGINE (GEMINI + PUTER.JS FALLBACK + BACKOFF)
+       * ============================================================================
+       */
+      const AI_SYSTEM_INSTRUCTION = `You are a Principal Telecommunications Performance Management (PM) & NOC Engineering Architect specializing in PACO (2G/3G/4G EPC/5G Core), IMS (VoLTE/VoNR/VoWiFi), IN/OCS (Diameter Ro/Gy, CAP/INAP, Charging Systems), MPBN (IP/MPLS, BGP, BFD, TWAMP, SecGW), and RAN/CS.
+
+STRICT TECHNICAL RELIABILITY RULES:
+1. NEVER invent or hallucinate 3GPP TS, IETF RFC, ITU-T, or GSMA specification numbers, proprietary vendor counter names, or exact CLI commands if uncertain.
+2. Explicitly distinguish between Standardized KPIs (e.g., 3GPP TS 32.450, TS 28.554, RFC 2863) and Vendor-Specific / Industry-Standard implementations.
+3. Always state in formula.varianceNote and normalBehaviour when formulas, counter peg points, or thresholds vary by vendor (Ericsson, Huawei, Nokia, Cisco, Juniper), measurement methodology, or operator SLA.
+4. If the requested KPI is ambiguous, uncommon, or vendor-proprietary, clearly state the uncertainty in uncertaintyNote instead of fabricating specifics.
+5. Provide concrete, technically relevant telecom troubleshooting steps (signaling interfaces, protocol cause codes, counter splits) rather than generic IT advice.
+6. Only include real, verifiable reference portals (e.g., https://www.3gpp.org/specifications-technologies, https://datatracker.ietf.org/, https://www.itu.int/, https://www.gsma.com/).
+7. Return ONLY valid JSON matching the requested schema.`;
+
+      const KPI_RESPONSE_SCHEMA = {
+        type: 'OBJECT',
+        properties: {
+          name: { type: 'STRING' },
+          abbreviation: { type: 'STRING' },
+          domain: { type: 'STRING', enum: ['PACO', 'IMS', 'IN/OCS', 'MPBN', 'RAN/CS'] },
+          technology: { type: 'STRING' },
+          classification: { type: 'STRING' },
+          unit: { type: 'STRING' },
+          direction: { type: 'STRING' },
+          description: { type: 'STRING' },
+          formula: {
+            type: 'OBJECT',
+            properties: {
+              expression: { type: 'STRING' },
+              numerator: { type: 'STRING' },
+              denominator: { type: 'STRING' },
+              varianceNote: { type: 'STRING' }
+            },
+            required: ['expression', 'numerator', 'denominator', 'varianceNote']
+          },
+          significance: { type: 'STRING' },
+          normalBehaviour: { type: 'STRING' },
+          degradationSymptoms: {
+            type: 'OBJECT',
+            properties: {
+              whenDegraded: { type: 'STRING' },
+              abnormalPattern: { type: 'STRING' }
+            },
+            required: ['whenDegraded', 'abnormalPattern']
+          },
+          triageAssessment: { type: 'STRING' },
+          rootCauses: { type: 'ARRAY', items: { type: 'STRING' } },
+          troubleshootingProcedure: { type: 'ARRAY', items: { type: 'STRING' } },
+          relevantElements: { type: 'ARRAY', items: { type: 'STRING' } },
+          correctiveActions: { type: 'ARRAY', items: { type: 'STRING' } },
+          relatedKPIs: { type: 'ARRAY', items: { type: 'STRING' } },
+          uncertaintyNote: { type: 'STRING' },
+          references: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                title: { type: 'STRING' },
+                url: { type: 'STRING' }
+              },
+              required: ['title', 'url']
+            }
+          }
+        },
+        required: [
+          'name', 'abbreviation', 'domain', 'technology', 'classification', 'unit', 'direction',
+          'description', 'formula', 'significance', 'normalBehaviour', 'degradationSymptoms',
+          'rootCauses', 'troubleshootingProcedure', 'relevantElements', 'correctiveActions',
+          'relatedKPIs', 'references'
+        ]
+      };
+
+      function parseJsonSafely(text) {
+        const cleaned = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        return JSON.parse(cleaned);
+      }
+
+      async function callBuiltInGemini(userPrompt) {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: AI_SYSTEM_INSTRUCTION }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: KPI_RESPONSE_SCHEMA,
+            temperature: 0.15
+          }
+        };
+
+        const backoffDelays = [1000, 2000, 4000];
+        for (let attempt = 0; attempt <= backoffDelays.length; attempt++) {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (res.ok) {
+            const json = await res.json();
+            const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error('EMPTY_RESPONSE');
+            return parseJsonSafely(rawText);
+          }
+
+          if (res.status === 429) {
+            if (attempt < backoffDelays.length) {
+              await new Promise(r => setTimeout(r, backoffDelays[attempt]));
+              continue;
+            }
+            throw new Error('RATE_LIMIT');
+          }
+
+          if (res.status >= 500 && attempt < backoffDelays.length) {
+            await new Promise(r => setTimeout(r, backoffDelays[attempt]));
+            continue;
+          }
+
+          throw new Error(`HTTP_${res.status}`);
+        }
+      }
+
+      async function callPuterFallback(userPrompt) {
+        if (!window.puter || !window.puter.ai || typeof window.puter.ai.chat !== 'function') {
+          throw new Error('FALLBACK_UNAVAILABLE');
+        }
+        const prompt = `${AI_SYSTEM_INSTRUCTION}
+
+Return ONLY a valid raw JSON object (no markdown fences) with these exact keys:
+name, abbreviation, domain ("PACO"|"IMS"|"IN/OCS"|"MPBN"|"RAN/CS"), technology, classification, unit, direction, description, formula ({expression, numerator, denominator, varianceNote}), significance, normalBehaviour, degradationSymptoms ({whenDegraded, abnormalPattern}), triageAssessment, rootCauses (string[]), troubleshootingProcedure (string[]), relevantElements (string[]), correctiveActions (string[]), relatedKPIs (string[]), uncertaintyNote, references ([{title, url}]).
+
+User Request: ${userPrompt}`;
+
+        const resp = await window.puter.ai.chat(prompt, { normalize: true });
+        const text = typeof resp === 'string'
+          ? resp
+          : (resp?.message?.content || resp?.text || JSON.stringify(resp));
+        return parseJsonSafely(text);
+      }
+
+      async function executeAiAnalysis(userPrompt) {
+        try {
+          const data = await callBuiltInGemini(userPrompt);
+          return { data, engine: 'Gemini AI' };
+        } catch (err) {
+          document.getElementById('loadingStatusText').textContent = 'Primary AI busy — switching to keyless fallback AI engine...';
+          try {
+            const data = await callPuterFallback(userPrompt);
+            return { data, engine: 'Fallback AI' };
+          } catch {
+            throw err;
+          }
+        }
+      }
+
+      /**
+       * ============================================================================
+       * 6. SEARCH & TRIAGE ORCHESTRATOR
+       * ============================================================================
+       */
+      function showStatusBanner(type, title, msg, allowRetry = false) {
+        const banner = document.getElementById('statusBanner');
+        const retryBtn = document.getElementById('btnRetryQuery');
+        banner.className = 'rounded-2xl border p-4 flex items-start gap-3';
+        if (type === 'error') {
+          banner.classList.add('border-rose-200', 'bg-rose-50', 'text-rose-900');
+        } else {
+          banner.classList.add('border-amber-200', 'bg-amber-50', 'text-amber-900');
+        }
+        document.getElementById('statusBannerTitle').textContent = title;
+        document.getElementById('statusBannerMsg').textContent = msg;
+        retryBtn.classList.toggle('hidden', !allowRetry);
+        banner.classList.remove('hidden');
+      }
+
+      async function runKpiQuery(query, { isTriage = false, triageMeta = null, forceAI = false } = {}) {
+        const trimmed = query.trim();
+        if (!trimmed) return;
+
+        state.lastQueryPayload = { query: trimmed, isTriage, triageMeta, forceAI };
+
+        document.getElementById('welcomeGrid').classList.add('hidden');
+        const resultSection = document.getElementById('resultSection');
+        const loadingSkeleton = document.getElementById('loadingSkeleton');
+        const statusBanner = document.getElementById('statusBanner');
+        const resultCard = document.getElementById('resultCard');
+
+        resultSection.classList.remove('hidden');
+        statusBanner.classList.add('hidden');
+
+        saveRecentSearch(isTriage ? triageMeta.kpiName : trimmed, state.activeDomain, isTriage ? 'triage' : 'search');
+
+        // Tier 1: Instant Standards-Verified Offline DB
+        if (!isTriage && !forceAI) {
+          const exactMatch = findExactLocalKpi(trimmed, state.activeDomain);
+          if (exactMatch) {
+            loadingSkeleton.classList.add('hidden');
+            const result = { ...exactMatch, source: 'verified' };
+            state.currentKpi = result;
+            renderKpiReport(result);
+            resultCard.classList.remove('hidden');
+            return;
+          }
+        }
+
+        // Tier 2 & 3: AI Analysis
+        resultCard.classList.add('hidden');
+        loadingSkeleton.classList.remove('hidden');
+        document.getElementById('loadingStatusText').textContent = isTriage
+          ? `Running AI degradation triage for "${triageMeta.kpiName}"...`
+          : `Analyzing KPI "${trimmed}" across 3GPP / IETF / ITU-T & vendor standards...`;
+
+        const techHint = document.getElementById('techSelect').value;
+        const prompt = isTriage
+          ? `Perform a targeted telecommunications NOC degradation analysis for the following incident:
+- Degraded KPI: ${triageMeta.kpiName}
+- Domain Hint: ${state.activeDomain}
+- Observed vs Baseline Value: ${triageMeta.observedVal || 'Not specified'}
+- Trend / Behavior: ${triageMeta.direction}
+- Additional Context / Alarms / Cause Codes: ${triageMeta.context || 'None provided'}
+
+Populate all 11 KPI sections accurately AND write a specific, actionable triageAssessment addressing the reported degradation scenario.`
+          : `Provide a comprehensive 11-section telecommunications engineering analysis for KPI: "${trimmed}".
+- Domain Filter: ${state.activeDomain}
+- Technology Hint: ${techHint}
+${forceAI ? '- Note: The engineer requested an AI Deep Dive. Include deeper vendor implementation nuances (Ericsson/Huawei/Nokia/Cisco where applicable without inventing fake counter names) and practical NOC correlation tips.' : ''}`;
+
+        try {
+          const { data, engine } = await executeAiAnalysis(prompt);
+          const result = { ...data, source: 'ai', aiEngine: engine };
+          state.currentKpi = result;
+          loadingSkeleton.classList.add('hidden');
+          renderKpiReport(result);
+          resultCard.classList.remove('hidden');
+        } catch (err) {
+          loadingSkeleton.classList.add('hidden');
+          const lookupText = isTriage ? triageMeta.kpiName : trimmed;
+          const fuzzy = findFuzzyLocalKpi(lookupText);
+
+          const isRateLimit = err?.message === 'RATE_LIMIT';
+          if (fuzzy) {
+            showStatusBanner(
+              'warn',
+              isRateLimit ? 'AI Rate Limit Reached — Showing Verified Reference Match' : 'AI Service Temporarily Unavailable — Offline Match Loaded',
+              `Live AI analysis could not be completed (${isRateLimit ? 'free-tier quota throttled' : 'network or API restriction'}). Displaying the closest standards-verified entry from the built-in KPI library for "${lookupText}".`,
+              true
+            );
+            const result = { ...fuzzy, source: 'verified' };
+            state.currentKpi = result;
+            renderKpiReport(result);
+            resultCard.classList.remove('hidden');
+          } else {
+            showStatusBanner(
+              'error',
+              isRateLimit ? 'AI Rate Limit Reached' : 'Unable to Process KPI Query',
+              isRateLimit
+                ? 'The free-tier AI service is temporarily rate-limited. Wait a few seconds and click Retry AI, or browse the built-in KPI Library.'
+                : `Could not reach the AI service and no offline match was found for "${lookupText}". Please check your connection, try a standard KPI abbreviation, or open the KPI Library.`,
+              true
+            );
+          }
+        }
+      }
+
+      /**
+       * ============================================================================
+       * 7. 11-SECTION KPI REPORT RENDERER & MARKDOWN EXPORTER
+       * ============================================================================
+       */
+      function buildMarkdownReport(k) {
+        const rc = (k.rootCauses || []).map(x => `- ${x}`).join('\n');
+        const steps = (k.troubleshootingProcedure || []).map((s, i) => `${i + 1}. ${s}`).join('\n');
+        const actions = (k.correctiveActions || []).map(a => `- ${a}`).join('\n');
+        const nodes = (k.relevantElements || []).join(', ');
+        const related = (k.relatedKPIs || []).join(', ');
+
+        return `## Telecom KPI Analysis: ${k.name} (${k.abbreviation})
+- **Domain / Tech:** ${k.domain} | ${k.technology}
+- **Classification:** ${k.classification} | **Direction:** ${k.direction} (${k.unit})
+
+### 1. Description
+${k.description}
+
+### 2. Formula & Methodology
+- **Formula:** \`${k.formula?.expression || 'N/A'}\`
+- **Numerator:** ${k.formula?.numerator || 'N/A'}
+- **Denominator:** ${k.formula?.denominator || 'N/A'}
+- **Vendor/Methodology Variance:** ${k.formula?.varianceNote || 'Varies by vendor/operator.'}
+
+### 3. Significance
+${k.significance}
+
+### 4. Normal Behaviour & Thresholds
+${k.normalBehaviour}
+
+### 5. Degradation Symptoms
+- **Impact:** ${k.degradationSymptoms?.whenDegraded || ''}
+- **Diagnostic Pattern:** ${k.degradationSymptoms?.abnormalPattern || ''}
+
+### 6. Possible Root Causes
+${rc}
+
+### 7. Step-by-Step Troubleshooting Procedure
+${steps}
+
+### 8. Relevant Network Elements & Interfaces
+${nodes}
+
+### 9. Recommended Corrective Actions
+${actions}
+
+### 10. Related KPIs
+${related}
+
+---
+*Disclaimer: AI-generated responses are for informational and troubleshooting assistance only and must be verified against official vendor documentation and network-specific procedures.*`;
+      }
+
+      function renderKpiReport(k) {
+        const card = document.getElementById('resultCard');
+        const dStyle = DOMAIN_STYLES[k.domain] || DOMAIN_STYLES['PACO'];
+        const bookmarked = isBookmarked(k);
+
+        const sourceBadge = k.source === 'verified'
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+               Standards-Verified KPI DB
+             </span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+               AI Analyzed (${escapeHtml(k.aiEngine || 'AI')})
+             </span>`;
+
+        const directionBadge = (k.direction || '').toLowerCase().includes('lower')
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">&darr; ${escapeHtml(k.direction)} (${escapeHtml(k.unit || '')})</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">&uarr; ${escapeHtml(k.direction || 'Higher is Better')} (${escapeHtml(k.unit || '%')})</span>`;
+
+        const triageBannerHtml = k.triageAssessment
+          ? `<div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+               <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                 <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                 Targeted Degradation Triage Assessment
+               </div>
+               <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(k.triageAssessment)}</p>
+             </div>`
+          : '';
+
+        const uncertaintyHtml = k.uncertaintyNote
+          ? `<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
+               <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+               <p><span class="font-bold">Scope &amp; Reliability Note:</span> ${escapeHtml(k.uncertaintyNote)}</p>
+             </div>`
+          : '';
+
+        const refsHtml = (k.references && k.references.length > 0)
+          ? `<div class="flex flex-wrap items-center gap-2 pt-2">
+               <span class="text-xs font-semibold text-slate-500">References:</span>
+               ${k.references.map(r => {
+                 const safeUrl = /^https?:\/\//i.test(r.url || '') ? r.url : 'https://www.3gpp.org/specifications-technologies';
+                 return `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 hover:border-emerald-400 text-[11px] font-semibold text-emerald-700 transition">
+                   ${escapeHtml(r.title)}
+                   <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                 </a>`;
+               }).join('')}
+             </div>`
+          : '';
+
+        const isPercentUnit = (k.unit || '').includes('%');
+
+        card.innerHTML = `
+          <!-- 1. KPI NAME & METADATA HEADER -->
+          <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                ${sourceBadge}
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${dStyle}">${escapeHtml(k.domain)}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-slate-200/80 text-slate-700">${escapeHtml(k.technology)}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-slate-600">${escapeHtml(k.classification)}</span>
+                ${directionBadge}
+              </div>
+              <div class="flex flex-wrap items-baseline gap-2.5">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(k.name)}</h2>
+                <span class="px-2.5 py-0.5 rounded-lg font-mono text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(k.abbreviation)}</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${k.source === 'verified' ? `
+                <button id="btnAiDeepDive" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                  AI Deep Dive
+                </button>
+              ` : ''}
+              <button id="btnBookmarkKpi" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border ${bookmarked ? 'bg-amber-50 border-amber-300 text-amber-800' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'} transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 ${bookmarked ? 'text-amber-500' : 'text-slate-500'}" fill="${bookmarked ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+                ${bookmarked ? 'Bookmarked' : 'Bookmark'}
+              </button>
+              <button id="btnCopyReport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                Copy NOC Report
+              </button>
+            </div>
+          </div>
+
+          <!-- MAIN BODY (SECTIONS 2 THROUGH 11) -->
+          <div class="p-5 sm:p-6 space-y-5">
+            ${triageBannerHtml}
+            ${uncertaintyHtml}
+
+            <!-- 2. DESCRIPTION & 4. SIGNIFICANCE -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90 space-y-1.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Description &amp; Purpose</h3>
+                <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(k.description)}</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90 space-y-1.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">4. Network Performance Significance</h3>
+                <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(k.significance)}</p>
+              </div>
+            </div>
+
+            <!-- 3. FORMULA & METHODOLOGY (+ INTERACTIVE QUICK CALCULATOR FOR % KPIs) -->
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 space-y-3.5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400">3. Formula &amp; Calculation Methodology</h3>
+                <button id="btnCopyFormula" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[11px] font-semibold transition cursor-pointer">Copy Formula</button>
+              </div>
+              <div class="p-3.5 rounded-xl bg-black/50 border border-slate-800 font-mono text-xs sm:text-sm text-emerald-400 overflow-x-auto">
+                ${escapeHtml(k.formula?.expression || 'N/A')}
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-lg bg-slate-800/70 border border-slate-700/60">
+                  <span class="font-bold text-cyan-300 uppercase tracking-wider text-[10px]">Numerator</span>
+                  <p class="text-slate-200 mt-1 leading-relaxed">${escapeHtml(k.formula?.numerator || 'N/A')}</p>
+                </div>
+                <div class="p-3 rounded-lg bg-slate-800/70 border border-slate-700/60">
+                  <span class="font-bold text-amber-300 uppercase tracking-wider text-[10px]">Denominator</span>
+                  <p class="text-slate-200 mt-1 leading-relaxed">${escapeHtml(k.formula?.denominator || 'N/A')}</p>
+                </div>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed border-l-2 border-amber-400 pl-3">
+                <span class="font-semibold text-amber-300">Vendor &amp; Methodology Variance:</span>
+                ${escapeHtml(k.formula?.varianceNote || 'Counter definitions and exclusion rules vary by vendor and operator.')}
+              </p>
+
+              ${isPercentUnit ? `
+              <!-- Quick Counter-to-KPI Scratchpad -->
+              <div class="pt-2.5 border-t border-slate-800 flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-slate-400 font-medium">Quick Counter Check:</span>
+                <input id="calcNum" type="number" min="0" step="any" placeholder="Numerator" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:ring-1 focus:ring-emerald-400" />
+                <span class="text-slate-400 font-mono">/</span>
+                <input id="calcDen" type="number" min="0" step="any" placeholder="Denominator" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:ring-1 focus:ring-emerald-400" />
+                <span class="text-slate-400 font-mono">&times; 100 =</span>
+                <span id="calcOut" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 font-mono font-bold text-emerald-300">&mdash; %</span>
+              </div>
+              ` : ''}
+            </div>
+
+            <!-- 5. NORMAL BEHAVIOUR & 6. DEGRADATION SYMPTOMS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">5. Normal Behaviour &amp; Reference Thresholds</h3>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(k.normalBehaviour)}</p>
+              </div>
+              <div class="p-4 rounded-xl bg-rose-50/50 border border-rose-200/80 space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700">6. Degradation &amp; Abnormal Symptoms</h3>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  <span class="font-semibold">When Abnormal:</span> ${escapeHtml(k.degradationSymptoms?.whenDegraded || '')}
+                </p>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <span class="font-semibold">Diagnostic Pattern:</span> ${escapeHtml(k.degradationSymptoms?.abnormalPattern || '')}
+                </p>
+              </div>
+            </div>
+
+            <!-- 7. POSSIBLE ROOT CAUSES & 10. RECOMMENDED CORRECTIVE ACTIONS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-amber-50/40 border border-amber-200/80 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800">7. Possible Technical Root Causes</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-4">
+                  ${(k.rootCauses || []).map(c => `<li class="leading-relaxed">${escapeHtml(c)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200/80 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">10. Recommended Corrective Actions</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-4">
+                  ${(k.correctiveActions || []).map(a => `<li class="leading-relaxed">${escapeHtml(a)}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <!-- 8. SYSTEMATIC TROUBLESHOOTING PROCEDURE -->
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">8. Step-by-Step Troubleshooting Procedure</h3>
+              <ol class="space-y-2.5">
+                ${(k.troubleshootingProcedure || []).map((step, idx) => `
+                  <li class="flex items-start gap-3 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <span>${escapeHtml(step)}</span>
+                  </li>
+                `).join('')}
+              </ol>
+            </div>
+
+            <!-- 9. RELEVANT NETWORK ELEMENTS & 11. RELATED KPIs -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">9. Relevant Network Elements, Interfaces &amp; Protocols</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(k.relevantElements || []).map(el => `
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[11px] font-medium text-slate-700">${escapeHtml(el)}</span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">11. Related KPIs for Root-Cause Correlation</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(k.relatedKPIs || []).map(rk => `
+                    <button type="button" data-related-kpi="${escapeHtml(rk)}" class="related-kpi-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-700 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                      <span>${escapeHtml(rk)}</span>
+                      <svg class="w-3 h-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            ${refsHtml}
+          </div>
+
+          <!-- Inline Card Disclaimer -->
+          <div class="px-5 sm:px-6 py-3 border-t border-slate-200 ${k.source === 'ai' ? 'bg-amber-50/80 text-amber-900' : 'bg-slate-50 text-slate-600'} flex items-start gap-2.5 text-[11px] sm:text-xs">
+            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <p class="leading-relaxed">
+              Verify counter definitions, vendor-specific OSS formulas, and threshold SLAs against official vendor documentation and live network procedures before making operational changes.
+            </p>
+          </div>
+        `;
+
+        // Bind interactive report actions
+        document.getElementById('btnCopyReport')?.addEventListener('click', () => copyToClipboard(buildMarkdownReport(k), 'NOC Markdown report copied'));
+        document.getElementById('btnCopyFormula')?.addEventListener('click', () => copyToClipboard(k.formula?.expression || '', 'KPI formula copied'));
+        document.getElementById('btnBookmarkKpi')?.addEventListener('click', () => toggleBookmark(k));
+        document.getElementById('btnAiDeepDive')?.addEventListener('click', () => runKpiQuery(`${k.name} (${k.abbreviation})`, { forceAI: true }));
+
+        // Quick Calculator binding
+        const calcNum = document.getElementById('calcNum');
+        const calcDen = document.getElementById('calcDen');
+        const calcOut = document.getElementById('calcOut');
+        if (calcNum && calcDen && calcOut) {
+          const updateCalc = () => {
+            const n = parseFloat(calcNum.value);
+            const d = parseFloat(calcDen.value);
+            if (!isNaN(n) && !isNaN(d) && d > 0) {
+              calcOut.textContent = `${((n / d) * 100).toFixed(2)} %`;
+            } else {
+              calcOut.textContent = '— %';
+            }
+          };
+          calcNum.addEventListener('input', updateCalc);
+          calcDen.addEventListener('input', updateCalc);
+        }
+
+        // Related KPI chips
+        card.querySelectorAll('.related-kpi-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setMode('search');
+            state.activeDomain = 'All';
+            renderDomainPills();
+            renderQuickChips();
+            document.getElementById('kpiInput').value = btn.dataset.relatedKpi;
+            runKpiQuery(btn.dataset.relatedKpi);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      /**
+       * ============================================================================
+       * 8. PILLS, CHIPS, LIBRARY & HISTORY RENDERERS
+       * ============================================================================
+       */
+      function renderDomainPills() {
+        const container = document.getElementById('domainPills');
+        container.innerHTML = DOMAINS.map(d => {
+          const active = state.activeDomain === d.id;
+          return `
+            <button type="button" data-domain="${d.id}" class="domain-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition cursor-pointer ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
+            }">${d.label}</button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.domain-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeDomain = btn.dataset.domain;
+            renderDomainPills();
+            renderQuickChips();
+          });
+        });
+      }
+
+      function renderQuickChips() {
+        const container = document.getElementById('quickChipsContainer');
+        const chips = QUICK_CHIPS[state.activeDomain] || QUICK_CHIPS['All'];
+        container.innerHTML = chips.map(chip => `
+          <button type="button" data-chip="${escapeHtml(chip)}" class="quick-chip px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-medium text-slate-700 transition cursor-pointer">
+            ${escapeHtml(chip)}
+          </button>
+        `).join('');
+
+        container.querySelectorAll('.quick-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setMode('search');
+            document.getElementById('kpiInput').value = btn.dataset.chip;
+            runKpiQuery(btn.dataset.chip);
+          });
+        });
+      }
+
+      function renderLibraryModal() {
+        document.getElementById('headerKpiCount').textContent = VERIFIED_KPI_DB.length;
+        document.getElementById('modalLibCount').textContent = `${VERIFIED_KPI_DB.length} KPIs`;
+
+        const filterContainer = document.getElementById('libDomainFilters');
+        filterContainer.innerHTML = DOMAINS.map(d => {
+          const active = state.libDomainFilter === d.id;
+          return `<button type="button" data-ldom="${d.id}" class="lib-dom-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+            active ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }">${d.label}</button>`;
+        }).join('');
+
+        filterContainer.querySelectorAll('.lib-dom-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.libDomainFilter = btn.dataset.ldom;
+            renderLibraryModal();
+          });
+        });
+
+        const q = (document.getElementById('libSearchInput').value || '').toLowerCase();
+        const filtered = VERIFIED_KPI_DB.filter(item => {
+          if (state.libDomainFilter !== 'All' && item.domain !== state.libDomainFilter) return false;
+          if (!q) return true;
+          return `${item.name} ${item.abbreviation} ${item.domain} ${item.technology} ${item.classification}`.toLowerCase().includes(q);
+        });
+
+        const grouped = {};
+        for (const item of filtered) {
+          if (!grouped[item.domain]) grouped[item.domain] = [];
+          grouped[item.domain].push(item);
+        }
+
+        const body = document.getElementById('libTableBody');
+        if (filtered.length === 0) {
+          body.innerHTML = `<p class="text-center text-sm text-slate-500 py-8">No matching KPIs in the built-in library. Close this window and use AI Search to query any KPI.</p>`;
+          return;
+        }
+
+        body.innerHTML = Object.entries(grouped).map(([dom, items]) => `
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full border ${DOMAIN_STYLES[dom] || ''}">${escapeHtml(dom)}</span>
+              <span>(${items.length})</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${items.map(item => `
+                <button type="button" data-lib-kpi="${escapeHtml(item.abbreviation)}" class="lib-item-btn text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:shadow-xs transition flex items-start justify-between gap-3 cursor-pointer">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-mono text-xs font-bold text-emerald-700">${escapeHtml(item.abbreviation)}</span>
+                      <span class="text-[10px] font-mono text-slate-500">${escapeHtml(item.technology)}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800 truncate mt-0.5">${escapeHtml(item.name)}</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 text-slate-600 border border-slate-200 shrink-0">${escapeHtml(item.unit)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        body.querySelectorAll('.lib-item-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeModal('libraryModal');
+            setMode('search');
+            state.activeDomain = 'All';
+            renderDomainPills();
+            renderQuickChips();
+            document.getElementById('kpiInput').value = btn.dataset.libKpi;
+            runKpiQuery(btn.dataset.libKpi);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function renderHistoryLists() {
+        document.getElementById('savedCountBadge').textContent = state.bookmarks.length;
+
+        const bList = document.getElementById('bookmarksList');
+        bList.innerHTML = state.bookmarks.length === 0
+          ? `<p class="text-xs text-slate-400 italic">No bookmarked KPIs yet.</p>`
+          : state.bookmarks.map(b => `
+              <button type="button" data-q="${escapeHtml(b.abbreviation)}" class="hist-btn w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-emerald-300 transition cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-xs font-bold text-slate-900">${escapeHtml(b.abbreviation)}</span>
+                  <span class="text-[10px] font-bold text-emerald-700">${escapeHtml(b.domain)}</span>
+                </div>
+                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(b.name)}</p>
+              </button>
+            `).join('');
+
+        const rList = document.getElementById('recentList');
+        rList.innerHTML = state.recentSearches.length === 0
+          ? `<p class="text-xs text-slate-400 italic">No recent searches.</p>`
+          : state.recentSearches.map(r => `
+              <button type="button" data-q="${escapeHtml(r.query)}" class="hist-btn w-full text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-emerald-300 flex items-center justify-between gap-2 transition cursor-pointer">
+                <span class="text-xs font-medium text-slate-800 truncate">${escapeHtml(r.query)}</span>
+                <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(r.domain)}</span>
+              </button>
+            `).join('');
+
+        document.querySelectorAll('.hist-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeHistoryDrawer();
+            setMode('search');
+            document.getElementById('kpiInput').value = btn.dataset.q;
+            runKpiQuery(btn.dataset.q);
+          });
+        });
+      }
+
+      /**
+       * ============================================================================
+       * 9. FALLBACK NAVBAR (ONLY ACTIVE IF site-layout.js IS NOT LOADED)
+       * ============================================================================
+       */
+      function bindFallbackNavbar() {
+        if (window.TelecomSiteShell) return;
+
+        const toolsBtn = document.getElementById('fallbackToolsBtn');
+        const toolsMenu = document.getElementById('fallbackToolsMenu');
+        const toolsChevron = document.getElementById('fallbackToolsChevron');
+        const mobileBtn = document.getElementById('fallbackMobileBtn');
+        const mobileMenu = document.getElementById('fallbackMobileMenu');
+
+        if (toolsBtn && toolsMenu) {
+          toolsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = toolsMenu.classList.toggle('hidden');
+            toolsBtn.setAttribute('aria-expanded', String(!isHidden));
+            if (toolsChevron) toolsChevron.classList.toggle('rotate-180', !isHidden);
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!e.target.closest('#fallbackToolsWrap')) {
+              toolsMenu.classList.add('hidden');
+              toolsBtn.setAttribute('aria-expanded', 'false');
+              if (toolsChevron) toolsChevron.classList.remove('rotate-180');
+            }
+          });
+        }
+
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+          });
+        }
+      }
+
+      /**
+       * ============================================================================
+       * 10. UI CONTROLS, VALIDATION & INITIALIZATION
+       * ============================================================================
+       */
+      function setMode(mode) {
+        state.mode = mode;
+        const sForm = document.getElementById('kpiSearchForm');
+        const tForm = document.getElementById('kpiTriageForm');
+        const sBtn = document.getElementById('modeSearchBtn');
+        const tBtn = document.getElementById('modeTriageBtn');
+
+        const activeClasses = ['bg-white', 'text-emerald-700', 'shadow-2xs'];
+        const inactiveClasses = ['text-slate-600'];
+
+        if (mode === 'search') {
+          sForm.classList.remove('hidden');
+          tForm.classList.add('hidden');
+          sBtn.classList.add(...activeClasses); sBtn.classList.remove(...inactiveClasses);
+          tBtn.classList.remove(...activeClasses); tBtn.classList.add(...inactiveClasses);
+        } else {
+          sForm.classList.add('hidden');
+          tForm.classList.remove('hidden');
+          tBtn.classList.add(...activeClasses); tBtn.classList.remove(...inactiveClasses);
+          sBtn.classList.remove(...activeClasses); sBtn.classList.add(...inactiveClasses);
+        }
+      }
+
+      function openModal(id) {
+        const m = document.getElementById(id);
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      function openHistoryDrawer() {
+        document.getElementById('drawerBackdrop').classList.remove('hidden');
+        document.getElementById('historyDrawer').classList.remove('translate-x-full');
+      }
+      function closeHistoryDrawer() {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.getElementById('historyDrawer').classList.add('translate-x-full');
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        bindFallbackNavbar();
+
+        // Mode switchers
+        document.getElementById('modeSearchBtn').addEventListener('click', () => setMode('search'));
+        document.getElementById('modeTriageBtn').addEventListener('click', () => setMode('triage'));
+
+        // KPI Search form with input validation
+        document.getElementById('kpiSearchForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const input = document.getElementById('kpiInput').value.trim();
+          const valMsg = document.getElementById('searchValidationMsg');
+          if (input.length < 2) {
+            valMsg.textContent = 'Please enter at least 2 characters (e.g., "VoLTE CSSR", "PDD", "Attach SR", or a KPI description).';
+            valMsg.classList.remove('hidden');
+            return;
+          }
+          valMsg.classList.add('hidden');
+          runKpiQuery(input);
+        });
+
+        // Degraded KPI Triage form with input validation
+        document.getElementById('kpiTriageForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const kpiName = document.getElementById('triageKpiName').value.trim();
+          const observedVal = document.getElementById('triageObservedVal').value.trim();
+          const direction = document.getElementById('triageDirection').value;
+          const context = document.getElementById('triageContext').value.trim();
+          const valMsg = document.getElementById('triageValidationMsg');
+
+          if (kpiName.length < 2) {
+            valMsg.textContent = 'Please enter the degraded KPI name or abbreviation before running triage.';
+            valMsg.classList.remove('hidden');
+            return;
+          }
+          valMsg.classList.add('hidden');
+          runKpiQuery(kpiName, {
+            isTriage: true,
+            triageMeta: { kpiName, observedVal, direction, context }
+          });
+        });
+
+        // Sample degradation incident buttons
+        document.querySelectorAll('.sample-triage-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('triageKpiName').value = btn.dataset.name;
+            document.getElementById('triageObservedVal').value = btn.dataset.val;
+            document.getElementById('triageDirection').value = btn.dataset.dir;
+            document.getElementById('triageContext').value = btn.dataset.ctx;
+            document.getElementById('triageValidationMsg').classList.add('hidden');
+            runKpiQuery(btn.dataset.name, {
+              isTriage: true,
+              triageMeta: {
+                kpiName: btn.dataset.name,
+                observedVal: btn.dataset.val,
+                direction: btn.dataset.dir,
+                context: btn.dataset.ctx
+              }
+            });
+          });
+        });
+
+        // Retry button on transient AI errors
+        document.getElementById('btnRetryQuery').addEventListener('click', () => {
+          if (state.lastQueryPayload) {
+            runKpiQuery(state.lastQueryPayload.query, {
+              isTriage: state.lastQueryPayload.isTriage,
+              triageMeta: state.lastQueryPayload.triageMeta,
+              forceAI: true
+            });
+          }
+        });
+
+        // Domain overview cards filter domain & highlight relevant chips
+        document.querySelectorAll('.domain-overview-card').forEach(card => {
+          card.addEventListener('click', () => {
+            state.activeDomain = card.dataset.domainCard;
+            renderDomainPills();
+            renderQuickChips();
+            document.getElementById('kpiInput').focus();
+            showToast(`Filtered to ${state.activeDomain} domain`);
+          });
+        });
+
+        // Modals & Drawers
+        document.getElementById('btnOpenLibrary').addEventListener('click', () => {
+          renderLibraryModal();
+          openModal('libraryModal');
+        });
+        document.getElementById('btnCloseLibrary').addEventListener('click', () => closeModal('libraryModal'));
+        document.getElementById('libraryModal').addEventListener('click', (e) => {
+          if (e.target.id === 'libraryModal') closeModal('libraryModal');
+        });
+        document.getElementById('libSearchInput').addEventListener('input', renderLibraryModal);
+
+        document.getElementById('btnOpenHistory').addEventListener('click', openHistoryDrawer);
+        document.getElementById('btnCloseHistory').addEventListener('click', closeHistoryDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeHistoryDrawer);
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeModal('libraryModal');
+            closeHistoryDrawer();
+          }
+        });
+
+        document.getElementById('btnClearBookmarks').addEventListener('click', () => {
+          state.bookmarks = [];
+          try { localStorage.setItem('telcokpi_bookmarks_v1', '[]'); } catch (_) {}
+          renderHistoryLists();
+          if (state.currentKpi) renderKpiReport(state.currentKpi);
+        });
+        document.getElementById('btnClearRecent').addEventListener('click', () => {
+          state.recentSearches = [];
+          try { localStorage.setItem('telcokpi_recent_v1', '[]'); } catch (_) {}
+          renderHistoryLists();
+        });
+
+        // Initial render
+        renderDomainPills();
+        renderQuickChips();
+        renderLibraryModal();
+        renderHistoryLists();
+      });
+    })();
+  </script>
+</body>
+</html>
